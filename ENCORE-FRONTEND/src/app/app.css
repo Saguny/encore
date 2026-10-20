@@ -1,0 +1,14 @@
+#content-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100vw;
+}
+
+#content {
+    width: 80vw;
+}
+
+#encore {
+    padding-right: 3px;
+}
