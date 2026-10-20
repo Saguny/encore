@@ -1,1 +1,52 @@
-<p>gateway-component works!</p>
+@if(isLoginMode) {
+<h1>Login</h1>
+<div>
+    <label for="username">Username:</label>
+    <br>
+    <input type="text" id="username" name="username" placeholder="Enter your username">
+</div>
+<br>
+<div>
+    <label for="password">Password:</label>
+    <br>
+    <input type="password" id="password" name="password" placeholder="Enter your password">
+</div>
+<br>
+<div class="button-container">
+    <button><span>Login</span></button>
+    <button><span>Forgot Password?</span></button>
+</div>
+<hr>
+<p>Are you new to <span class="encore">ENCORE</span>? <button (click)="toggleLoginMode()"><span>Register
+            here!</span></button></p>
+} @else {
+<h1>Register</h1>
+<div>
+    <label for="username">Username:</label>
+    <br>
+    <input type="text" id="username" name="username" placeholder="Enter your username">
+</div>
+<br>
+<div>
+    <label for="password">Password:</label>
+    <br>
+    <input type="password" id="password" name="password" placeholder="Enter your password">
+</div>
+<br>
+<div>
+    <label for="password">Repeat Password:</label>
+    <br>
+    <input type="password" id="password" name="password" placeholder="Repeat your password">
+</div>
+<br>
+<div>
+    <label for="invite-code">Invite Code:</label>
+    <br>
+    <input type="text" id="invite-code" name="invite-code" placeholder="Enter invite code">
+</div>
+<br>
+<button><span>Register</span></button>
+<hr>
+<p>Already a member of <span class="encore">ENCORE</span>? <button (click)="toggleLoginMode()"><span>Login
+            here!</span></button></p>
+}

@@ -6,4 +6,10 @@ import { Component } from '@angular/core';
   styleUrl: './gateway-component.css',
   templateUrl: './gateway-component.html',
 })
-export class GatewayComponent {}
+export class GatewayComponent {
+  isLoginMode = true;
+
+  toggleLoginMode() {
+    this.isLoginMode = !this.isLoginMode;
+  }
+}
