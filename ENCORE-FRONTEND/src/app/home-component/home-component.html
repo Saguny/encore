@@ -1,10 +1,51 @@
 <h1>Page Title</h1>
+<p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna
+    aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+    Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur
+    sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
 <h2>Section Title</h2>
-<p>TextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextTextText
-</p>
 <ul>
+    <li>List Element</li>
+    <li>List Element</li>
     <li>List Element</li>
 </ul>
 <a>Hyperlink</a>
 <hr>
-<input type="text" placeholder="Text"><button><span>Button</span></button>
+<div class="button-row">
+    <label>Input Label:<input type="text" placeholder="Text"></label><button><span>Button next to input</span></button>
+</div>
+<br>
+<label>Select Label:
+    <div class="select-container">
+        <select>
+            <option value="" disabled selected>Select an option</option>
+            <option value="option1">Option 1</option>
+            <option value="option2">Option 2</option>
+        </select>
+    </div>
+</label>
+<br><br>
+<div class="button-row">
+    <button><span>Primary Button</span></button>
+    <button class="secondary"><span>Secondary Button</span></button>
+</div>
+<br>
+<div class="navbar">
+    <span class="navbar-item" [class.active]="activeTab === 'tab1'" (click)="activeTab = 'tab1'">
+        <span>Tab 1</span>
+    </span>
+    <span class="navbar-item" [class.active]="activeTab === 'tab2'" (click)="activeTab = 'tab2'">
+        <span>Tab 2</span>
+    </span>
+    <span class="navbar-item" [class.active]="activeTab === 'tab3'" (click)="activeTab = 'tab3'">
+        <span>Tab 3</span>
+    </span>
+</div>
+
+@if (activeTab === 'tab1') {
+    <p>Hello! This is the content for Tab 1.</p>
+} @else if (activeTab === 'tab2') {
+    <p>Hi! This is the content for Tab 2.</p>
+} @else if (activeTab === 'tab3') {
+    <p>Hey! This is the content for Tab 3.</p>
+}

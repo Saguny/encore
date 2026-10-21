@@ -7,9 +7,5 @@ import { Component } from '@angular/core';
   templateUrl: './gateway-component.html',
 })
 export class GatewayComponent {
-  isLoginMode = true;
-
-  toggleLoginMode() {
-    this.isLoginMode = !this.isLoginMode;
-  }
+  activeTab: string = 'login';
 }

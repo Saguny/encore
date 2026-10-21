@@ -2,9 +2,9 @@
     --background-color: #08001b;
     --secondary-color: #f5f5f5;
     --accent-color: #ff4081;
-    --border: 3px solid var(--accent-color);
-    --outline: 3px solid var(--secondary-color);
-    --border-radius: 10px;
+    --border: 2px solid var(--accent-color);
+    --outline: 2px solid var(--secondary-color);
+    --border-radius: 6px;
 }
 
 *,
@@ -14,13 +14,12 @@
     padding: 0;
     box-sizing: border-box;
     font-family: "Space Grotesk", sans-serif;
-    font-weight: 400;
+    font-weight: 500;
     font-style: normal;
-    user-select: none;
-    font-size: 1.05em;
     overflow-wrap: break-word;
     word-wrap: break-word;
     word-break: normal;
+    user-select: none;
 }
 
 *::selection {
@@ -28,10 +27,10 @@
     color: var(--background-color);
 }
 
-button:focus-visible, 
+button:focus-visible,
 a:focus-visible {
-    outline: none; 
-    outline: var(--outline); 
+    outline: none;
+    outline: var(--outline);
     outline-offset: 2px;
 }
 
@@ -44,6 +43,7 @@ html {
 body {
     background-color: var(--background-color);
     color: var(--secondary-color);
+    font-size: 1rem;
 }
 
 a {
@@ -83,16 +83,16 @@ svg {
 }
 
 h1 {
-    font-size: 2em;
+    font-size: 2rem;
     font-weight: 700;
     margin: 0 0 0.5em 0;
     font-style: italic;
 }
 
 h2 {
-    font-size: 1.3em;
+    font-size: 1.7rem;
     font-weight: 500;
-    margin: 0 0 0.5em 0;
+    margin: 0.5em 0;
 }
 
 ul,
@@ -106,19 +106,24 @@ hr {
     border: none;
     border-top: var(--border);
     border-color: var(--secondary-color);
-    margin: 1em 0;
+    margin: 1.5em 0;
 }
 
 button {
-    padding: 0 0.5em;
-    display: inline-block;
+    min-height: 2.25rem;
+    padding: 0.5em 1em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: var(--border);
     text-align: center;
     position: relative;
-    transition: all 0.3s;
-    background-color: var(--background-color);
-    color: var(--accent-color);
+    transition: color 0.3s ease;
+    background-color: var(--accent-color);
+    color: var(--background-color);
     cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
 }
 
 button span {
@@ -133,26 +138,111 @@ button:after {
     left: 0;
     width: 0;
     height: 100%;
-    background: var(--accent-color);
-    transition: all 0.30s ease;
+    background: var(--background-color);
+    transition: width 0.30s ease;
 }
 
 button:hover {
-    color: #fff;
+    color: var(--accent-color);
 }
 
 button:hover:after {
     width: 100%;
 }
 
+button.secondary {
+    background-color: var(--background-color);
+    color: var(--accent-color);
+    border: var(--border);
+}
+
+button.secondary:hover {
+    color: var(--background-color);
+}
+
+button.secondary:after {
+    background: var(--accent-color);
+}
+
+button.secondary:hover:after {
+    width: 100%;
+}
+
 input[type="text"],
-input[type="password"] {
+input[type="password"],
+input[type="email"],
+input[type="search"],
+select {
     display: inline-block;
-    padding: 0 0.5em;
+    min-height: 2.25rem;
+    padding: 0.5em;
+    border: var(--border);
+    background-color: var(--background-color);
+    transition: border-color 0.3s ease;
+    color: var(--secondary-color);
+    outline: none;
+    font-size: 0.95rem;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="search"]:focus,
+select:focus {
+    border-color: var(--secondary-color);
+}
+
+.select-container {
+    position: relative;
+    display: inline-block;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    display: inline-block;
+    min-height: 2.25rem;
+    padding: 0.5em 2.5em 0.5em 0.8em;
     border: var(--border);
     background-color: var(--background-color);
     color: var(--secondary-color);
     outline: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: "Space Grotesk", sans-serif;
+}
+
+select:focus {
+    border-color: var(--secondary-color);
+}
+
+.select-container::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1em;
+    transform: translateY(-50%);
+    width: 0.8em;
+    height: 0.5em;
+    background-color: var(--secondary-color);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+}
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background-color: var(--accent-color);
+    color: var(--background-color);
+    padding-left: 0.5em;
+    transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+label:focus-within {
+    background-color: var(--secondary-color);
+    color: var(--background-color);
 }
 
 .encore {
@@ -161,8 +251,69 @@ input[type="password"] {
     margin-right: 0.2em;
 }
 
-.button-container {
+.button-row {
     display: flex;
     gap: 0.5em;
     flex-wrap: wrap;
+}
+
+.navbar {
+    display: flex;
+    width: 100%;
+    background-color: transparent;
+    margin-bottom: 1em;
+}
+
+.navbar-item {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    text-align: center;
+    padding: 0.5em 1em;
+    border: var(--border);
+    background-color: var(--background-color);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.3s ease;
+}
+
+.navbar-item span {
+    position: relative;
+    z-index: 2;
+    color: var(--accent-color);
+    transition: color 0.3s ease;
+}
+
+.navbar-item:hover {
+    border-color: var(--secondary-color);
+}
+
+.navbar-item:hover span {
+    color: var(--secondary-color);
+}
+
+.navbar-item::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: var(--accent-color);
+    transition: width 0.3s ease;
+    z-index: 1;
+}
+
+.navbar-item.active::after {
+    width: 100%;
+}
+
+.navbar-item.active {
+    border-color: var(--accent-color);
+}
+
+.navbar-item.active span {
+    color: var(--background-color);
 }
