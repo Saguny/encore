@@ -21,6 +21,13 @@ header {
     display: block;
 }
 
+#header-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2em;
+}
+
 #header-content {
     display: flex;
     justify-content: space-between;
@@ -53,4 +60,40 @@ header {
 .encore:hover::after,
 .encore:focus::after {
     transform: translate3d(0, 0, 0);
+}
+
+footer {
+    border: var(--border);
+    padding: 0.2em;
+    margin: 1.5em 0.5em 0.5em 0.5em;
+    background-color: var(--background-color);
+    display: block;
+}
+
+#footer-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.5em;
+}
+
+#footer-links {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+}
+
+#footer-buttons {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1em;
+}
+
+#footer-buttons button{
+    min-height: 1.5rem;
+    padding: 0.25em 0.5em;
+    font-size: 1rem;
 }

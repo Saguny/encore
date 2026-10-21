@@ -1,0 +1,18 @@
+<div class="navbar">
+    <span class="navbar-item" [class.active]="activeTab === 'show'" (click)="activeTab = 'show'">
+        <span>Log a Show</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'festival'"
+        (click)="activeTab = 'festival'">
+        <span>Log a Festival</span>
+    </span>
+</div>
+
+@if (activeTab === 'show') {
+<h1>Log a Show</h1>
+<p>Log a show here or smth idfk</p>
+} @else if (activeTab === 'festival') {
+<h1>Log a Festival</h1>
+<p>Log a festival here or smth idfk</p>
+}

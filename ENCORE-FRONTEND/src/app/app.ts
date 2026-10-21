@@ -9,5 +9,5 @@ import { RouterLink } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-
+  isLoggedIn: boolean = true;
 }

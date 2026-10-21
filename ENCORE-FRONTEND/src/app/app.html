@@ -1,8 +1,22 @@
 <header>
   <div id="header-content">
-    <a routerLink="/" class="bold" class="encore">ENCORE</a>
+    <div id="header-links">
+      <a routerLink="/" class="encore">ENCORE</a>
+      @if (isLoggedIn) {
+      <a routerLink="/feed">Feed</a>
+      <a routerLink="/lists">Lists</a>
+      <a routerLink="/discover">Discover</a>
+      }
+    </div>
     <div>
+      @if (isLoggedIn) {
+      <div class="button-row">
+        <button routerLink="/log"><span>Log</span></button>
+        <button routerLink="/profile"><span>WARPSTAR</span></button>
+      </div>
+      } @else {
       <button routerLink="/login"><span>Login / Register</span></button>
+      }
     </div>
   </div>
 </header>
@@ -14,5 +28,17 @@
 </div>
 
 <footer>
-
+  <div id="footer-content">
+    <div id="footer-version">
+      <span>Version 1.0.0</span>
+    </div>
+    <div id="footer-links">
+      <a routerLink="/legal">Legal Information</a>
+      <a href="https://off-by-one.digital/" target="_blank">Made by OFF-BY-ONE</a>
+    </div>
+    <div id="footer-buttons">
+      <button><span>Back to Top</span></button>
+      <button><span>Change Theme</span></button>
+    </div>
+  </div>
 </footer>
