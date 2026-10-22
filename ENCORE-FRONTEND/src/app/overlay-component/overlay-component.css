@@ -12,12 +12,14 @@
 }
 
 .overlay {
-  padding: 1em;
+  padding: 1.5em;
   width: 50vw;
-  max-height: 100vw;
+  max-width: 600px;
+  min-width: 300px;
+  max-height: 85vh;
   z-index: 10000;
   background: var(--background-color);
   border: var(--border);
-  overflow: auto;
+  overflow-y: auto;
   box-sizing: border-box;
 }

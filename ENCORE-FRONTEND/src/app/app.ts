@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
+import { OverlayService } from './services/overlay-service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, OverlayComponent],
@@ -10,5 +11,13 @@ import { OverlayComponent } from './overlay-component/overlay-component';
   templateUrl: './app.html',
 })
 export class App {
-  isLoggedIn: boolean = false;
+  constructor(
+    private overlay: OverlayService
+  ) { }
+
+  isLoggedIn: boolean = true;
+
+  openGatewayOverlay() {
+    this.overlay.showOverlay("gateway");
+  }
 }

@@ -1,18 +1,28 @@
+@if (overlayState.show === true) {
 <div class="overlay-backdrop">
-    <div id="test-overlay" class="overlay">
+    @if (overlayState.type === 'gateway') {
+    <div id="gateway-overlay" class="overlay">
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTabLogin === 'login'" (click)="activeTabLogin = 'login'">
+            <span class="navbar-item" [class.active]="activeTabGateway === 'login'"
+                (click)="activeTabGateway = 'login'">
                 <span>Login</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTabLogin === 'register'" (click)="activeTabLogin = 'register'">
+            <span class="navbar-item" [class.active]="activeTabGateway === 'register'"
+                (click)="activeTabGateway = 'register'">
                 <span>Register</span>
             </span>
         </div>
-        @if (activeTabLogin === 'login') {
-            <h1>Login</h1>
-        } @else if (activeTabLogin === 'register') {
-            <h1>Register</h1>
+        @if (activeTabGateway === 'login') {
+        <h1>Login</h1>
+        <div class="button-row">
+            <label>Username:<input type="text"></label><button><span>Login</span></button>
+            <label>Password:<input type="password"></label><button class="secondary"><span>Forgot Password?</span></button>
+        </div>
+        } @else if (activeTabGateway === 'register') {
+        <h1>Register</h1>
         }
     </div>
+    }
 </div>
+}

@@ -1,8 +1,9 @@
 #content-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  flex: 1;
 }
 
 #content {
@@ -17,7 +18,7 @@ header {
     background-color: var(--background-color);
     position: sticky;
     top: 0.5em;
-    z-index: 1000;
+    z-index: 999;
     display: block;
 }
 
@@ -67,6 +68,7 @@ footer {
     padding: 0.2em;
     margin: 1.5em 0.5em 0.5em 0.5em;
     background-color: var(--background-color);
+    z-index: 999;
     display: block;
 }
 

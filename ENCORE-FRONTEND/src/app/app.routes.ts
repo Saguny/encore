@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 
 import { HomeComponent } from './home-component/home-component';
-import { GatewayComponent } from './gateway-component/gateway-component';
 import { LegalComponent } from './legal-component/legal-component'
 import { ProfileComponent } from './profile-component/profile-component';
 import { FeedComponent } from './feed-component/feed-component';
@@ -14,11 +13,6 @@ export const routes: Routes = [
         path: '',
         title: 'Home | ENCORE',
         component: HomeComponent
-    },
-    {
-        path: 'login',
-        title: 'Login | ENCORE',
-        component: GatewayComponent
     },
     {
         path: 'legal',
