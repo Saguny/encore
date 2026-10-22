@@ -1,0 +1,23 @@
+.overlay-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.overlay {
+  padding: 1em;
+  width: 50vw;
+  max-height: 100vw;
+  z-index: 10000;
+  background: var(--background-color);
+  border: var(--border);
+  overflow: auto;
+  box-sizing: border-box;
+}

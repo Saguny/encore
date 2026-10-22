@@ -1,1 +1,18 @@
-<p>overlay-component works!</p>
+<div class="overlay-backdrop">
+    <div id="test-overlay" class="overlay">
+        <div class="navbar">
+            <span class="navbar-item" [class.active]="activeTabLogin === 'login'" (click)="activeTabLogin = 'login'">
+                <span>Login</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTabLogin === 'register'" (click)="activeTabLogin = 'register'">
+                <span>Register</span>
+            </span>
+        </div>
+        @if (activeTabLogin === 'login') {
+            <h1>Login</h1>
+        } @else if (activeTabLogin === 'register') {
+            <h1>Register</h1>
+        }
+    </div>
+</div>

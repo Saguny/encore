@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
 })
-export class OverlayComponent {}
+export class OverlayComponent {
+  activeTabLogin: string = 'login';
+}
