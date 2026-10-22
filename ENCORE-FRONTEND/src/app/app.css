@@ -1,9 +1,9 @@
 #content-container {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
-  width: 100%;
-  flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    width: 100%;
+    flex: 1;
 }
 
 #content {
@@ -11,9 +11,13 @@
     max-width: 1200px;
 }
 
+router-outlet {
+    scroll-behavior: smooth;
+}
+
 header {
     border: var(--border);
-    padding: 0.2em 0.2em 0.2em 1em;
+    padding: 0.5em 0.5em 0.5em 1em;
     margin: 0.5em 0.5em 1.5em 0.5em;
     background-color: var(--background-color);
     position: sticky;
@@ -65,7 +69,7 @@ header {
 
 footer {
     border: var(--border);
-    padding: 0.2em;
+    padding: 0.5em;
     margin: 1.5em 0.5em 0.5em 0.5em;
     background-color: var(--background-color);
     z-index: 999;
@@ -87,15 +91,46 @@ footer {
     gap: 1em;
 }
 
-#footer-buttons {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1em;
+#to-top {
+    position: fixed;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
 }
 
-#footer-buttons button{
-    min-height: 1.5rem;
-    padding: 0.25em 0.5em;
-    font-size: 1rem;
+#to-top.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+#to-top-button {
+    padding: 1rem;
+    font-size: 1.5em;
+}
+
+#to-top-button span {
+    display: inline-block;
+    transform: rotate(-90deg);
+}
+
+#profile-submenu {
+    position: fixed;
+    right: 0.5rem;
+    top: 0.5rem;
+    z-index: 1000;
+    width: 15vw;
+    max-width: 400px;
+    min-width: 100px;
+    max-height: 85vh;
+    background-color: var(--background-color);
+    border: var(--border);
+    padding: 3.5em 0.5em 0.5em;
+    display: flex;
+    flex-direction: column;
+}
+
+#profile-button {
+    z-index: 1001;
 }

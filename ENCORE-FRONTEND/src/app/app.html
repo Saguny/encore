@@ -12,7 +12,14 @@
       @if (isLoggedIn) {
       <div class="button-row">
         <button routerLink="/log"><span>Log</span></button>
-        <button routerLink="/profile"><span>WARPSTAR</span></button>
+        <button id="profile-button"(click)="showProfileSubmenu = !showProfileSubmenu"><span>WARPSTAR</span></button>
+        @if (showProfileSubmenu) {
+        <div id="profile-submenu">
+          <button class="secondary"><span>Show Profile</span></button>
+          <button class="secondary"><span>Change Theme</span></button>
+          <button class="secondary"><span>Log Out</span></button>
+        </div>
+        }
       </div>
       } @else {
       <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
@@ -28,6 +35,10 @@
   </div>
 </div>
 
+<div id="to-top" [class.visible]="showScrollButton">
+  <button id="to-top-button" (click)="scrollToTop()"><span>➤</span></button>
+</div>
+
 <footer>
   <div id="footer-content">
     <div id="footer-version">
@@ -36,10 +47,6 @@
     <div id="footer-links">
       <a routerLink="/legal">Legal Information</a>
       <a href="https://off-by-one.digital/" target="_blank">Made by OFF-BY-ONE</a>
-    </div>
-    <div id="footer-buttons">
-      <button><span>Back to Top</span></button>
-      <button><span>Change Theme</span></button>
     </div>
   </div>
 </footer>
