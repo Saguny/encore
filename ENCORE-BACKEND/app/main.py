@@ -1,0 +1,33 @@
+import os
+from contextlib import asynccontextmanager
+
+from dotenv import load_dotenv
+load_dotenv() # this reads .env into os.environ so it has to be here at the top to run before anything else
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.db import init_pool, close_pool, get_pool
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_pool()
+    yield # anything above ^ runs at startup, anything below (arrow down i dont have one) runs after at shutdown
+    await close_pool()
+
+app = FastAPI(title="Encore API", lifespan=lifespan)
+
+# cors allows the frontend at a different origin or port to call this API from the browser
+# allow_credentials=true is needed so login cookies get sent along :P
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.environ.get("CORS_ORIGINS", "https://localhost:5173").split(","),
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/api/health")
+async def health():
+    result = await get_pool().fetchval("SELECT 1")
+    return {"status": "ok", "db": result}
