@@ -1,12 +1,49 @@
 :root {
     --background-color: #04001d;
-    --secondary-color: #ffeaf1;
-    --accent-color: #ff2e73;
     --muted-color: #1c00cf;
+    --accent-color: #ff2e73;
+    --secondary-color: #ffeaf1;
     --border: 2px solid var(--accent-color);
     --border-muted: 2px solid var(--muted-color);
     --outline: 2px solid var(--secondary-color);
-    --border-radius: 6px;
+}
+
+:root body.background-color-dark-blue {
+    --background-color: #04001d;
+    --muted-color: #1c00cf;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.background-color-dark-green {
+    --background-color: #091800;
+    --muted-color: #46be00;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.accent-color-magenta {
+    --accent-color: #ff2e73;
+    --secondary-color: #ffeaf1;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.accent-color-lavender {
+    --accent-color: #3939ff;
+    --secondary-color: #e6e6fa;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.accent-color-cyan {
+    --accent-color: #14ffd8;
+    --secondary-color: #d1fff7;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.accent-color-gold {
+    --accent-color: #ffbc14;
+    --secondary-color: #fff5da;
+    --outline: 2px solid var(--secondary-color);
 }
 
 *,

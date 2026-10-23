@@ -121,8 +121,7 @@ footer {
     top: 0.5rem;
     z-index: 1000;
     width: 15vw;
-    max-width: 400px;
-    min-width: 100px;
+    min-width: 250px;
     max-height: 85vh;
     background-color: var(--background-color);
     border: var(--border);

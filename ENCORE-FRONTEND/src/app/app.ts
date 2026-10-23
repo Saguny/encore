@@ -17,7 +17,7 @@ export class App {
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
-  isLoggedIn: boolean = false;
+  isLoggedIn: boolean = true;
   showScrollButton: boolean = false;
   showProfileSubmenu: boolean = false;
 
