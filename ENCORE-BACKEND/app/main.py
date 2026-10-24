@@ -8,6 +8,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_pool, close_pool, get_pool
+from app.routes import auth as auth_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -21,11 +22,13 @@ app = FastAPI(title="Encore API", lifespan=lifespan)
 # allow_credentials=true is needed so login cookies get sent along :P
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.environ.get("CORS_ORIGINS", "https://localhost:5173").split(","),
+    allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:4200").split(","),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(auth_routes.router)
 
 @app.get("/api/health")
 async def health():
