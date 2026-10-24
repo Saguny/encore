@@ -11,3 +11,8 @@ Accent Colors:
 - Magenta
 - Cyan
 - Gold
+
+
+Rare:
+
+- Rainbow

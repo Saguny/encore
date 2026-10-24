@@ -11,18 +11,22 @@
     <div>
       @if (isLoggedIn) {
       <div class="button-row">
-        <button routerLink="/log"><span>Log</span></button>
+        <button class="secondary" routerLink="/log"><span>Log</span></button>
         <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>WARPSTAR</span></button>
       </div>
       @if (showProfileSubmenu) {
       <div id="profile-submenu">
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show Profile</span></button>
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Change Theme</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
+            Profile</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openThemeOverlay();"><span>Change Theme</span></button>
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
       </div>
       }
       } @else {
-      <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
+      <div class="button-row">
+        <button class="secondary" (click)="randomTheme()"><span>Random Theme</span></button>
+        <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
+      </div>
       }
     </div>
   </div>

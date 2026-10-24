@@ -37,8 +37,7 @@ export class OverlayService {
     }
 
     hideOverlay() {
-        const cur = this.stateSubject.value;
-        this.stateSubject.next({ ...cur, show: false });
+        this.stateSubject.next({ show: false, type: 'info' });
     }
 
     get current(): OverlayState {

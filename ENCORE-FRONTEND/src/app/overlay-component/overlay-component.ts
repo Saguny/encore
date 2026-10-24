@@ -1,6 +1,7 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
 
 @Component({
   imports: [CommonModule],
@@ -13,11 +14,16 @@ export class OverlayComponent implements OnInit {
     private overlay: OverlayService,
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
+    private theme: ThemeService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
   overlayState: OverlayState = { show: false, type: 'info' };
   activeTabGateway: string = 'login';
+  activeTabTheme: string = 'accent';
+
+  selectedAccentColor: AccentColor = 'white';
+  selectedBackgroundColor: BackgroundColor = 'pure-black';
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -29,6 +35,20 @@ export class OverlayComponent implements OnInit {
 
       this.cdr.detectChanges();
     });
+
+    this.selectedAccentColor = this.theme.getAccentColor();
+    this.selectedBackgroundColor = this.theme.getBackgroundColor();
+
+    this.theme.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
+    this.theme.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
+  }
+
+  changeAccentColor(accentColor: AccentColor) {
+    this.theme.setAccentColor(accentColor);
+  }
+
+  changeBackgroundColor(backgroundColor: BackgroundColor) {
+    this.theme.setBackgroundColor(backgroundColor);
   }
 
   close() {

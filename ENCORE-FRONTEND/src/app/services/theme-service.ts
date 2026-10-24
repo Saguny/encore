@@ -1,78 +1,63 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 
-export type BackgroundColor = "dark-blue" | "dark-green";
-export type AccentColor = "magenta" | "lavender" | "cyan" | "gold";
-
+export type BackgroundColor = "midnight-blue" | "forest-green" | "oxblood-red" | "pure-black";
+export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white";
 
 @Injectable({
   providedIn: 'root'
 })
 export class ThemeService {
-  backgroundColorKey = "backgroundColor";
-  accentColorKey = "accentColor";
+  backgroundColors: BackgroundColor[] = ["midnight-blue", "forest-green", "oxblood-red", "pure-black"];
+  accentColors: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white"];
 
-  backgroundColors: BackgroundColor[] = ["dark-blue", "dark-green"];
-  accentColors: AccentColor[] = ["magenta", "lavender", "cyan", "gold"];
-
-  randomBackgroundColor = this.backgroundColors[Math.floor(Math.random() * this.backgroundColors.length) + 1];
-  randomAccentColor = this.accentColors[Math.floor(Math.random() * this.accentColors.length) + 1];
-
-  currentBackgroundColorSubject = new BehaviorSubject<BackgroundColor>(this.randomBackgroundColor);
-  currentAccentColorSubject = new BehaviorSubject<AccentColor>(this.randomAccentColor);
+  currentBackgroundColorSubject = new BehaviorSubject<BackgroundColor>("pure-black");
+  currentAccentColorSubject = new BehaviorSubject<AccentColor>("white");
 
   currentBackgroundColor$ = this.currentBackgroundColorSubject.asObservable();
   currentAccentColor$ = this.currentAccentColorSubject.asObservable();
 
-  constructor() {
-    const savedBackgroundColorRaw = localStorage.getItem(this.backgroundColorKey);
-    const backgroundColor = this.sanitizeBackgroundColor(savedBackgroundColorRaw);
-    this.setBackgroundColor(backgroundColor, false);
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    @Inject(DOCUMENT) private document: Document
+  ) {}
 
-    const savedAccentColorRaw = localStorage.getItem(this.accentColorKey);
-    const accentColor = this.sanitizeAccentColor(savedAccentColorRaw);
-    this.setAccentColor(accentColor, false);
-  }
-
-  private sanitizeBackgroundColor(raw: string | null): BackgroundColor {
-    if (raw === "dark-blue" || raw === "dark-green") return raw;
-    if (raw) localStorage.setItem(this.backgroundColorKey, this.randomBackgroundColor);
-    return this.randomBackgroundColor;
-  }
-
-  private sanitizeAccentColor(raw: string | null): AccentColor {
-    if (raw === "magenta" || raw === "lavender" || raw === "cyan" || raw === "gold") return raw;
-    if (raw) localStorage.setItem(this.accentColorKey, this.randomAccentColor);
-    return this.randomAccentColor;
-  }
-
-  setBackgroundColor(backgroundColor: BackgroundColor, save = true) {
-    document.body.classList.remove("dark-blue", "dark-green");
-    document.body.classList.add(backgroundColor);
-
-    this.currentBackgroundColorSubject.next(backgroundColor);
-
-    if (save) {
-      localStorage.setItem(this.backgroundColorKey, backgroundColor);
+  initRandomTheme() {
+    if (isPlatformBrowser(this.platformId)) {
+      const randomBg = this.backgroundColors[Math.floor(Math.random() * this.backgroundColors.length)];
+      const randomAccent = this.accentColors[Math.floor(Math.random() * this.accentColors.length)];
+      
+      this.setBackgroundColor(randomBg);
+      this.setAccentColor(randomAccent);
     }
   }
 
-  getBackgroundColor(): BackgroundColor {
+  setBackgroundColor(backgroundColor: BackgroundColor) {
+    this.currentBackgroundColorSubject.next(backgroundColor);
+
+    if (isPlatformBrowser(this.platformId)) {
+      const body = this.document.body;
+      body.classList.remove(...this.backgroundColors);
+      body.classList.add(backgroundColor);
+    }
+  }
+
+  getBackgroundColor() {
     return this.currentBackgroundColorSubject.value;
   }
 
-  setAccentColor(accentColor: AccentColor, save = true) {
-    document.body.classList.remove("magenta", "lavender", "cyan", "gold");
-    document.body.classList.add(accentColor);
-
+  setAccentColor(accentColor: AccentColor) {
     this.currentAccentColorSubject.next(accentColor);
 
-    if (save) {
-      localStorage.setItem(this.accentColorKey, accentColor);
+    if (isPlatformBrowser(this.platformId)) {
+      const body = this.document.body;
+      body.classList.remove(...this.accentColors);
+      body.classList.add(accentColor);
     }
   }
 
-  getAccentColor(): AccentColor {
+  getAccentColor() {
     return this.currentAccentColorSubject.value;
   }
 }
