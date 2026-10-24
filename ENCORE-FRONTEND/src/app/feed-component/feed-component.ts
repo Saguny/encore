@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './feed-component.css',
   templateUrl: './feed-component.html',
 })
-export class FeedComponent {}
+export class FeedComponent {
+  activeTab: string = 'tab1';
+}

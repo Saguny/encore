@@ -51,6 +51,10 @@ export class OverlayComponent implements OnInit {
     this.theme.setBackgroundColor(backgroundColor);
   }
 
+  randomTheme() {
+    this.theme.initRandomTheme();
+  }
+
   close() {
     this.overlay.hideOverlay();
   }

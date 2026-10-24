@@ -99,11 +99,12 @@
                 </label>
             </div>
             <div class="button-row">
-                <button><span>Primary Action</span></button>
                 <button class="secondary"><span>Secondary Action</span></button>
+                <button><span>Primary Action</span></button>
             </div>
         </div>
-        <div class="close-button">
+        <div class="action-row">
+            <button (click)="randomTheme()"><span>Random Theme</span></button>
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>

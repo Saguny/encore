@@ -6,6 +6,4 @@ import { Component } from '@angular/core';
   styleUrl: './home-component.css',
   templateUrl: './home-component.html',
 })
-export class HomeComponent {
-  activeTab: string = 'tab1';
-}
+export class HomeComponent {}
