@@ -1,0 +1,399 @@
+:root {
+    --background-color: #000000;
+    --muted-color: #000000;
+    --accent-color: #ffffff;
+    --secondary-color: #ffffff;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.midnight-blue {
+    --background-color: #04001d;
+    --muted-color: #1c00cf;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.forest-green {
+    --background-color: #040b00;
+    --muted-color: #46be00;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.oxblood-red {
+    --background-color: #0b0000;
+    --muted-color: #be0000;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.pure-black {
+    --background-color: #000000;
+    --muted-color: #4c4c4c;
+    --border: 2px solid var(--accent-color);
+    --border-muted: 2px solid var(--muted-color);
+}
+
+:root body.magenta {
+    --accent-color: #ff2e73;
+    --secondary-color: #fff1f6;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.lavender {
+    --accent-color: #3939ff;
+    --secondary-color: #f7f7ff;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.cyan {
+    --accent-color: #14ffd8;
+    --secondary-color: #e2fffa;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.gold {
+    --accent-color: #ffbc14;
+    --secondary-color: #fffcf2;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.lime {
+    --accent-color: #9cff39;
+    --secondary-color: #f5fff0;
+    --outline: 2px solid var(--secondary-color);
+}
+
+:root body.white {
+    --accent-color: #ffffff;
+    --secondary-color: #ffffff;
+    --outline: 2px solid var(--secondary-color);
+}
+
+*,
+*::before,
+*::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 500;
+    font-style: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    word-break: normal;
+    user-select: none;
+}
+
+*::selection {
+    background-color: var(--secondary-color);
+    color: var(--background-color);
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: none;
+    outline: var(--outline);
+    outline-offset: 2px;
+}
+
+html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    background-color: var(--background-color);
+    color: var(--secondary-color);
+    font-size: 1rem;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+app-root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    scroll-behavior: smooth;
+}
+
+a {
+    display: inline-block;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+a::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: var(--accent-color);
+    opacity: 1;
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 0.3s ease;
+}
+
+a:hover::after,
+a:focus::after {
+    transform: translate3d(0, 0, 0);
+}
+
+img,
+picture,
+video,
+canvas,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 0.5em 0;
+    font-style: italic;
+    text-transform: uppercase;
+}
+
+h2 {
+    font-size: 1.7rem;
+    font-weight: 500;
+    margin: 0.5em 0;
+}
+
+ul,
+ol {
+    margin: 0.5em 0;
+    padding-left: 1em;
+    list-style: square;
+}
+
+hr {
+    border: none;
+    border-top: var(--border);
+    border-color: var(--secondary-color);
+    margin: 1.5em 0;
+    transition: border-color 0.3s ease;
+}
+
+button {
+    min-height: 2.25rem;
+    padding: 0.5em 1em;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--border);
+    text-align: center;
+    position: relative;
+    transition: color 0.3s ease;
+    background-color: var(--accent-color);
+    color: var(--background-color);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.95rem;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+button span {
+    position: relative;
+    z-index: 2;
+}
+
+button:after {
+    position: absolute;
+    content: "";
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background: var(--background-color);
+    transition: width 0.30s ease;
+}
+
+button:hover {
+    color: var(--accent-color);
+}
+
+button:hover:after {
+    width: 100%;
+}
+
+button.secondary {
+    background-color: var(--background-color);
+    color: var(--accent-color);
+    border: var(--border);
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+button.secondary:hover {
+    color: var(--background-color);
+}
+
+button.secondary:after {
+    background: var(--accent-color);
+}
+
+button.secondary:hover:after {
+    width: 100%;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="search"],
+select {
+    display: inline-block;
+    min-height: 2.25rem;
+    padding: 0.5em;
+    border: var(--border-muted);
+    background-color: var(--background-color);
+    color: var(--secondary-color);
+    outline: none;
+    font-size: 0.95rem;
+    transition: border-color 0.3s ease, color 0.3s ease, background-color 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+input[type="search"]:focus,
+select:focus {
+    border-color: var(--secondary-color);
+}
+
+.select-container {
+    position: relative;
+    display: inline-block;
+}
+
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    display: inline-block;
+    min-height: 2.25rem;
+    padding: 0.5em 2.5em 0.5em 0.8em;
+    border: var(--border-muted);
+    background-color: var(--background-color);
+    color: var(--secondary-color);
+    outline: none;
+    font-size: 0.95rem;
+    cursor: pointer;
+    font-family: "Space Grotesk", sans-serif;
+    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+select:focus {
+    border-color: var(--secondary-color);
+}
+
+.select-container::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 1em;
+    transform: translateY(-50%);
+    width: 0.8em;
+    height: 0.5em;
+    background-color: var(--secondary-color);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    pointer-events: none;
+}
+
+label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    background-color: var(--muted-color);
+    color: var(--secondary-color);
+    padding-left: 0.5em;
+    transition: color 0.3s ease, background-color 0.3s ease;
+}
+
+label:focus-within {
+    background-color: var(--secondary-color);
+    color: var(--background-color);
+}
+
+.encore {
+    font-weight: 700;
+    font-style: italic;
+    margin-right: 0.2em;
+}
+
+.button-row {
+    display: flex;
+    gap: 0.5em;
+    flex-wrap: wrap;
+}
+
+.navbar {
+    display: flex;
+    width: 100%;
+    background-color: transparent;
+    margin-bottom: 1em;
+}
+
+.navbar-item {
+    position: relative;
+    overflow: hidden;
+    flex: 1;
+    text-align: center;
+    padding: 0.5em 1em;
+    border: var(--border);
+    background-color: var(--background-color);
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.navbar-item span {
+    position: relative;
+    z-index: 2;
+    color: var(--accent-color);
+    transition: color 0.3s ease;
+}
+
+.navbar-item:hover {
+    border-color: var(--secondary-color);
+}
+
+.navbar-item:hover span {
+    color: var(--secondary-color);
+}
+
+.navbar-item::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100%;
+    background-color: var(--accent-color);
+    transition: width 0.3s ease;
+    z-index: 1;
+}
+
+.navbar-item.active::after {
+    width: 100%;
+}
+
+.navbar-item.active {
+    border-color: var(--accent-color);
+}
+
+.navbar-item.active span {
+    color: var(--background-color);
+}

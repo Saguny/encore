@@ -1,0 +1,18 @@
+<div class="navbar">
+    <span class="navbar-item" [class.active]="activeTab === 'privacy-policy'" (click)="activeTab = 'privacy-policy'">
+        <span>Privacy Policy</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'terms-of-service'"
+        (click)="activeTab = 'terms-of-service'">
+        <span>Terms of Service</span>
+    </span>
+</div>
+
+@if (activeTab === 'privacy-policy') {
+<h1>Privacy Policy</h1>
+<p>This is the privacy policy content.</p>
+} @else if (activeTab === 'terms-of-service') {
+<h1>Terms of Service</h1>
+<p>This is the terms of service content.</p>
+}

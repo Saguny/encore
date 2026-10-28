@@ -1,0 +1,56 @@
+<header>
+  <div id="header-content">
+    <div id="header-links">
+      <a routerLink="/" class="encore">ENCORE</a>
+      @if (isLoggedIn) {
+      <a routerLink="/feed">Feed</a>
+      <a routerLink="/lists">Lists</a>
+      <a routerLink="/discover">Discover</a>
+      }
+    </div>
+    <div>
+      @if (isLoggedIn) {
+      <div class="button-row">
+        <button class="secondary" routerLink="/log"><span>Log</span></button>
+        <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>WARPSTAR</span></button>
+      </div>
+      @if (showProfileSubmenu) {
+      <div id="profile-submenu">
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
+            Profile</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openThemeOverlay();"><span>Change Theme</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
+      </div>
+      }
+      } @else {
+      <div class="button-row">
+        <button class="secondary" (click)="randomTheme()"><span>Random Theme</span></button>
+        <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
+      </div>
+      }
+    </div>
+  </div>
+</header>
+
+<app-overlay-component></app-overlay-component>
+<div id="content-container">
+  <div id="content">
+    <router-outlet></router-outlet>
+  </div>
+</div>
+
+<div id="to-top" [class.visible]="showScrollButton">
+  <button id="to-top-button" (click)="scrollToTop()"><span>➤</span></button>
+</div>
+
+<footer>
+  <div id="footer-content">
+    <div id="footer-version">
+      <span>Version 1.0.0</span>
+    </div>
+    <div id="footer-links">
+      <a routerLink="/legal">Legal Information</a>
+      <a href="https://off-by-one.digital/" target="_blank">Made by OFF-BY-ONE</a>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,113 @@
+@if (overlayState.show === true) {
+<div class="overlay-backdrop">
+    @if (overlayState.type === "gateway") {
+    <div id="gateway-overlay" class="overlay">
+        <div class="navbar">
+            <span class="navbar-item" [class.active]="activeTabGateway === 'login'"
+                (click)="activeTabGateway = 'login'">
+                <span>Login</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTabGateway === 'register'"
+                (click)="activeTabGateway = 'register'">
+                <span>Register</span>
+            </span>
+        </div>
+        @if (activeTabGateway === 'login') {
+        <h1>Login</h1>
+        <div class="button-row">
+            <label>Username:<input type="text"></label>
+            <label>Password:<input type="password"></label>
+        </div>
+        <div class="action-row">
+            <div class="button-row">
+                <button><span>Login</span></button>
+                <button class="secondary"><span>Forgot Password?</span></button>
+            </div>
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+        } @else if (activeTabGateway === 'register') {
+        <h1>Register</h1>
+        <div class="button-row">
+            <label>Username:<input type="text"></label>
+            <label>Password:<input type="password"></label>
+            <label>Repeat Password:<input type="password"></label>
+            <label>Invite Code:<input type="text"></label>
+        </div>
+        <div class="action-row">
+            <button><span>Create your account!</span></button>
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+        }
+    </div>
+    } @else if (overlayState.type === "theme") {
+    <div id="theme-overlay" class="overlay">
+        <h1>Change Theme</h1>
+        <div class="navbar">
+            <span class="navbar-item" [class.active]="activeTabTheme === 'accent'" (click)="activeTabTheme = 'accent'">
+                <span>Accent Color</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTabTheme === 'background'"
+                (click)="activeTabTheme = 'background'">
+                <span>Background Color</span>
+            </span>
+        </div>
+        @if (activeTabTheme === 'accent') {
+        <h2>Accent Colors</h2>
+        <div class="button-row theme">
+            <button (click)="changeAccentColor('magenta')"
+                [class.secondary]="selectedAccentColor !== 'magenta'"><span>Magenta</span></button>
+            <button (click)="changeAccentColor('lavender')"
+                [class.secondary]="selectedAccentColor !== 'lavender'"><span>Lavender</span></button>
+            <button (click)="changeAccentColor('cyan')"
+                [class.secondary]="selectedAccentColor !== 'cyan'"><span>Cyan</span></button>
+            <button (click)="changeAccentColor('gold')"
+                [class.secondary]="selectedAccentColor !== 'gold'"><span>Gold</span></button>
+            <button (click)="changeAccentColor('lime')"
+                [class.secondary]="selectedAccentColor !== 'lime'"><span>Lime</span></button>
+            <button (click)="changeAccentColor('white')"
+                [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
+        </div>
+        } @else if (activeTabTheme === 'background') {
+        <h2>Background Colors</h2>
+        <div class="button-row theme">
+            <button (click)="changeBackgroundColor('midnight-blue')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue'"><span>Midnight Blue</span></button>
+            <button (click)="changeBackgroundColor('forest-green')"
+                [class.secondary]="selectedBackgroundColor !== 'forest-green'"><span>Forest Green</span></button>
+            <button (click)="changeBackgroundColor('oxblood-red')"
+                [class.secondary]="selectedBackgroundColor !== 'oxblood-red'"><span>Oxblood Red</span></button>
+            <button (click)="changeBackgroundColor('pure-black')"
+                [class.secondary]="selectedBackgroundColor !== 'pure-black'"><span>Pure Black</span></button>
+        </div>
+        }
+        <hr>
+        <h2>UI Examples</h2>
+        <div class="button-row">
+            <div class="button-row">
+                <p>This is regular text.</p><a>This is a hyperlink.</a>
+                <label>Text Input:<input type="text"></label>
+                <label>Selection Input:
+                    <div class="select-container">
+                        <select>
+                            <option value="" disabled selected>Selection</option>
+                            <option value="option1">Option 1</option>
+                            <option value="option2">Option 2</option>
+                        </select>
+                    </div>
+                </label>
+            </div>
+            <div class="button-row">
+                <button class="secondary"><span>Secondary Action</span></button>
+                <button><span>Primary Action</span></button>
+            </div>
+        </div>
+        <div class="action-row">
+            <button (click)="randomTheme()"><span>Random Theme</span></button>
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    }
+</div>
+}
