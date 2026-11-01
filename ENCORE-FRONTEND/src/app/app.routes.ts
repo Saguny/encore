@@ -11,37 +11,37 @@ import { LogComponent } from './log-component/log-component';
 export const routes: Routes = [
     {
         path: '',
-        title: 'Home | ENCORE',
+        title: 'Home ★ ENCORE',
         component: HomeComponent
     },
     {
         path: 'legal',
-        title: 'Legal | ENCORE',
+        title: 'Legal ★ ENCORE',
         component: LegalComponent
     },
     {
         path: 'profile',
-        title: 'Profile | ENCORE',
+        title: 'Profile ★ ENCORE',
         component: ProfileComponent
     },
     {
         path: 'feed',
-        title: 'Feed | ENCORE',
+        title: 'Feed ★ ENCORE',
         component: FeedComponent
     },
     {
         path: 'lists',
-        title: 'Lists | ENCORE',
+        title: 'Lists ★ ENCORE',
         component: ListsComponent
     },
     {
         path: 'discover',
-        title: 'Discover | ENCORE',
+        title: 'Discover ★ ENCORE',
         component: DiscoverComponent
     },
     {
         path: 'log',
-        title: 'Log | NODE',
+        title: 'Log ★ NODE',
         component: LogComponent
     },
     {

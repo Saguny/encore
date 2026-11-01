@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './profile-component.css',
   templateUrl: './profile-component.html',
 })
-export class ProfileComponent {}
+export class ProfileComponent {
+  activeTab: string = 'profile';
+}
