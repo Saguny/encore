@@ -2,6 +2,7 @@ import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, 
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
+import { GatewayService, User } from '../services/gateway-service';
 
 @Component({
   imports: [CommonModule],
@@ -15,6 +16,7 @@ export class OverlayComponent implements OnInit {
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
     private theme: ThemeService,
+    private gateway: GatewayService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -24,6 +26,9 @@ export class OverlayComponent implements OnInit {
 
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'pure-black';
+
+  usernameInput: string | null = null;
+  passwordInput: string | null = null;
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -64,5 +69,12 @@ export class OverlayComponent implements OnInit {
     if (this.overlayState.show) {
       this.close();
     }
+  }
+
+  login(): void {
+    this.usernameInput = (document.getElementById('username') as HTMLInputElement).value;
+    this.passwordInput = (document.getElementById('password') as HTMLInputElement).value;
+
+    this.gateway.login(this.usernameInput, this.passwordInput);
   }
 }
