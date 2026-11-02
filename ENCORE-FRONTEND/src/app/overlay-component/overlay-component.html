@@ -29,13 +29,14 @@
         } @else if (activeTabGateway === 'register') {
         <h1>Register</h1>
         <div class="button-row">
-            <label>Username:<input type="text"></label>
-            <label>Password:<input type="password"></label>
-            <label>Repeat Password:<input type="password"></label>
-            <label>Invite Code:<input type="text"></label>
+            <label>Username:<input type="text" id="regUsername"></label>
+            <label>Email:<input type="text" id="regEmail"></label>
+            <label>Password:<input type="password" id="regPassword"></label>
+            <label>Repeat Password:<input type="password" id="regRepeatPassword"></label>
+            <label>Invite Code:<input type="text" id="inviteCode"></label>
         </div>
         <div class="action-row">
-            <button><span>Create your account!</span></button>
+            <button (click)="register()"><span>Create your account!</span></button>
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
         }

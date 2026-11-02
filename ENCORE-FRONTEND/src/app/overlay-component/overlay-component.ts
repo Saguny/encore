@@ -3,6 +3,7 @@ import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
 import { GatewayService, User } from '../services/gateway-service';
+import { response } from 'express';
 
 @Component({
   imports: [CommonModule],
@@ -29,6 +30,9 @@ export class OverlayComponent implements OnInit {
 
   usernameInput: string | null = null;
   passwordInput: string | null = null;
+  emailInput: string | null = null;
+  repeatPasswordInput: string | null = null;
+  inviteCodeInput: string | null = null;
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -75,6 +79,34 @@ export class OverlayComponent implements OnInit {
     this.usernameInput = (document.getElementById('username') as HTMLInputElement).value;
     this.passwordInput = (document.getElementById('password') as HTMLInputElement).value;
 
-    this.gateway.login(this.usernameInput, this.passwordInput);
+    this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
+      next: (response) => {
+        console.log('login success', response);
+        this.close();
+      },
+      error: (err) => {
+        console.error('Login failed:', err);
+        alert('Wrong username or password');
+      }
+    });
+  }
+
+  register(): void {
+    this.usernameInput = (document.getElementById('regUsername') as HTMLInputElement).value;
+    this.emailInput = (document.getElementById('regEmail') as HTMLInputElement).value;
+    this.passwordInput = (document.getElementById('regPassword') as HTMLInputElement).value;
+    this.repeatPasswordInput = (document.getElementById('regRepeatPassword') as HTMLInputElement).value;
+    this.inviteCodeInput = (document.getElementById('inviteCode') as HTMLInputElement).value;
+
+    this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
+      next: (response) => {
+        console.log('register success', response);
+        this.close();
+      },
+      error: (err) => {
+        console.error('register failed:', err);
+        alert('invalid');
+      }
+    });
   }
 }
