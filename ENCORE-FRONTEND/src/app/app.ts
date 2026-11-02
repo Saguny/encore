@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
 import { OverlayService } from './services/overlay-service';
 import { ThemeService } from './services/theme-service';
+import { VersionService } from './services/version-service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, OverlayComponent],
@@ -16,6 +17,7 @@ export class App implements OnInit {
   constructor(
     private overlay: OverlayService,
     private theme: ThemeService,
+    public version: VersionService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -27,7 +29,7 @@ export class App implements OnInit {
     this.theme.initRandomTheme();
   }
 
-  isLoggedIn: boolean = true;
+  isLoggedIn: boolean = false;
   showScrollButton: boolean = false;
   showProfileSubmenu: boolean = false;
 

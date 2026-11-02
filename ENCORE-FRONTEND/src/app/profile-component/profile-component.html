@@ -1,1 +1,31 @@
-<h1>PROFILE NAME</h1>
+<h1>{{ this.gateway.getProfile().username }}</h1>
+<button><span>Edit Profile</span></button>
+<div class="navbar">
+    <span class="navbar-item" [class.active]="activeTab === 'profile'" (click)="activeTab = 'profile'">
+        <span>Profile</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="activeTab = 'shows'">
+        <span>Shows</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="activeTab = 'lists'">
+        <span>Lists</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'activities'" (click)="activeTab = 'activities'">
+        <span>Activities</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'stats'" (click)="activeTab = 'stats'">
+        <span>Stats</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'following'" (click)="activeTab = 'following'">
+        <span>Following</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'followers'" (click)="activeTab = 'followers'">
+        <span>Followers</span>
+    </span>
+</div>

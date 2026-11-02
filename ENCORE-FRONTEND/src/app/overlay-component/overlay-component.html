@@ -16,12 +16,12 @@
         @if (activeTabGateway === 'login') {
         <h1>Login</h1>
         <div class="button-row">
-            <label>Username:<input type="text"></label>
-            <label>Password:<input type="password"></label>
+            <label>Username:<input type="text" id="username"></label>
+            <label>Password:<input type="password" id="password"></label>
         </div>
         <div class="action-row">
             <div class="button-row">
-                <button><span>Login</span></button>
+                <button (click)="login()"><span>Login</span></button>
                 <button class="secondary"><span>Forgot Password?</span></button>
             </div>
             <button class="secondary" (click)="close()"><span>Close</span></button>
