@@ -3,7 +3,7 @@ import secrets
 from asyncpg import UniqueViolationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field, field_validator
-from typing import Any, Literal
+from typing import Any, Literal, Annotated
 
 from app.auth import (
     ROLE_DISABLED,
@@ -35,11 +35,25 @@ class LoginBody(BaseModel):
     login: str = Field(description="Username or E-Mail")  # username or email
     password: str
 
+
+LinkUrl = Annotated[str, Field(max_length=500, pattern=r"^https?://")] # regex my beloved
+
+class ProfileLinks(BaseModel):
+    spotify: LinkUrl | None = None
+    appleMusic: LinkUrl | None = None
+    rateYourMusic: LinkUrl | None = None
+    lastFm: LinkUrl | None = None
+    soundCloud: LinkUrl | None = None
+    bandcamp: LinkUrl | None = None
+    albumOfTheYear: LinkUrl | None = None
+
 class ProfileBody(BaseModel):
     background_color: BackgroundColor | None = None
     accent_color: AccentColor | None = None
     avatar_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
     banner_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+    bio: str | None = Field(default=None, max_length=150)
+    links: ProfileLinks = ProfileLinks()
 
 class UserShort(BaseModel):
     id: int
@@ -52,11 +66,13 @@ class UserMe(UserShort):
     banner_url: str | None
     background_color: BackgroundColor | None
     accent_color: AccentColor | None
+    bio: str | None
+    links: ProfileLinks
 
-@field_validator("role", mode="before")
-@classmethod
-def role_to_name(cls, role: int) -> str:
-    return ROLE_NAMES[role]
+    @field_validator("role", mode="before")
+    @classmethod
+    def role_to_name(cls, role: int) -> str:
+        return ROLE_NAMES[role]
 
 
 class InviteOut(BaseModel):

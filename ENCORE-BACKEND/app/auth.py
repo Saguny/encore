@@ -78,7 +78,7 @@ async def require_user(request: Request, _cookie: str | None = Depends(_cookie_s
 
     user = await get_pool().fetchrow(
         "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, "
-        "       u.background_color, u.accent_color "
+        "       u.background_color, u.accent_color, u.bio, u.links "
         "FROM sessions s JOIN users u ON u.id = s.user_id "
         "WHERE s.token_hash = $1 AND s.expires_at > NOW() AND u.role <> $2",
         _hash_token(token), ROLE_DISABLED,
