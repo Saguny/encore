@@ -10,7 +10,7 @@ CREATE EXTENSION IF NOT EXISTS pg_trgm;
 -- username may not contain "@" because thats reserved for emails and in general makes no sense to have in a username 
 CREATE TABLE users (
     id               SERIAL PRIMARY KEY,
-    username         TEXT NOT NULL CHECK (username NOT LIKE '%@%' AND char_length(username) BETWEEN 3 AND 30),
+    username         TEXT NOT NULL CHECK (username NOT LIKE '%@%' AND char_length(username) BETWEEN 3 AND 20),
     email            TEXT NOT NULL,
     password_hash    TEXT NOT NULL,
     role             SMALLINT NOT NULL DEFAULT 1 CHECK (role IN (0, 1, 2)),

@@ -19,7 +19,7 @@ router = APIRouter(prefix="/api")
 
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
 class RegisterBody(BaseModel):
-    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_.-]+$")
+    username: str = Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")
     email: EmailStr
     password: str = Field(min_length=8, max_length=200)
     invite_code: str
