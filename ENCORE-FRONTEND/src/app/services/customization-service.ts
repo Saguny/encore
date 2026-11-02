@@ -4,19 +4,23 @@ import { BehaviorSubject } from 'rxjs';
 
 export type BackgroundColor = "midnight-blue" | "forest-green" | "oxblood-red" | "pure-black";
 export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white";
+export type Sound = "sound-on" | "sound-off";
 
 @Injectable({
   providedIn: 'root'
 })
-export class ThemeService {
+export class CustomizationService {
   backgroundColors: BackgroundColor[] = ["midnight-blue", "forest-green", "oxblood-red", "pure-black"];
   accentColors: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white"];
+  sounds: Sound[] = ["sound-on", "sound-off"];
 
   currentBackgroundColorSubject = new BehaviorSubject<BackgroundColor>("pure-black");
   currentAccentColorSubject = new BehaviorSubject<AccentColor>("white");
+  currentSoundSubject = new BehaviorSubject<Sound>("sound-off");
 
   currentBackgroundColor$ = this.currentBackgroundColorSubject.asObservable();
   currentAccentColor$ = this.currentAccentColorSubject.asObservable();
+  currentSound$ = this.currentSoundSubject.asObservable();
 
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
@@ -30,6 +34,7 @@ export class ThemeService {
       
       this.setBackgroundColor(randomBg);
       this.setAccentColor(randomAccent);
+      this.setSound("sound-off");
     }
   }
 
@@ -59,5 +64,19 @@ export class ThemeService {
 
   getAccentColor() {
     return this.currentAccentColorSubject.value;
+  }
+
+  setSound(sound: Sound) {
+    this.currentSoundSubject.next(sound);
+
+    if (isPlatformBrowser(this.platformId)) {
+      const body = this.document.body;
+      body.classList.remove(...this.sounds);
+      body.classList.add(sound);
+    }
+  }
+
+  getSound() {
+    return this.currentSoundSubject.value;
   }
 }

@@ -1,11 +1,12 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
-import { GatewayService, User } from '../services/gateway-service';
+import { CustomizationService, AccentColor, BackgroundColor, Sound } from '../services/customization-service';
+import { GatewayService } from '../services/gateway-service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
@@ -15,7 +16,7 @@ export class OverlayComponent implements OnInit {
     private overlay: OverlayService,
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
-    private theme: ThemeService,
+    private customization: CustomizationService,
     private gateway: GatewayService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
@@ -23,13 +24,18 @@ export class OverlayComponent implements OnInit {
   overlayState: OverlayState = { show: false, type: 'info' };
 
   activeTabGateway: string = 'login';
-  activeTabTheme: string = 'accent';
+  activeTabCustomization: string = 'accent';
+  activeTabSearch: string = 'all';
 
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'pure-black';
+  selectedSound: Sound = 'sound-off';
 
-  usernameInput: string | null = null;
-  passwordInput: string | null = null;
+  usernameInput: string = '';
+  passwordInput: string = '';
+  passwordRepeatInput: string = '';
+  inviteCodeInput: string = '';
+  searchInput: string = '';
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -42,27 +48,46 @@ export class OverlayComponent implements OnInit {
       this.cdr.detectChanges();
     });
 
-    this.selectedAccentColor = this.theme.getAccentColor();
-    this.selectedBackgroundColor = this.theme.getBackgroundColor();
+    this.selectedAccentColor = this.customization.getAccentColor();
+    this.selectedBackgroundColor = this.customization.getBackgroundColor();
 
-    this.theme.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
-    this.theme.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
+    this.customization.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
+    this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
   }
 
   changeAccentColor(accentColor: AccentColor) {
-    this.theme.setAccentColor(accentColor);
+    this.customization.setAccentColor(accentColor);
   }
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
-    this.theme.setBackgroundColor(backgroundColor);
+    this.customization.setBackgroundColor(backgroundColor);
+  }
+
+  changeSound(sound: Sound) {
+    this.customization.setSound(sound);
   }
 
   randomTheme() {
-    this.theme.initRandomTheme();
+    this.customization.initRandomTheme();
   }
 
   close() {
     this.overlay.hideOverlay();
+  }
+
+  login(): void {
+    if (!this.usernameInput || !this.passwordInput) {
+      alert("Please enter both username and password."); //change this later lol
+      return;
+    }
+
+    this.gateway.login(this.usernameInput, this.passwordInput);
+    alert("HELLO THIS DOESNT WORK DONT KILL ME part 2");
+  }
+
+  register(): void {
+    //this doesnt work yet
+    alert("HELLO THIS DOESNT WORK DONT KILL ME");
   }
 
   @HostListener('document:keydown.escape')
@@ -72,23 +97,13 @@ export class OverlayComponent implements OnInit {
     }
   }
 
-  login(): void {
-    this.usernameInput = (document.getElementById('username') as HTMLInputElement).value;
-    this.passwordInput = (document.getElementById('password') as HTMLInputElement).value;
-
-    this.gateway.login(this.usernameInput, this.passwordInput);
-  }
-
   @HostListener("document:keydown.enter", ["$event"])
-    onEnterHandler(event: Event) {
-        event.preventDefault();
-        if (this.overlayState.show && this.overlayState.type === 'search') {
-            this.search();
-        }
+  onEnterHandler(event: Event) {
+    event.preventDefault();
+    if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
+      this.login();
+    } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
+      this.register();
     }
-
-    search() {
-        //Implement proper logic here
-        alert("works!");
-    }
+  }
 }

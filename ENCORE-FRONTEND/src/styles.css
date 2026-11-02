@@ -318,7 +318,7 @@ label {
     color: var(--secondary-color);
     padding-left: 0.5em;
     transition: color 0.3s ease, background-color 0.3s ease;
-    margin-bottom: 1em;
+    font-size: 0.95rem;
 }
 
 label:focus-within {

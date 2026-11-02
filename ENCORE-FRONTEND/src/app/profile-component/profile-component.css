@@ -2,7 +2,7 @@
     position: relative;
     background-image: url('/helix.jpg');
     border: var(--border);
-    aspect-ratio: 16 / 4;
+    aspect-ratio: 16 / 5;
     width: 100%;
     margin-bottom: 0.5em;
     background-repeat: no-repeat;

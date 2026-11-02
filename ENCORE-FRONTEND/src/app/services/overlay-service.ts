@@ -3,7 +3,7 @@ import { BehaviorSubject } from 'rxjs';
 
 export type OverlayType =
     | 'gateway'
-    | 'theme'
+    | 'customization'
     | 'feedback'
     | 'error'
     | 'success'
