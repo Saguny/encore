@@ -3,6 +3,7 @@ import secrets
 from asyncpg import UniqueViolationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
+from typing import Any, Literal
 
 from app.auth import (
     ROLE_DISABLED,
@@ -17,6 +18,11 @@ from app.db import get_pool
 
 router = APIRouter(prefix="/api")
 
+
+# colors
+BackgroundColor = Literal["midnight-blue", "forest-green", "oxblood-red", "pure-black"]
+AccentColor = Literal["magenta", "lavender", "cyan", "gold", "lime", "white"]
+
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
 class RegisterBody(BaseModel):
     username: str = Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")
@@ -25,10 +31,41 @@ class RegisterBody(BaseModel):
     invite_code: str
 
 class LoginBody(BaseModel):
-    login: str  # username or email
+    login: str = Field(description="Username or E-Mail")  # username or email
     password: str
 
-@router.post("/auth/register", status_code=201)
+class ProfileBody(BaseModel):
+    background_color: BackgroundColor | None = None
+    accent_color: AccentColor | None = None
+    avatar_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+    banner_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
+
+class UserShort(BaseModel):
+    id: int
+    username: str
+
+class UserMe(UserShort):
+    email: EmailStr
+    role: int = Field(description="0 = disabled, 1 = user, 2 = admin, 3 = curator")
+    avatar_url: str | None
+    banner_url: str | None
+    background_color: BackgroundColor | None
+    accent_color: AccentColor | None
+
+class InviteOut(BaseModel):
+    code: str
+
+class ErrorOut(BaseModel):
+    detail: str
+
+
+NOT_LOGGED_IN: dict[int | str, dict[str, Any]] = {401: {"model": ErrorOut, "description": "Not logged in"}}
+
+
+@router.post("/auth/register", status_code=201, response_model=UserShort, summary="Create an Account and log in", responses={
+    400: {"model": ErrorOut, "description": "Invalid or already used invite code"},
+    409: {"model": ErrorOut, "description": "Username or email already taken"},
+})
 async def register(body: RegisterBody, response: Response):
     # hash before opening transaction hash is slow on purpose why? its a feature i swear
     password_hash = hash_password(body.password)
@@ -59,7 +96,10 @@ async def register(body: RegisterBody, response: Response):
     await create_session(response, user_id)
     return {"id": user_id, "username": body.username}
 
-@router.post("/auth/login")
+@router.post("/auth/login", response_model=UserShort, summary="Log in with username or email", responses={
+    401: {"model": ErrorOut, "description": "Wrong username/email or password"},
+    403: {"model": ErrorOut, "description": "Account disabled"},
+})
 async def login(body: LoginBody, response: Response):
     # usernames cant contain "@" so an "@" means it's an email > sagun vs s@gun
     if "@" in body.login:
@@ -77,19 +117,29 @@ async def login(body: LoginBody, response: Response):
     await create_session(response, user["id"])
     return {"id": user["id"], "username": user["username"]}
 
-@router.post("/auth/logout", status_code=204)
+@router.post("/auth/logout", status_code=204, summary="Log out on this device")
 async def logout(request: Request, response: Response):
     await delete_session(request, response)
 
-@router.post("/auth/logout-all", status_code=204)
+@router.post("/auth/logout-all", status_code=204, summary="Log out on all devices", responses=NOT_LOGGED_IN)
 async def logout_all(response: Response, user: dict = Depends(require_user)):
     await delete_all_sessions(user["id"], response)
 
-@router.get("/user/me")
+@router.get("/user/me", response_model=UserMe, summary="Get the logged in user", responses=NOT_LOGGED_IN)
 async def me(user: dict = Depends(require_user)):
     return user
 
-@router.post("/invite", status_code=201)
+@router.patch("/user/me", response_model=UserMe, summary="Change your colors, avatar or banner", responses=NOT_LOGGED_IN)
+async def update_me(body: ProfileBody, user: dict = Depends(require_user)):
+    fields = body.model_dump(exclude_unset=True)
+    if not fields:
+        return user
+
+    columns = ", ".join(f"{name} = ${i}" for i, name in enumerate(fields, start=2))
+    await get_pool().execute(f"UPDATE users SET {columns} WHERE id = $1", user["id"], *fields.values())
+    return {**user, **fields}
+
+@router.post("/invite", status_code=201, summary="Create an invite code", response_model=InviteOut, responses=NOT_LOGGED_IN)
 async def create_invite(user: dict = Depends(require_user)):
     code = secrets.token_urlsafe(9)  # random 12 characters
     await get_pool().execute(
