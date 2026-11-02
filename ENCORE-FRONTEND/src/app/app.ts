@@ -29,7 +29,7 @@ export class App implements OnInit {
     this.theme.initRandomTheme();
   }
 
-  isLoggedIn: boolean = false;
+  isLoggedIn: boolean = true;
   showScrollButton: boolean = false;
   showProfileSubmenu: boolean = false;
 
@@ -41,12 +41,34 @@ export class App implements OnInit {
     this.overlay.showOverlay("theme");
   }
 
+  openSearchOverlay() {
+    this.overlay.showOverlay("search");
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (isPlatformBrowser(this.platformId)) {
+      const target = event.target as HTMLElement;
+      const clickedInside = target.closest('#profile-button') || target.closest('#profile-submenu');
+      
+      if (!clickedInside) {
+        this.showProfileSubmenu = false;
+      }
+    }
+  }
+
   @HostListener('window:scroll')
   onWindowScroll() {
     if (isPlatformBrowser(this.platformId)) {
       const scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
       this.showScrollButton = scrollPosition > 150;
     }
+  }
+
+  @HostListener("document:keydown.control.k", ["$event"])
+  onCtrlKHandler(event: Event) {
+    event.preventDefault();
+    this.openSearchOverlay();
   }
 
   scrollToTop() {

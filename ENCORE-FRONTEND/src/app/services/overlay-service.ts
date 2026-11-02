@@ -9,6 +9,9 @@ export type OverlayType =
     | 'success'
     | 'confirm'
     | 'info'
+    | 'profileInfo'
+    | 'profileEdit'
+    | 'search'
     | 'debug';
 
 export interface OverlayState {
@@ -16,6 +19,7 @@ export interface OverlayState {
     type: OverlayType;
     message?: string | null;
     link?: string | null;
+    profile?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,13 +30,15 @@ export class OverlayService {
     showOverlay(
         type: OverlayType,
         message?: string,
-        link?: string
+        link?: string,
+        profile?: string
     ) {
         this.stateSubject.next({
             show: true,
             type,
             message,
-            link
+            link,
+            profile
         });
     }
 

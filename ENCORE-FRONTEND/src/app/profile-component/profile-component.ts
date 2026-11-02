@@ -16,7 +16,7 @@ export class ProfileComponent {
 
   activeTab: string = 'profile';
 
-  openGatewayOverlay() {
-    this.overlay.showOverlay("gateway");
+  openProfileInfoOverlay() {
+    this.overlay.showOverlay('profileInfo', '', '', this.gateway.getProfile().username);
   }
 }

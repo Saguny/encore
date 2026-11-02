@@ -21,6 +21,7 @@ export class OverlayComponent implements OnInit {
   ) { }
 
   overlayState: OverlayState = { show: false, type: 'info' };
+
   activeTabGateway: string = 'login';
   activeTabTheme: string = 'accent';
 
@@ -77,4 +78,17 @@ export class OverlayComponent implements OnInit {
 
     this.gateway.login(this.usernameInput, this.passwordInput);
   }
+
+  @HostListener("document:keydown.enter", ["$event"])
+    onEnterHandler(event: Event) {
+        event.preventDefault();
+        if (this.overlayState.show && this.overlayState.type === 'search') {
+            this.search();
+        }
+    }
+
+    search() {
+        //Implement proper logic here
+        alert("works!");
+    }
 }

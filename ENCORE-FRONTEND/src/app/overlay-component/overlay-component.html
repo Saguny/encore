@@ -108,6 +108,40 @@
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>
+    } @else if (overlayState.type === "profileInfo") {
+    <div id="profile-info-overlay" class="overlay">
+        <h1>Profile Info: {{ overlayState?.profile }}</h1>
+        <h2>General Information</h2>
+        <p>Invited by: xxxxxx</p>
+        <p>Created: xx-xx-xxxx</p>
+        <p>Last Login: xx-xx-xxxx</p>
+        <hr>
+        <h2>Role Information</h2>
+        <label>Current Role:
+            <div class="select-container">
+                <select>
+                    <option value="option3">Admin</option>
+                    <option value="option1">Deactivated</option>
+                    <option value="option2">User</option>
+                    <option value="option4">Curater</option>
+                </select>
+            </div>
+        </label>
+        <div class="close-button">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "search") {
+    <div id="search-overlay" class="overlay">
+        <h1>Search</h1>
+        <div class="button-row">
+            <label>Search:<input type="text" id="search"></label>
+        </div>
+        <div class="action-row">
+            <button><span>Search</span></button>
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
     }
 </div>
 }
