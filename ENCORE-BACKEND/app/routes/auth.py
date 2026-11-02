@@ -2,7 +2,7 @@ import secrets
 
 from asyncpg import UniqueViolationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 from typing import Any, Literal
 
 from app.auth import (
@@ -13,6 +13,7 @@ from app.auth import (
     hash_password,
     require_user,
     verify_password,
+    ROLE_NAMES,
 )
 from app.db import get_pool
 
@@ -46,11 +47,17 @@ class UserShort(BaseModel):
 
 class UserMe(UserShort):
     email: EmailStr
-    role: int = Field(description="0 = disabled, 1 = user, 2 = admin, 3 = curator")
+    role: Literal["user", "admin", "curator"]
     avatar_url: str | None
     banner_url: str | None
     background_color: BackgroundColor | None
     accent_color: AccentColor | None
+
+@field_validator("role", mode="before")
+@classmethod
+def role_to_name(cls, role: int) -> str:
+    return ROLE_NAMES[role]
+
 
 class InviteOut(BaseModel):
     code: str
