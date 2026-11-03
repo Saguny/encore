@@ -82,6 +82,9 @@ export class OverlayComponent implements OnInit {
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
       next: (response) => {
         console.log('login success', response);
+        
+        this.gateway.isLoggedIn.set(true);
+
         this.close();
       },
       error: (err) => {
@@ -98,9 +101,15 @@ export class OverlayComponent implements OnInit {
     this.repeatPasswordInput = (document.getElementById('regRepeatPassword') as HTMLInputElement).value;
     this.inviteCodeInput = (document.getElementById('inviteCode') as HTMLInputElement).value;
 
+    if (this.passwordInput != this.repeatPasswordInput) {
+      alert('Passwords do not match');
+      return;
+    }
+
     this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
       next: (response) => {
         console.log('register success', response);
+        
         this.close();
       },
       error: (err) => {

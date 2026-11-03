@@ -2,14 +2,14 @@
   <div id="header-content">
     <div id="header-links">
       <a routerLink="/" class="encore">ENCORE</a>
-      @if (isLoggedIn) {
+      @if (gateway.isLoggedIn()) {
       <a routerLink="/feed">Feed</a>
       <a routerLink="/lists">Lists</a>
       <a routerLink="/discover">Discover</a>
       }
     </div>
     <div>
-      @if (isLoggedIn) {
+      @if (gateway.isLoggedIn()) {
       <div class="button-row">
         <button class="secondary" routerLink="/log"><span>Log</span></button>
         <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>WARPSTAR</span></button>
@@ -19,7 +19,7 @@
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
             Profile</span></button>
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openThemeOverlay();"><span>Change Theme</span></button>
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; gateway.isLoggedIn.set(false);"><span>Logout</span></button>
       </div>
       }
       } @else {

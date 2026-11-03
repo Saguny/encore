@@ -6,6 +6,7 @@ import { OverlayComponent } from './overlay-component/overlay-component';
 import { OverlayService } from './services/overlay-service';
 import { ThemeService } from './services/theme-service';
 import { VersionService } from './services/version-service';
+import { GatewayService } from './services/gateway-service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, OverlayComponent],
@@ -18,6 +19,7 @@ export class App implements OnInit {
     private overlay: OverlayService,
     private theme: ThemeService,
     public version: VersionService,
+    public gateway: GatewayService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
