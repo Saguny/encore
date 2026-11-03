@@ -5,15 +5,19 @@ import secrets
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Depends, HTTPException, Request, Response
+from fastapi.security import APIKeyCookie
 
 from app.db import get_pool
 
 ROLE_DISABLED=0
 ROLE_USER=1
 ROLE_ADMIN=2
+ROLE_CURATOR=3 
+ROLE_NAMES = {ROLE_USER: "user", ROLE_ADMIN: "admin", ROLE_CURATOR: "curator"}
 
 SESSION_COOKIE="encore_session"
 SESSION_DAYS=30
+_cookie_scheme = APIKeyCookie(name=SESSION_COOKIE, auto_error=False)
 
 _hasher = PasswordHasher()
 
@@ -67,14 +71,14 @@ async def delete_all_sessions(user_id: int, response: Response) -> None:
 # dependencies
 
 # in a route use as "user: dict = Depends(reauire_user)" to require a login and disabled users and expired sessions are filtered out in the query
-async def require_user(request: Request) -> dict:
+async def require_user(request: Request, _cookie: str | None = Depends(_cookie_scheme)) -> dict:
     token = request.cookies.get(SESSION_COOKIE)
     if token is None:
         raise HTTPException(401, "Not logged in")
 
     user = await get_pool().fetchrow(
         "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, "
-        "       u.background_color, u.accent_color "
+        "       u.background_color, u.accent_color, u.bio, u.links "
         "FROM sessions s JOIN users u ON u.id = s.user_id "
         "WHERE s.token_hash = $1 AND s.expires_at > NOW() AND u.role <> $2",
         _hash_token(token), ROLE_DISABLED,

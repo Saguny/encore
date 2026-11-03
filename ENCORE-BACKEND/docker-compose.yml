@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: konzertplattform
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d konzertplattform"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/konzertplattform
+      CORS_ORIGINS: http://localhost:4200
+      ENV: development
+      DEV_INVITE_CODE: first-invite
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  db-data:

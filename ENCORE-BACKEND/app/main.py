@@ -13,6 +13,8 @@ from app.routes import auth as auth_routes
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_pool()
+    if code := os.environ.get("DEV_INVITE_CODE"):
+        await get_pool().execute("INSERT INTO invite_codes (code) VALUES ($1) ON CONFLICT DO NOTHING", code) # for new dev dbs, a new invite code
     yield # anything above ^ runs at startup, anything below (arrow down i dont have one) runs after at shutdown
     await close_pool()
 
