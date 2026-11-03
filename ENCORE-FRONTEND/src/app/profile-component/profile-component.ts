@@ -11,19 +11,23 @@ import { CommonModule } from '@angular/common';
 })
 export class ProfileComponent implements OnInit{
 
-  username:string = ' ';
+  username:string = '';
+  bio: string = '';
+  links: any = {};
+
+  activeTab: string = 'profile';
 
   constructor(
     public gateway: GatewayService,
     private overlay: OverlayService
   ) { }
 
-  activeTab: string = 'profile';
-
   ngOnInit(): void {
     this.gateway.getProfile().subscribe({
       next: (response) => {
         this.username = response.username; 
+        this.bio = response.bio || ' ';
+        this.links = response.links || {};
       },
       error: (err) => {
         console.error('Fehler beim Laden des Profils:', err);
@@ -34,8 +38,10 @@ export class ProfileComponent implements OnInit{
 
   openGatewayOverlay() {
     this.overlay.showOverlay("gateway");
+  }
+
   openProfileInfoOverlay() {
-    this.overlay.showOverlay('profileInfo', '', '', this.gateway.getProfile().username);
+    this.overlay.showOverlay('profileInfo', '', '', this.username);
   }
 }
 

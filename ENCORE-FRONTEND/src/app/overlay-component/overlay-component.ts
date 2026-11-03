@@ -1,11 +1,9 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
 import { GatewayService, User } from '../services/gateway-service';
 import { response } from 'express';
 import { CustomizationService, AccentColor, BackgroundColor, Sound } from '../services/customization-service';
-import { GatewayService } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -35,6 +33,7 @@ export class OverlayComponent implements OnInit {
   selectedSound: Sound = 'sound-off';
 
   usernameInput: string = '';
+  emailInput: string = '';
   passwordInput: string = '';
   passwordRepeatInput: string = '';
   inviteCodeInput: string = '';
@@ -78,17 +77,8 @@ export class OverlayComponent implements OnInit {
     this.overlay.hideOverlay();
   }
 
-
-  @HostListener('document:keydown.escape')
-  onEscHandler() {
-    if (this.overlayState.show) {
-      this.close();
-    }
-  }
-
   login(): void {
-    this.usernameInput = (document.getElementById('username') as HTMLInputElement).value;
-    this.passwordInput = (document.getElementById('password') as HTMLInputElement).value;
+
 
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
       next: (response) => {
@@ -106,13 +96,9 @@ export class OverlayComponent implements OnInit {
   }
 
   register(): void {
-    this.usernameInput = (document.getElementById('regUsername') as HTMLInputElement).value;
-    this.emailInput = (document.getElementById('regEmail') as HTMLInputElement).value;
-    this.passwordInput = (document.getElementById('regPassword') as HTMLInputElement).value;
-    this.repeatPasswordInput = (document.getElementById('regRepeatPassword') as HTMLInputElement).value;
-    this.inviteCodeInput = (document.getElementById('inviteCode') as HTMLInputElement).value;
 
-    if (this.passwordInput != this.repeatPasswordInput) {
+
+    if (this.passwordInput != this.passwordRepeatInput) {
       alert('Passwords do not match');
       return;
     }
@@ -128,6 +114,7 @@ export class OverlayComponent implements OnInit {
         alert('invalid');
       }
     });
+  }
   @HostListener("document:keydown.enter", ["$event"])
   onEnterHandler(event: Event) {
     event.preventDefault();

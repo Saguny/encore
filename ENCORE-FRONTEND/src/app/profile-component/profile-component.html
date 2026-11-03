@@ -6,33 +6,33 @@
     <div id="user-profile-info">
         <div id="user-avatar"></div>
         <div id="user-text">
-            <span id="user-username">{{ this.gateway.getProfile().username }}</span>
-            <span id="user-bio">{{ this.gateway.getProfile().bio }}</span>
+            <span id="user-username">{{ this.username }}</span>
+            <span id="user-bio">{{ this.bio }}</span>
         </div>
     </div>
 
     <div id="user-bottom-bar">
         <div id="user-links">
-            @if (this.gateway.getProfile().links?.spotify) {
-            <a href="{{ this.gateway.getProfile().links?.spotify }}" target="_blank">Spotify</a>
+            @if (links?.spotify) {
+            <a href="{{ links?.spotify }}" target="_blank">Spotify</a>
             }
-            @if (this.gateway.getProfile().links?.appleMusic) {
-            <a href="{{ this.gateway.getProfile().links?.appleMusic }}" target="_blank">Apple Music</a>
+            @if (links?.appleMusic) {
+            <a href="{{ links?.appleMusic }}" target="_blank">Apple Music</a>
             }
-            @if (this.gateway.getProfile().links?.rateYourMusic) {
-            <a href="{{ this.gateway.getProfile().links?.rateYourMusic }}" target="_blank">RYM</a>
+            @if (this.links?.rateYourMusic) {
+            <a href="{{ links?.rateYourMusic }}" target="_blank">RYM</a>
             }
-            @if (this.gateway.getProfile().links?.lastFm) {
-            <a href="{{ this.gateway.getProfile().links?.lastFm }}" target="_blank">last.fm</a>
+            @if (links?.lastFm) {
+            <a href="{{ links?.lastFm }}" target="_blank">last.fm</a>
             }
-            @if (this.gateway.getProfile().links?.soundCloud) {
-            <a href="{{ this.gateway.getProfile().links?.soundCloud }}" target="_blank">SoundCloud</a>
+            @if (links?.soundCloud) {
+            <a href="{{ links?.soundCloud }}" target="_blank">SoundCloud</a>
             }
-            @if (this.gateway.getProfile().links?.bandcamp) {
-            <a href="{{ this.gateway.getProfile().links?.bandcamp }}" target="_blank">Bandcamp</a>
+            @if (links?.bandcamp) {
+            <a href="{{ links?.bandcamp }}" target="_blank">Bandcamp</a>
             }
-            @if (this.gateway.getProfile().links?.albumOfTheYear) {
-            <a href="{{ this.gateway.getProfile().links?.albumOfTheYear }}" target="_blank">AOTY</a>
+            @if (links?.albumOfTheYear) {
+            <a href="{{ links?.albumOfTheYear }}" target="_blank">AOTY</a>
             }
         </div>
         <div class="button-row">
