@@ -3,6 +3,7 @@ import { Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { response } from 'express';
+import { Router } from '@angular/router';
 
 export type User = {
     username: string
@@ -48,7 +49,7 @@ export class GatewayService {
 
     isLoggedIn = signal<boolean>(false);
 
-    constructor(private http: HttpClient) {}
+    constructor(private http: HttpClient, private router: Router) {}
 
     login (login: string, password: string): Observable<any> {
         const body = {
@@ -73,6 +74,12 @@ export class GatewayService {
             invite_code:invite_code
         }
         return this.http.post<any>(`${this.apiUrl}/api/auth/register`, body);
+    }
+
+    logout(): void {
+        this.isLoggedIn.set(false);
+        localStorage.removeItem('authToken');
+        this.router.navigate(['/']);
     }
 
     getProfile(): Observable<any> {
