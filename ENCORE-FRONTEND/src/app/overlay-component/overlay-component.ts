@@ -4,9 +4,12 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { ThemeService, AccentColor, BackgroundColor } from '../services/theme-service';
 import { GatewayService, User } from '../services/gateway-service';
 import { response } from 'express';
+import { CustomizationService, AccentColor, BackgroundColor, Sound } from '../services/customization-service';
+import { GatewayService } from '../services/gateway-service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
@@ -16,23 +19,26 @@ export class OverlayComponent implements OnInit {
     private overlay: OverlayService,
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
-    private theme: ThemeService,
+    private customization: CustomizationService,
     private gateway: GatewayService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
   overlayState: OverlayState = { show: false, type: 'info' };
+
   activeTabGateway: string = 'login';
-  activeTabTheme: string = 'accent';
+  activeTabCustomization: string = 'accent';
+  activeTabSearch: string = 'all';
 
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'pure-black';
+  selectedSound: Sound = 'sound-off';
 
-  usernameInput: string | null = null;
-  passwordInput: string | null = null;
-  emailInput: string | null = null;
-  repeatPasswordInput: string | null = null;
-  inviteCodeInput: string | null = null;
+  usernameInput: string = '';
+  passwordInput: string = '';
+  passwordRepeatInput: string = '';
+  inviteCodeInput: string = '';
+  searchInput: string = '';
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -45,28 +51,33 @@ export class OverlayComponent implements OnInit {
       this.cdr.detectChanges();
     });
 
-    this.selectedAccentColor = this.theme.getAccentColor();
-    this.selectedBackgroundColor = this.theme.getBackgroundColor();
+    this.selectedAccentColor = this.customization.getAccentColor();
+    this.selectedBackgroundColor = this.customization.getBackgroundColor();
 
-    this.theme.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
-    this.theme.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
+    this.customization.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
+    this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
   }
 
   changeAccentColor(accentColor: AccentColor) {
-    this.theme.setAccentColor(accentColor);
+    this.customization.setAccentColor(accentColor);
   }
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
-    this.theme.setBackgroundColor(backgroundColor);
+    this.customization.setBackgroundColor(backgroundColor);
+  }
+
+  changeSound(sound: Sound) {
+    this.customization.setSound(sound);
   }
 
   randomTheme() {
-    this.theme.initRandomTheme();
+    this.customization.initRandomTheme();
   }
 
   close() {
     this.overlay.hideOverlay();
   }
+
 
   @HostListener('document:keydown.escape')
   onEscHandler() {
@@ -117,5 +128,13 @@ export class OverlayComponent implements OnInit {
         alert('invalid');
       }
     });
+  @HostListener("document:keydown.enter", ["$event"])
+  onEnterHandler(event: Event) {
+    event.preventDefault();
+    if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
+      this.login();
+    } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
+      this.register();
+    }
   }
 }

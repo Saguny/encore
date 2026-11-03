@@ -34,6 +34,8 @@ export class ProfileComponent implements OnInit{
 
   openGatewayOverlay() {
     this.overlay.showOverlay("gateway");
+  openProfileInfoOverlay() {
+    this.overlay.showOverlay('profileInfo', '', '', this.gateway.getProfile().username);
   }
 }
 

@@ -4,7 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
 import { OverlayService } from './services/overlay-service';
-import { ThemeService } from './services/theme-service';
+import { CustomizationService } from './services/customization-service';
 import { VersionService } from './services/version-service';
 import { GatewayService } from './services/gateway-service';
 
@@ -17,7 +17,7 @@ import { GatewayService } from './services/gateway-service';
 export class App implements OnInit {
   constructor(
     private overlay: OverlayService,
-    private theme: ThemeService,
+    private customization: CustomizationService,
     public version: VersionService,
     public gateway: GatewayService,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -28,10 +28,10 @@ export class App implements OnInit {
   }
 
   randomTheme() {
-    this.theme.initRandomTheme();
+    this.customization.initRandomTheme();
   }
 
-  isLoggedIn: boolean = false;
+  isLoggedIn: boolean = true;
   showScrollButton: boolean = false;
   showProfileSubmenu: boolean = false;
 
@@ -39,16 +39,12 @@ export class App implements OnInit {
     this.overlay.showOverlay("gateway");
   }
 
-  openThemeOverlay() {
-    this.overlay.showOverlay("theme");
+  openCustomizationOverlay() {
+    this.overlay.showOverlay("customization");
   }
 
-  @HostListener('window:scroll')
-  onWindowScroll() {
-    if (isPlatformBrowser(this.platformId)) {
-      const scrollPosition = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-      this.showScrollButton = scrollPosition > 150;
-    }
+  openSearchOverlay() {
+    this.overlay.showOverlay("search");
   }
 
   scrollToTop() {
@@ -57,6 +53,36 @@ export class App implements OnInit {
         top: 0,
         behavior: 'smooth'
       });
+    }
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    if (isPlatformBrowser(this.platformId)) {
+      const target = event.target as HTMLElement;
+      const clickedInside = target.closest('#profile-button') || target.closest('#profile-submenu');
+
+      if (!clickedInside) {
+        this.showProfileSubmenu = false;
+      }
+    }
+  }
+
+  @HostListener("document:keydown", ["$event"])
+  onKeydownHandler(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      this.toggleSearchOverlay();
+    }
+  }
+
+  toggleSearchOverlay() {
+    const currentState = this.overlay.current;
+
+    if (currentState.show && currentState.type === 'search') {
+      this.overlay.hideOverlay();
+    } else {
+      this.openSearchOverlay()
     }
   }
 }

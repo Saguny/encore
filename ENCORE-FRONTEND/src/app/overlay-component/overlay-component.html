@@ -16,8 +16,8 @@
         @if (activeTabGateway === 'login') {
         <h1>Login</h1>
         <div class="button-row">
-            <label>Username:<input type="text" id="username"></label>
-            <label>Password:<input type="password" id="password"></label>
+            <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
+            <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
         </div>
         <div class="action-row">
             <div class="button-row">
@@ -29,11 +29,10 @@
         } @else if (activeTabGateway === 'register') {
         <h1>Register</h1>
         <div class="button-row">
-            <label>Username:<input type="text" id="regUsername"></label>
-            <label>Email:<input type="text" id="regEmail"></label>
-            <label>Password:<input type="password" id="regPassword"></label>
-            <label>Repeat Password:<input type="password" id="regRepeatPassword"></label>
-            <label>Invite Code:<input type="text" id="inviteCode"></label>
+            <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
+            <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
+            <label>Repeat Password:<input type="password" [(ngModel)]="passwordRepeatInput"></label>
+            <label>Invite Code:<input type="text" [(ngModel)]="inviteCodeInput"></label>
         </div>
         <div class="action-row">
             <button (click)="register()"><span>Create your account!</span></button>
@@ -41,22 +40,28 @@
         </div>
         }
     </div>
-    } @else if (overlayState.type === "theme") {
-    <div id="theme-overlay" class="overlay">
-        <h1>Change Theme</h1>
+    } @else if (overlayState.type === "customization") {
+    <div id="customization-overlay" class="overlay">
+        <h1>Customization</h1>
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTabTheme === 'accent'" (click)="activeTabTheme = 'accent'">
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'accent'"
+                (click)="activeTabCustomization = 'accent'">
                 <span>Accent Color</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTabTheme === 'background'"
-                (click)="activeTabTheme = 'background'">
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'background'"
+                (click)="activeTabCustomization = 'background'">
                 <span>Background Color</span>
             </span>
+
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'sound'"
+                (click)="activeTabCustomization = 'sound'">
+                <span>Sound</span>
+            </span>
         </div>
-        @if (activeTabTheme === 'accent') {
+        @if (activeTabCustomization === 'accent') {
         <h2>Accent Colors</h2>
-        <div class="button-row theme">
+        <div class="button-row customization">
             <button (click)="changeAccentColor('magenta')"
                 [class.secondary]="selectedAccentColor !== 'magenta'"><span>Magenta</span></button>
             <button (click)="changeAccentColor('lavender')"
@@ -70,9 +75,9 @@
             <button (click)="changeAccentColor('white')"
                 [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
         </div>
-        } @else if (activeTabTheme === 'background') {
+        } @else if (activeTabCustomization === 'background') {
         <h2>Background Colors</h2>
-        <div class="button-row theme">
+        <div class="button-row customization">
             <button (click)="changeBackgroundColor('midnight-blue')"
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue'"><span>Midnight Blue</span></button>
             <button (click)="changeBackgroundColor('forest-green')"
@@ -81,6 +86,14 @@
                 [class.secondary]="selectedBackgroundColor !== 'oxblood-red'"><span>Oxblood Red</span></button>
             <button (click)="changeBackgroundColor('pure-black')"
                 [class.secondary]="selectedBackgroundColor !== 'pure-black'"><span>Pure Black</span></button>
+        </div>
+        } @else if (activeTabCustomization === 'sound') {
+        <h2>Sound</h2>
+        <div class="button-row customization">
+            <button (click)="changeSound('sound-on')"
+                [class.secondary]="selectedSound !== 'sound-on'"><span>On</span></button>
+            <button (click)="changeSound('sound-off')"
+                [class.secondary]="selectedSound !== 'sound-off'"><span>Off</span></button>
         </div>
         }
         <hr>
@@ -106,6 +119,71 @@
         </div>
         <div class="action-row">
             <button (click)="randomTheme()"><span>Random Theme</span></button>
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "profileInfo") {
+    <div id="profile-info-overlay" class="overlay">
+        <h1>Profile Info: {{ overlayState?.profile }}</h1>
+        <h2>General Information</h2>
+        <p>Invited by: xxxxxx</p>
+        <p>Created: xx-xx-xxxx</p>
+        <p>Last Login: xx-xx-xxxx</p>
+        <hr>
+        <h2>Role Information</h2>
+        <label>Current Role:
+            <div class="select-container">
+                <select>
+                    <option value="option3">Admin</option>
+                    <option value="option1">Deactivated</option>
+                    <option value="option2">User</option>
+                    <option value="option4">Curater</option>
+                </select>
+            </div>
+        </label>
+        <div class="close-button">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "search") {
+    <div id="search">
+        <div class="button-row">
+            <label id="search-label">Search:<input id="search-input" type="text" [(ngModel)]="searchInput"></label>
+        </div>
+        @if (this.searchInput.length > 2) {
+        <div id="search-results">
+            <div class="navbar">
+                <span class="navbar-item" [class.active]="activeTabSearch === 'all'" (click)="activeTabSearch = 'all'">
+                    <span>All</span>
+                </span>
+
+                <span class="navbar-item" [class.active]="activeTabSearch === 'shows'"
+                    (click)="activeTabSearch = 'shows'">
+                    <span>Shows</span>
+                </span>
+
+                <span class="navbar-item" [class.active]="activeTabSearch === 'lists'"
+                    (click)="activeTabSearch = 'lists'">
+                    <span>Lists</span>
+                </span>
+
+                <span class="navbar-item" [class.active]="activeTabSearch === 'users'"
+                    (click)="activeTabSearch = 'users'">
+                    <span>Users</span>
+                </span>
+
+                <span class="navbar-item" [class.active]="activeTabSearch === 'artists'"
+                    (click)="activeTabSearch = 'artists'">
+                    <span>Artists</span>
+                </span>
+            </div>
+
+            <div id="search-results-container">
+                <p>No results found bc the fucking backend isnt connected yet u idiot</p>
+            </div>
+        </div>
+        }
+        <div class="close-button">
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>
