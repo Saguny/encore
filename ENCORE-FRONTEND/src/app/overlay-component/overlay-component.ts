@@ -74,6 +74,7 @@ export class OverlayComponent implements OnInit {
   }
 
   close() {
+    this.clearForm();
     this.overlay.hideOverlay();
   }
 
@@ -84,7 +85,7 @@ export class OverlayComponent implements OnInit {
       next: (response) => {
         console.log('login success', response);
         
-        this.gateway.isLoggedIn.set(true);
+        //this.gateway.isLoggedIn.set(true);
 
         this.close();
       },
@@ -115,6 +116,7 @@ export class OverlayComponent implements OnInit {
       }
     });
   }
+
   @HostListener("document:keydown.enter", ["$event"])
   onEnterHandler(event: Event) {
     event.preventDefault();
@@ -123,5 +125,13 @@ export class OverlayComponent implements OnInit {
     } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
       this.register();
     }
+  }
+
+  clearForm() {
+    this.usernameInput = '';
+    this.emailInput = '';
+    this.passwordInput = '';
+    this.passwordRepeatInput = '';
+    this.inviteCodeInput = '';
   }
 }
