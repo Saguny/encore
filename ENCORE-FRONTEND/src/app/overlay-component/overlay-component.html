@@ -148,9 +148,11 @@
     } @else if (overlayState.type === "search") {
     <div id="search">
         <div class="button-row">
-            <label id="search-label">Search:<input id="search-input" type="text" [(ngModel)]="searchInput"></label>
+            <label id="search-label">{{ searchType }}
+                <input id="search-input" type="text" [(ngModel)]="searchInput" (input)="onInputChange()">
+            </label>
         </div>
-        @if (this.searchInput.length > 2) {
+        @if (this.searchInput.length > 2 && this.searchType !== "Command:") {
         <div id="search-results">
             <div class="navbar">
                 <span class="navbar-item" [class.active]="activeTabSearch === 'all'" (click)="activeTabSearch = 'all'">

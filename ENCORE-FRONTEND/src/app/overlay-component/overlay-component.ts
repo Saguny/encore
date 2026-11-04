@@ -37,6 +37,8 @@ export class OverlayComponent implements OnInit {
   inviteCodeInput: string = '';
   searchInput: string = '';
 
+  searchType: string = 'Search:';
+
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
       this.overlayState = state;
@@ -90,10 +92,34 @@ export class OverlayComponent implements OnInit {
     alert("HELLO THIS DOESNT WORK DONT KILL ME");
   }
 
+  search(): void {
+    //implement search here
+  }
+
+  onInputChange() {
+    if (this.searchInput.length > 0 && this.searchInput.startsWith('/')) {
+      this.searchType = "Command:";
+    } else {
+      this.searchType = "Search:";
+    }
+    this.search();
+  }
+
   @HostListener('document:keydown.escape')
   onEscHandler() {
     if (this.overlayState.show) {
       this.close();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKeydown(event: KeyboardEvent) {
+    if (this.overlayState.show && this.overlayState.type === "search") {
+      if (event.key === "/" && document.activeElement?.id !== 'search-input') {
+        this.searchInput = "/";
+        this.searchType = "Command:";
+        event.preventDefault();
+      }
     }
   }
 
