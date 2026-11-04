@@ -1,7 +1,7 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { CustomizationService, AccentColor, BackgroundColor, Sound } from '../services/customization-service';
+import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
 import { GatewayService } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 
@@ -28,8 +28,7 @@ export class OverlayComponent implements OnInit {
   activeTabSearch: string = 'all';
 
   selectedAccentColor: AccentColor = 'white';
-  selectedBackgroundColor: BackgroundColor = 'pure-black';
-  selectedSound: Sound = 'sound-off';
+  selectedBackgroundColor: BackgroundColor = 'void-black';
 
   usernameInput: string = '';
   passwordInput: string = '';
@@ -63,10 +62,6 @@ export class OverlayComponent implements OnInit {
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
     this.customization.setBackgroundColor(backgroundColor);
-  }
-
-  changeSound(sound: Sound) {
-    this.customization.setSound(sound);
   }
 
   randomTheme() {

@@ -53,14 +53,9 @@
                 (click)="activeTabCustomization = 'background'">
                 <span>Background Color</span>
             </span>
-
-            <span class="navbar-item" [class.active]="activeTabCustomization === 'sound'"
-                (click)="activeTabCustomization = 'sound'">
-                <span>Sound</span>
-            </span>
         </div>
         @if (activeTabCustomization === 'accent') {
-        <h2>Accent Colors</h2>
+        <h2>Light Accent Colors</h2>
         <div class="button-row customization">
             <button (click)="changeAccentColor('magenta')"
                 [class.secondary]="selectedAccentColor !== 'magenta'"><span>Magenta</span></button>
@@ -75,25 +70,51 @@
             <button (click)="changeAccentColor('white')"
                 [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
         </div>
-        } @else if (activeTabCustomization === 'background') {
-        <h2>Background Colors</h2>
+        <h2>Dark Accent Colors</h2>
         <div class="button-row customization">
+            <button (click)="changeAccentColor('wine')"
+                [class.secondary]="selectedAccentColor !== 'wine'"><span>Wine</span></button>
+            <button (click)="changeAccentColor('emerald')"
+                [class.secondary]="selectedAccentColor !== 'emerald'"><span>Emerald</span></button>
+            <button (click)="changeAccentColor('indigo')"
+                [class.secondary]="selectedAccentColor !== 'indigo'"><span>Indigo</span></button>
+            <button (click)="changeAccentColor('navy')"
+                [class.secondary]="selectedAccentColor !== 'navy'"><span>Navy</span></button>
+            <button (click)="changeAccentColor('rust')"
+                [class.secondary]="selectedAccentColor !== 'rust'"><span>Rust</span></button>
+            <button (click)="changeAccentColor('black')"
+                [class.secondary]="selectedAccentColor !== 'black'"><span>Black</span></button>
+        </div>
+        } @else if (activeTabCustomization === 'background') {
+        <h2>Dark Background Colors</h2>
+        <div class="button-row customization">
+            <button (click)="changeBackgroundColor('orchid-purple')"
+                [class.secondary]="selectedBackgroundColor !== 'orchid-purple'"><span>Orchid Purple</span></button>
             <button (click)="changeBackgroundColor('midnight-blue')"
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue'"><span>Midnight Blue</span></button>
             <button (click)="changeBackgroundColor('forest-green')"
                 [class.secondary]="selectedBackgroundColor !== 'forest-green'"><span>Forest Green</span></button>
+                <button (click)="changeBackgroundColor('olive-yellow')"
+                [class.secondary]="selectedBackgroundColor !== 'olive-yellow'"><span>Olive Yellow</span></button>
             <button (click)="changeBackgroundColor('oxblood-red')"
                 [class.secondary]="selectedBackgroundColor !== 'oxblood-red'"><span>Oxblood Red</span></button>
-            <button (click)="changeBackgroundColor('pure-black')"
-                [class.secondary]="selectedBackgroundColor !== 'pure-black'"><span>Pure Black</span></button>
+            <button (click)="changeBackgroundColor('void-black')"
+                [class.secondary]="selectedBackgroundColor !== 'void-black'"><span>Void Black</span></button>
         </div>
-        } @else if (activeTabCustomization === 'sound') {
-        <h2>Sound</h2>
+        <h2>Light Background Colors</h2>
         <div class="button-row customization">
-            <button (click)="changeSound('sound-on')"
-                [class.secondary]="selectedSound !== 'sound-on'"><span>On</span></button>
-            <button (click)="changeSound('sound-off')"
-                [class.secondary]="selectedSound !== 'sound-off'"><span>Off</span></button>
+            <button (click)="changeBackgroundColor('cyber-purple')"
+                [class.secondary]="selectedBackgroundColor !== 'cyber-purple'"><span>Cyber Purple</span></button>
+            <button (click)="changeBackgroundColor('digital-blue')"
+                [class.secondary]="selectedBackgroundColor !== 'digital-blue'"><span>Digital Blue</span></button>
+            <button (click)="changeBackgroundColor('mint-green')"
+                [class.secondary]="selectedBackgroundColor !== 'mint-green'"><span>Mint Green</span></button>
+            <button (click)="changeBackgroundColor('sunrise-yellow')"
+                [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow'"><span>Sunrise Yellow</span></button>
+                <button (click)="changeBackgroundColor('carmine-red')"
+                [class.secondary]="selectedBackgroundColor !== 'carmine-red'"><span>Carmine Red</span></button>
+            <button (click)="changeBackgroundColor('snow-white')"
+                [class.secondary]="selectedBackgroundColor !== 'snow-white'"><span>Snow White</span></button>
         </div>
         }
         <hr>
