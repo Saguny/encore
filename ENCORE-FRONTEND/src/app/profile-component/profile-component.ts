@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { GatewayService } from '../services/gateway-service';
+import { GatewayService, User } from '../services/gateway-service';
 import { OverlayService } from '../services/overlay-service';
 import { CommonModule } from '@angular/common';
 
@@ -11,11 +11,8 @@ import { CommonModule } from '@angular/common';
 })
 export class ProfileComponent implements OnInit{
 
-  username:string = '';
-  bio: string = '';
-  links: any = {};
-
-  activeTab: string = 'profile';
+  user: User | null = null;
+  activeTab: string = 'profile'
 
   constructor(
     public gateway: GatewayService,
@@ -25,13 +22,16 @@ export class ProfileComponent implements OnInit{
   ngOnInit(): void {
     this.gateway.getProfile().subscribe({
       next: (response) => {
+        /*
         this.username = response.username; 
         this.bio = response.bio || ' ';
         this.links = response.links || {};
+        */
+       this.user = response;
       },
       error: (err) => {
-        console.error('Fehler beim Laden des Profils:', err);
-        this.username = 'Nicht eingeloggt';
+        console.error('Error loading profile:', err);
+        //this.username = 'Not logged in';
       }
     });
   }
@@ -41,7 +41,7 @@ export class ProfileComponent implements OnInit{
   }
 
   openProfileInfoOverlay() {
-    this.overlay.showOverlay('profileInfo', '', '', this.username);
+    this.overlay.showOverlay('profileInfo', '', '');
   }
 }
 

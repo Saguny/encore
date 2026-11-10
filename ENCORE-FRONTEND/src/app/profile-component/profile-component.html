@@ -4,35 +4,35 @@
     </div>
 
     <div id="user-profile-info">
-        <div id="user-avatar"></div>
+        <div id="user-avatar" [style.background-image]="user?.avatar_url ? 'url(' + user.avatar_url + ')' : ''"></div>
         <div id="user-text">
-            <span id="user-username">{{ this.username }}</span>
-            <span id="user-bio">{{ this.bio }}</span>
+            <span id="user-username">{{ user?.username }}</span>
+            <span id="user-bio">{{ user?.bio }}</span>
         </div>
     </div>
 
     <div id="user-bottom-bar">
         <div id="user-links">
-            @if (links?.spotify) {
-            <a href="{{ links?.spotify }}" target="_blank">Spotify</a>
+            @if (user?.links?.spotify && user?.links?.spotify !== 'http://') {
+                <a [href]="user?.links?.spotify" target="_blank">Spotify</a>
             }
-            @if (links?.appleMusic) {
-            <a href="{{ links?.appleMusic }}" target="_blank">Apple Music</a>
+            @if (user?.links?.appleMusic && user?.links?.appleMusic !== 'http://') {
+                <a [href]="user?.links?.appleMusic" target="_blank">Apple Music</a>
             }
-            @if (this.links?.rateYourMusic) {
-            <a href="{{ links?.rateYourMusic }}" target="_blank">RYM</a>
+            @if (user?.links?.rateYourMusic && user?.links?.rateYourMusic !== 'https://') {
+                <a [href]="user?.links?.rateYourMusic" target="_blank">RYM</a>
             }
-            @if (links?.lastFm) {
-            <a href="{{ links?.lastFm }}" target="_blank">last.fm</a>
+            @if (user?.links?.lastFm && user?.links?.lastFm !== 'http://') {
+                <a [href]="user?.links?.lastFm" target="_blank">last.fm</a>
             }
-            @if (links?.soundCloud) {
-            <a href="{{ links?.soundCloud }}" target="_blank">SoundCloud</a>
+            @if (user?.links?.soundCloud && user?.links?.soundCloud !== 'https://') {
+                <a [href]="user?.links?.soundCloud" target="_blank">SoundCloud</a>
             }
-            @if (links?.bandcamp) {
-            <a href="{{ links?.bandcamp }}" target="_blank">Bandcamp</a>
+            @if (user?.links?.bandcamp && user?.links?.bandcamp !== 'https://') {
+                <a [href]="user?.links?.bandcamp" target="_blank">Bandcamp</a>
             }
-            @if (links?.albumOfTheYear) {
-            <a href="{{ links?.albumOfTheYear }}" target="_blank">AOTY</a>
+            @if (user?.links?.albumOfTheYear && user?.links?.albumOfTheYear !== 'https://') {
+                <a [href]="user?.links?.albumOfTheYear" target="_blank">AOTY</a>
             }
         </div>
         <div class="button-row">

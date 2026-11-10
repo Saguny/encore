@@ -99,37 +99,7 @@ export class OverlayComponent implements OnInit {
       alert('Passwords do not match');
       return;
     }
-    search(): void {
-      //implement search here
-    }
-
-    onInputChange() {
-      if (this.searchInput.length > 0 && this.searchInput.startsWith('/')) {
-        this.searchType = "Command:";
-      } else {
-        this.searchType = "Search:";
-      }
-      this.search();
-    }
-
-    @HostListener('document:keydown.escape')
-    onEscHandler() {
-      if (this.overlayState.show) {
-        this.close();
-      }
-
-      this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
-        next: (response) => {
-          console.log('register success', response);
-          
-          this.close();
-        },
-        error: (err) => {
-          console.error('register failed:', err);
-          alert('invalid');
-        }
-      });
-    }
+  }
 
   @HostListener('document:keydown', ['$event'])
   onGlobalKeydown(event: KeyboardEvent) {
@@ -158,5 +128,37 @@ export class OverlayComponent implements OnInit {
     this.passwordInput = '';
     this.passwordRepeatInput = '';
     this.inviteCodeInput = '';
+  }
+
+  search(): void {
+    //implement search here
+  }
+
+  onInputChange() {
+    if (this.searchInput.length > 0 && this.searchInput.startsWith('/')) {
+      this.searchType = "Command:";
+    } else {
+      this.searchType = "Search:";
+    }
+    this.search();
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscHandler() {
+    if (this.overlayState.show) {
+      this.close();
+    }
+
+    this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
+      next: (response) => {
+        console.log('register success', response);
+          
+        this.close();
+      },
+      error: (err) => {
+        console.error('register failed:', err);
+        alert('invalid');
+      }
+    });
   }
 }
