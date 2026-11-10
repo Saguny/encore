@@ -38,7 +38,14 @@
 }
 
 .customization {
-  justify-content: space-between;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.customization button {
+  flex: 0 0 30%;
+  box-sizing: border-box;
 }
 
 #search {
@@ -49,7 +56,7 @@
   min-width: 300px;
   max-height: 85vh;
   position: absolute;
-  top: 10em;
+  top: 5em;
 }
 
 #search-button {
@@ -58,9 +65,11 @@
 
 #search-input {
   font-size: 1.5rem;
-  width: 40vw;
-  max-width: 700px;
+  width: 100%;
+  min-width: 300px;
 }
+
+/* FIX ISSUE WITH SCALING HERE !! */
 
 #search-label {
   font-size: 1.5rem;

@@ -1,9 +1,8 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { GatewayService, User } from '../services/gateway-service';
-import { response } from 'express';
-import { CustomizationService, AccentColor, BackgroundColor, Sound } from '../services/customization-service';
+import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
+import { GatewayService } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -29,8 +28,7 @@ export class OverlayComponent implements OnInit {
   activeTabSearch: string = 'all';
 
   selectedAccentColor: AccentColor = 'white';
-  selectedBackgroundColor: BackgroundColor = 'pure-black';
-  selectedSound: Sound = 'sound-off';
+  selectedBackgroundColor: BackgroundColor = 'void-black';
 
   usernameInput: string = '';
   emailInput: string = '';
@@ -38,6 +36,8 @@ export class OverlayComponent implements OnInit {
   passwordRepeatInput: string = '';
   inviteCodeInput: string = '';
   searchInput: string = '';
+
+  searchType: string = 'Search:';
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -63,10 +63,6 @@ export class OverlayComponent implements OnInit {
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
     this.customization.setBackgroundColor(backgroundColor);
-  }
-
-  changeSound(sound: Sound) {
-    this.customization.setSound(sound);
   }
 
   randomTheme() {
@@ -103,18 +99,47 @@ export class OverlayComponent implements OnInit {
       alert('Passwords do not match');
       return;
     }
+    search(): void {
+      //implement search here
+    }
 
-    this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
-      next: (response) => {
-        console.log('register success', response);
-        
-        this.close();
-      },
-      error: (err) => {
-        console.error('register failed:', err);
-        alert('invalid');
+    onInputChange() {
+      if (this.searchInput.length > 0 && this.searchInput.startsWith('/')) {
+        this.searchType = "Command:";
+      } else {
+        this.searchType = "Search:";
       }
-    });
+      this.search();
+    }
+
+    @HostListener('document:keydown.escape')
+    onEscHandler() {
+      if (this.overlayState.show) {
+        this.close();
+      }
+
+      this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
+        next: (response) => {
+          console.log('register success', response);
+          
+          this.close();
+        },
+        error: (err) => {
+          console.error('register failed:', err);
+          alert('invalid');
+        }
+      });
+    }
+
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKeydown(event: KeyboardEvent) {
+    if (this.overlayState.show && this.overlayState.type === "search") {
+      if (event.key === "/" && document.activeElement?.id !== 'search-input') {
+        this.searchInput = "/";
+        this.searchType = "Command:";
+        event.preventDefault();
+      }
+    }
   }
 
   @HostListener("document:keydown.enter", ["$event"])
