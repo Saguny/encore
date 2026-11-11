@@ -14,12 +14,11 @@ export const AuthGuardService: CanActivateFn = (route, state) => {
 
   return gateway.getProfile().pipe(
     map(profile => {
-      if (profile && profile.username) {
+      if (profile) {
         gateway.isLoggedIn.set(true);
-        gateway.username.set(profile.username);
         return true;
       }
-      // Fallback
+
       router.navigate(['/']);
       return false;
     }),
