@@ -1,9 +1,9 @@
-import { Service } from '@angular/core';
-import { Injectable, signal } from '@angular/core';
+import { Inject, Service, PLATFORM_ID, Injectable, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { response } from 'express';
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
 
 export type User = {
     id: number,
@@ -36,7 +36,25 @@ export class GatewayService {
     isLoggedIn = signal<boolean>(false);
     username = signal<string>('');
 
-    constructor(private http: HttpClient, private router: Router) {}
+    constructor(private http: HttpClient, private router: Router, @Inject(PLATFORM_ID) private platformId: Object) {
+        if (isPlatformBrowser(this.platformId)) {
+            this.checkSessionOnStartup();
+        }
+    }
+
+    checkSessionOnStartup() {
+        this.getProfile().subscribe({
+            next: (profile) => {
+                if (profile && profile.username) {
+                    this.isLoggedIn.set(true);
+                    this.username.set(profile.username);
+                }
+            },
+            error: () => {
+                this.isLoggedIn.set(false);
+            }
+        })
+    }
 
     login (login: string, password: string): Observable<any> {
         const body = {
@@ -45,9 +63,6 @@ export class GatewayService {
         }
         return this.http.post<any>(`${this.apiUrl}/api/auth/login`, body, { withCredentials: true }).pipe(
             tap(response => {
-                if (response && response.access_token){
-                    localStorage.setItem('authToken', response.access_token)
-                }
                 this.isLoggedIn.set(true);
                 this.loadProfile();
             })
@@ -77,21 +92,28 @@ export class GatewayService {
         return this.http.post<any>(`${this.apiUrl}/api/auth/register`, body, { withCredentials: true });
     }
 
-    logout(): void {
+    logout() {
+        return this.http.post<any>(`${this.apiUrl}/api/auth/logout`, {}, {withCredentials:true}).subscribe({
+            next: () => {
+                this.cleanupLocalState();
+            },
+            error: (err) => {
+                console.error("logout failed", err);
+                this.cleanupLocalState();
+            }
+        })
+
+    }
+
+    private cleanupLocalState() {
         this.isLoggedIn.set(false);
         localStorage.removeItem('authToken');
         this.router.navigate(['/']);
     }
 
+
     getProfile(): Observable<any> {
-        const token = localStorage.getItem('authToken');
-
-        const headers = new HttpHeaders({
-            'Authorization': `Bearer ${token}`
-        });
-
         return this.http.get<any>(`${this.apiUrl}/api/user/me`, {
-            headers: headers,
             withCredentials: true
         });
     }

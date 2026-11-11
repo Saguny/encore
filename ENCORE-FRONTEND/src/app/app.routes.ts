@@ -7,6 +7,7 @@ import { FeedComponent } from './feed-component/feed-component';
 import { ListsComponent } from './lists-component/lists-component';
 import { DiscoverComponent } from './discover-component/discover-component';
 import { LogComponent } from './log-component/log-component';
+import { AuthGuardService } from './services/authguard-service';
 
 export const routes: Routes = [
     {
@@ -22,27 +23,32 @@ export const routes: Routes = [
     {
         path: 'profile',
         title: 'Profile ★ ENCORE',
-        component: ProfileComponent
+        component: ProfileComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'feed',
         title: 'Feed ★ ENCORE',
-        component: FeedComponent
+        component: FeedComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'lists',
         title: 'Lists ★ ENCORE',
-        component: ListsComponent
+        component: ListsComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'discover',
         title: 'Discover ★ ENCORE',
-        component: DiscoverComponent
+        component: DiscoverComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'log',
         title: 'Log ★ NODE',
-        component: LogComponent
+        component: LogComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: '**',
