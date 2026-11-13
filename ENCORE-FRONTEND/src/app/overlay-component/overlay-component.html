@@ -94,7 +94,7 @@
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue'"><span>Midnight Blue</span></button>
             <button (click)="changeBackgroundColor('forest-green')"
                 [class.secondary]="selectedBackgroundColor !== 'forest-green'"><span>Forest Green</span></button>
-                <button (click)="changeBackgroundColor('olive-yellow')"
+            <button (click)="changeBackgroundColor('olive-yellow')"
                 [class.secondary]="selectedBackgroundColor !== 'olive-yellow'"><span>Olive Yellow</span></button>
             <button (click)="changeBackgroundColor('oxblood-red')"
                 [class.secondary]="selectedBackgroundColor !== 'oxblood-red'"><span>Oxblood Red</span></button>
@@ -111,12 +111,14 @@
                 [class.secondary]="selectedBackgroundColor !== 'mint-green'"><span>Mint Green</span></button>
             <button (click)="changeBackgroundColor('sunrise-yellow')"
                 [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow'"><span>Sunrise Yellow</span></button>
-                <button (click)="changeBackgroundColor('carmine-red')"
+            <button (click)="changeBackgroundColor('carmine-red')"
                 [class.secondary]="selectedBackgroundColor !== 'carmine-red'"><span>Carmine Red</span></button>
             <button (click)="changeBackgroundColor('snow-white')"
                 [class.secondary]="selectedBackgroundColor !== 'snow-white'"><span>Snow White</span></button>
         </div>
         }
+        <hr>
+        <p>Low-contrast combinations will automatically adjust to stay readable.</p>
         <hr>
         <h2>UI Examples</h2>
         <div class="button-row">
@@ -205,6 +207,45 @@
                 <p>No results found bc the fucking backend isnt connected yet u idiot</p>
             </div>
         </div>
+        }
+        <div class="close-button">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "notification") {
+    <div id="notification-overlay" class="overlay">
+        <h1>Notifications</h1>
+        <div class="navbar">
+            <span class="navbar-item" [class.active]="activeTabNotification === 'recent'"
+                (click)="activeTabNotification = 'recent'">
+                <span>Recent</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTabNotification === 'older'"
+                (click)="activeTabNotification = 'older'">
+                <span>Older</span>
+            </span>
+        </div>
+        @if (activeTabNotification === 'recent') {
+        <h2>Something happened!</h2>
+        <p>something interesting happened! something interesting happened! something interesting happened! something
+            interesting happened! something interesting happened! something interesting happened!</p>
+        <hr>
+        <h2>Something happened!</h2>
+        <p>something interesting happened! something interesting happened! something interesting happened! something
+            interesting happened! something interesting happened! something interesting happened!</p>
+        <hr>
+        <h2>Something happened!</h2>
+        <p>something interesting happened! something interesting happened! something interesting happened! something
+            interesting happened! something interesting happened! something interesting happened!</p>
+        } @else if (activeTabNotification === 'older'){
+        <h2>Something older happened!</h2>
+        <p>something interesting happened! something interesting happened! something interesting happened! something
+            interesting happened! something interesting happened! something interesting happened!</p>
+        <hr>
+        <h2>Something older happened!</h2>
+        <p>something interesting happened! something interesting happened! something interesting happened! something
+            interesting happened! something interesting happened! something interesting happened!</p>
         }
         <div class="close-button">
             <button class="secondary" (click)="close()"><span>Close</span></button>

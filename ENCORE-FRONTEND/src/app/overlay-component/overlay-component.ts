@@ -26,6 +26,7 @@ export class OverlayComponent implements OnInit {
   activeTabGateway: string = 'login';
   activeTabCustomization: string = 'accent';
   activeTabSearch: string = 'all';
+  activeTabNotification: string = 'recent';
 
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'void-black';
@@ -65,7 +66,7 @@ export class OverlayComponent implements OnInit {
   }
 
   randomTheme() {
-    this.customization.initRandomTheme();
+    this.customization.randomTheme();
   }
 
   close() {

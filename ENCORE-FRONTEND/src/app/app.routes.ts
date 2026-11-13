@@ -41,7 +41,7 @@ export const routes: Routes = [
     },
     {
         path: 'log',
-        title: 'Log ★ NODE',
+        title: 'Log ★ ENCORE',
         component: LogComponent
     },
     {

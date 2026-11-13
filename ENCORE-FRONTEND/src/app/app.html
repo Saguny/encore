@@ -19,7 +19,7 @@
       <div id="profile-submenu">
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
             Profile</span></button>
-            <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Notifications</span></button>
+            <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openNotificationOverlay();"><span>Notifications</span></button>
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openCustomizationOverlay();"><span>Customization</span></button>
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
       </div>

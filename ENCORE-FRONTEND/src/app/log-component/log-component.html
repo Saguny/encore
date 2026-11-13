@@ -9,9 +9,75 @@
 </div>
 
 @if (activeTab === 'show') {
-<h1>Log a Show</h1>
-<p>Log a show here or smth idfk</p>
+<h1>Log Show</h1>
+<p>All inputs marked with a ★ are mandatory.</p>
+<h2>Artist(s)</h2>
+<div class="button-row">
+    <label class="mandatory">Headlining Artist:<input type="text"></label><button><span>Add Headlining
+            Artist</span></button>
+</div>
+<br>
+<div class="button-row">
+    <label>Supporting Artist:<input type="text"></label><button><span>Add Supporting Artist</span></button>
+</div>
+<h2>Time & Place</h2>
+<div class="button-row">
+    <label class="mandatory">Date:<input type="date"></label>
+    <label>Time:<input type="time"></label>
+    <button><span>Add Ending Date & Time</span></button>
+</div>
+<br>
+<div class="button-row">
+    <label class="mandatory">Country: <input type="text"></label>
+    <label class="mandatory">City: <input type="text"></label>
+    <label>Venue: <input type="text"></label>
+</div>
+<h2>Personal Notes</h2>
+<div class="button-row">
+    <label>Review:<input type="text"></label>
+    <label>Favorite Moment:<input type="text"></label>
+    <label>Rating:
+        <div class="select-container">
+            <select>
+                <option value="" disabled selected>Select an option</option>
+                <option value="0,5">⯨</option>
+                <option value="1,0">★</option>
+                <option value="1,5">★⯨</option>
+                <option value="2,0">★★</option>
+                <option value="2,5">★★⯨</option>
+                <option value="3,0">★★★</option>
+                <option value="3,5">★★★⯨</option>
+                <option value="4,0">★★★★</option>
+                <option value="4,5">★★★★⯨</option>
+                <option value="5,0">★★★★★</option>
+            </select>
+        </div>
+    </label>
+</div>
+<h2>Cost & Merch</h2>
+<div class="button-row">
+    <label>Ticket Cost:<input type="number" min="0"></label>
+    <label>Ticket Tier:<input type="text" value="General Admission"></label>
+</div>
+<br>
+<div class="button-row">
+    <label>Travelling Cost:<input type="number" min="0"></label>
+    <label>Other Costs:<input type="number" min="0"></label>
+</div>
+<br>
+<div class="button-row">
+    <label>Merch Item:<input type="text"></label>
+    <label>Merch Cost:<input type="number" min="0"></label>
+    <button><span>Add Merch Item</span></button>
+</div>
+<h2>Media</h2>
+<div class="button-row">
+    <label>Images:<input type="file" multiple></label>
+    <label>Snapshot:<input type="file"></label>
+</div>
+<br>
+<button><span>Log Show</span></button>
 } @else if (activeTab === 'festival') {
-<h1>Log a Festival</h1>
-<p>Log a festival here or smth idfk</p>
+<h1>Log Festival</h1>
+<p>All inputs marked with a ★ are mandatory.</p>
 }
