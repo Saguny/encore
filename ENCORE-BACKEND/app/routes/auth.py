@@ -2,7 +2,7 @@ import secrets
 
 from asyncpg import UniqueViolationError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, StringConstraints
 from typing import Any, Literal, Annotated
 
 from app.auth import (
@@ -16,6 +16,7 @@ from app.auth import (
     ROLE_NAMES,
 )
 from app.db import get_pool
+from app.currency import BASE_CURRENCY, get_rates
 
 router = APIRouter(prefix="/api")
 
@@ -23,6 +24,7 @@ router = APIRouter(prefix="/api")
 # colors
 BackgroundColor = Literal["midnight-blue", "forest-green", "oxblood-red", "pure-black"]
 AccentColor = Literal["magenta", "lavender", "cyan", "gold", "lime", "white"]
+Currency = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{3}$")]  # checked against GET /api/currencies
 
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
 class RegisterBody(BaseModel):
@@ -30,6 +32,7 @@ class RegisterBody(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=200)
     invite_code: str
+    currency: Currency = BASE_CURRENCY
 
 class LoginBody(BaseModel):
     login: str = Field(description="Username or E-Mail")  # username or email
@@ -54,6 +57,9 @@ class ProfileBody(BaseModel):
     banner_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
     bio: str | None = Field(default=None, max_length=150)
     links: ProfileLinks = ProfileLinks()
+    currency: Currency | None = None
+
+SETTINGS_FIELDS = {"background_color", "accent_color", "currency"}
 
 class UserShort(BaseModel):
     id: int
@@ -68,6 +74,7 @@ class UserMe(UserShort):
     accent_color: AccentColor | None
     bio: str | None
     links: ProfileLinks
+    currency: str
 
     @field_validator("role", mode="before")
     @classmethod
@@ -90,6 +97,9 @@ NOT_LOGGED_IN: dict[int | str, dict[str, Any]] = {401: {"model": ErrorOut, "desc
     409: {"model": ErrorOut, "description": "Username or email already taken"},
 })
 async def register(body: RegisterBody, response: Response):
+    if body.currency not in await get_rates():
+        raise HTTPException(422, "Unsupported currency, see GET /api/currencies")
+
     # hash before opening transaction hash is slow on purpose why? its a feature i swear
     password_hash = hash_password(body.password)
 
@@ -110,6 +120,11 @@ async def register(body: RegisterBody, response: Response):
                 )
             except UniqueViolationError:
                 raise HTTPException(409, "Username or email already taken")
+            
+            await conn.execute(
+                "INSERT INTO user_settings (user_id, currency) VALUES ($1, $2)",
+                user_id, body.currency,
+            )
 
             await conn.execute(
                 "UPDATE invite_codes SET used_by = $1, used_at = NOW() WHERE code = $2",
@@ -152,15 +167,29 @@ async def logout_all(response: Response, user: dict = Depends(require_user)):
 async def me(user: dict = Depends(require_user)):
     return user
 
-@router.patch("/user/me", response_model=UserMe, summary="Change your colors, avatar or banner", responses=NOT_LOGGED_IN)
+@router.patch("/user/me", response_model=UserMe, summary="Change your profile and settings", responses=NOT_LOGGED_IN)
 async def update_me(body: ProfileBody, user: dict = Depends(require_user)):
     fields = body.model_dump(exclude_unset=True)
     if not fields:
         return user
+    if "currency" in fields and fields["currency"] not in await get_rates():
+        raise HTTPException(422, "Unsupported currency, see GET /api/currencies")
 
-    columns = ", ".join(f"{name} = ${i}" for i, name in enumerate(fields, start=2))
-    await get_pool().execute(f"UPDATE users SET {columns} WHERE id = $1", user["id"], *fields.values())
+    # the frontend sends everything in one body, we split it into the two tables
+    profile = {k: v for k, v in fields.items() if k not in SETTINGS_FIELDS}
+    settings = {k: v for k, v in fields.items() if k in SETTINGS_FIELDS}
+
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            for table, key, values in (("users", "id", profile), ("user_settings", "user_id", settings)):
+                if values:
+                    columns = ", ".join(f"{name} = ${i}" for i, name in enumerate(values, start=2))
+                    await conn.execute(f"UPDATE {table} SET {columns} WHERE {key} = $1", user["id"], *values.values())
     return {**user, **fields}
+
+@router.get("/currencies", response_model=list[str], summary="Currencies a user can pick (ECB reference rates)")
+async def currencies():
+    return sorted(await get_rates())
 
 @router.post("/invite", status_code=201, summary="Create an invite code", response_model=InviteOut, responses=NOT_LOGGED_IN)
 async def create_invite(user: dict = Depends(require_user)):
