@@ -9,8 +9,14 @@ export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "w
   providedIn: 'root'
 })
 export class CustomizationService {
-  backgroundColors: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black", "cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
-  accentColors: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white", "wine", "plum", "emerald", "indigo", "navy", "rust", "black"];
+  backgroundColorsDark: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black"];
+  backgroundColorsLight: BackgroundColor[] = ["cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
+
+  accentColorsLight: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white"];
+  accentColorsDark: AccentColor[] = ["wine", "emerald", "indigo", "navy", "rust", "black"];
+
+  randomBackgroundColor: BackgroundColor = "void-black";
+  randomAccentColor: AccentColor = "white";
 
   currentBackgroundColorSubject = new BehaviorSubject<BackgroundColor>("void-black");
   currentAccentColorSubject = new BehaviorSubject<AccentColor>("white");
@@ -23,41 +29,67 @@ export class CustomizationService {
     @Inject(DOCUMENT) private document: Document
   ) { }
 
-  initRandomTheme() {
+  randomTheme() {
     if (isPlatformBrowser(this.platformId)) {
-      const randomBg = this.backgroundColors[Math.floor(Math.random() * this.backgroundColors.length)];
-      const randomAccent = this.accentColors[Math.floor(Math.random() * this.accentColors.length)];
+      const isDarkBg = Math.random() < 0.5;
 
-      this.setBackgroundColor(randomBg);
-      this.setAccentColor(randomAccent);
+      const bgList = isDarkBg ? this.backgroundColorsDark : this.backgroundColorsLight;
+      const accentList = isDarkBg ? this.accentColorsLight : this.accentColorsDark;
+
+      const newBg = bgList[Math.floor(Math.random() * bgList.length)];
+      const newAccent = accentList[Math.floor(Math.random() * accentList.length)];
+
+      this.applyTheme(newBg, newAccent);
     }
   }
 
   setBackgroundColor(backgroundColor: BackgroundColor) {
-    this.currentBackgroundColorSubject.next(backgroundColor);
+    let accentColor = this.getAccentColor();
 
-    if (isPlatformBrowser(this.platformId)) {
-      const body = this.document.body;
-      body.classList.remove(...this.backgroundColors);
-      body.classList.add(backgroundColor);
+    if (this.backgroundColorsDark.includes(backgroundColor) && this.accentColorsDark.includes(accentColor)) {
+      accentColor = 'magenta';
+    } else if (this.backgroundColorsLight.includes(backgroundColor) && this.accentColorsLight.includes(accentColor)) {
+      accentColor = 'wine';
     }
-  }
 
-  getBackgroundColor() {
-    return this.currentBackgroundColorSubject.value;
+    this.applyTheme(backgroundColor, accentColor);
   }
 
   setAccentColor(accentColor: AccentColor) {
+    let backgroundColor = this.getBackgroundColor();
+
+    if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
+      backgroundColor = 'orchid-purple';
+    } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
+      backgroundColor = 'cyber-purple';
+    }
+
+    this.applyTheme(backgroundColor, accentColor);
+  }
+
+  getBackgroundColor(): BackgroundColor {
+    return this.currentBackgroundColorSubject.value;
+  }
+
+  getAccentColor(): AccentColor {
+    return this.currentAccentColorSubject.value;
+  }
+
+  private applyTheme(backgroundColor: BackgroundColor, accentColor: AccentColor) {
+    this.currentBackgroundColorSubject.next(backgroundColor);
     this.currentAccentColorSubject.next(accentColor);
 
     if (isPlatformBrowser(this.platformId)) {
       const body = this.document.body;
-      body.classList.remove(...this.accentColors);
-      body.classList.add(accentColor);
-    }
-  }
 
-  getAccentColor() {
-    return this.currentAccentColorSubject.value;
+      body.classList.remove(
+        ...this.backgroundColorsDark,
+        ...this.backgroundColorsLight,
+        ...this.accentColorsLight,
+        ...this.accentColorsDark
+      );
+
+      body.classList.add(backgroundColor, accentColor);
+    }
   }
 }

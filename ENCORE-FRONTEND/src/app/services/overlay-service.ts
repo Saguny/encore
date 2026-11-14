@@ -12,6 +12,7 @@ export type OverlayType =
     | 'profileInfo'
     | 'profileEdit'
     | 'search'
+    | 'notification'
     | 'debug';
 
 export interface OverlayState {

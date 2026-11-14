@@ -28,7 +28,7 @@ export class App implements OnInit {
   }
 
   randomTheme() {
-    this.customization.initRandomTheme();
+    this.customization.randomTheme();
   }
 
   isLoggedIn: boolean = true;
@@ -45,6 +45,10 @@ export class App implements OnInit {
 
   openSearchOverlay() {
     this.overlay.showOverlay("search");
+  }
+
+  openNotificationOverlay() {
+    this.overlay.showOverlay("notification");
   }
 
   scrollToTop() {
@@ -74,6 +78,11 @@ export class App implements OnInit {
       event.preventDefault();
       this.toggleSearchOverlay();
     }
+  }
+
+  @HostListener('document:keydown.shift.q')
+  onShiftQHandler() {
+    this.randomTheme();
   }
 
   toggleSearchOverlay() {
