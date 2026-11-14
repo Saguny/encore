@@ -77,9 +77,10 @@ async def require_user(request: Request, _cookie: str | None = Depends(_cookie_s
         raise HTTPException(401, "Not logged in")
 
     user = await get_pool().fetchrow(
-        "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, "
-        "       u.background_color, u.accent_color, u.bio, u.links "
+        "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, u.bio, u.links, "
+        "       us.background_color, us.accent_color, us.currency "
         "FROM sessions s JOIN users u ON u.id = s.user_id "
+        "JOIN user_settings us ON us.user_id = u.id "
         "WHERE s.token_hash = $1 AND s.expires_at > NOW() AND u.role <> $2",
         _hash_token(token), ROLE_DISABLED,
     )

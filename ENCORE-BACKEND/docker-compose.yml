@@ -17,10 +17,12 @@ services:
     ports:
       - "8000:8000"
     environment:
+      MUSICBRAINZ_USER_AGENT: Encore/0.1 ( https://gitlab.hsrw.eu/lv-webentwicklung/2026-27/10-konzertplattform )
       DATABASE_URL: postgresql://postgres:postgres@db:5432/konzertplattform
       CORS_ORIGINS: http://localhost:4200
       ENV: development
       DEV_INVITE_CODE: first-invite
+      LASTFM_API_KEY: ${LASTFM_API_KEY:-}
     depends_on:
       db:
         condition: service_healthy

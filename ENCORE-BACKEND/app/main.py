@@ -8,7 +8,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.db import init_pool, close_pool, get_pool
+from app import music_api
 from app.routes import auth as auth_routes
+from app.routes import log as log_routes
+from app.routes import artists as artist_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -17,6 +20,7 @@ async def lifespan(app: FastAPI):
         await get_pool().execute("INSERT INTO invite_codes (code) VALUES ($1) ON CONFLICT DO NOTHING", code) # for new dev dbs, a new invite code
     yield # anything above ^ runs at startup, anything below (arrow down i dont have one) runs after at shutdown
     await close_pool()
+    await music_api.close()  # close the httpx client so we dont leak sockets
 
 app = FastAPI(title="Encore API", lifespan=lifespan)
 
@@ -31,6 +35,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(log_routes.router)
+app.include_router(artist_routes.router)
 
 @app.get("/api/health")
 async def health():
