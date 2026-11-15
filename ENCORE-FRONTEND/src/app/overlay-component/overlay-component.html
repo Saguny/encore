@@ -15,12 +15,12 @@
         </div>
         @if (activeTabGateway === 'login') {
         <h1>Login</h1>
-        <div class="button-row">
+        <div class="element-row">
             <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
             <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
         </div>
         <div class="action-row">
-            <div class="button-row">
+            <div class="element-row">
                 <button (click)="login()"><span>Login</span></button>
                 <button class="secondary"><span>Forgot Password?</span></button>
             </div>
@@ -28,7 +28,7 @@
         </div>
         } @else if (activeTabGateway === 'register') {
         <h1>Register</h1>
-        <div class="button-row">
+        <div class="element-row">
             <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
             <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
             <label>Repeat Password:<input type="password" [(ngModel)]="passwordRepeatInput"></label>
@@ -44,50 +44,19 @@
     <div id="customization-overlay" class="overlay">
         <h1>Customization</h1>
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTabCustomization === 'accent'"
-                (click)="activeTabCustomization = 'accent'">
-                <span>Accent Color</span>
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'dark-bg'"
+                (click)="activeTabCustomization = 'dark-bg'">
+                <span>Dark Background</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTabCustomization === 'background'"
-                (click)="activeTabCustomization = 'background'">
-                <span>Background Color</span>
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'light-bg'"
+                (click)="activeTabCustomization = 'light-bg'">
+                <span>Light Background</span>
             </span>
         </div>
-        @if (activeTabCustomization === 'accent') {
-        <h2>Light Accent Colors</h2>
-        <div class="button-row customization">
-            <button (click)="changeAccentColor('magenta')"
-                [class.secondary]="selectedAccentColor !== 'magenta'"><span>Magenta</span></button>
-            <button (click)="changeAccentColor('lavender')"
-                [class.secondary]="selectedAccentColor !== 'lavender'"><span>Lavender</span></button>
-            <button (click)="changeAccentColor('cyan')"
-                [class.secondary]="selectedAccentColor !== 'cyan'"><span>Cyan</span></button>
-            <button (click)="changeAccentColor('gold')"
-                [class.secondary]="selectedAccentColor !== 'gold'"><span>Gold</span></button>
-            <button (click)="changeAccentColor('lime')"
-                [class.secondary]="selectedAccentColor !== 'lime'"><span>Lime</span></button>
-            <button (click)="changeAccentColor('white')"
-                [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
-        </div>
-        <h2>Dark Accent Colors</h2>
-        <div class="button-row customization">
-            <button (click)="changeAccentColor('wine')"
-                [class.secondary]="selectedAccentColor !== 'wine'"><span>Wine</span></button>
-            <button (click)="changeAccentColor('emerald')"
-                [class.secondary]="selectedAccentColor !== 'emerald'"><span>Emerald</span></button>
-            <button (click)="changeAccentColor('indigo')"
-                [class.secondary]="selectedAccentColor !== 'indigo'"><span>Indigo</span></button>
-            <button (click)="changeAccentColor('navy')"
-                [class.secondary]="selectedAccentColor !== 'navy'"><span>Navy</span></button>
-            <button (click)="changeAccentColor('rust')"
-                [class.secondary]="selectedAccentColor !== 'rust'"><span>Rust</span></button>
-            <button (click)="changeAccentColor('black')"
-                [class.secondary]="selectedAccentColor !== 'black'"><span>Black</span></button>
-        </div>
-        } @else if (activeTabCustomization === 'background') {
+        @if (activeTabCustomization === 'dark-bg') {
         <h2>Dark Background Colors</h2>
-        <div class="button-row customization">
+        <div class="element-row customization">
             <button (click)="changeBackgroundColor('orchid-purple')"
                 [class.secondary]="selectedBackgroundColor !== 'orchid-purple'"><span>Orchid Purple</span></button>
             <button (click)="changeBackgroundColor('midnight-blue')"
@@ -101,8 +70,24 @@
             <button (click)="changeBackgroundColor('void-black')"
                 [class.secondary]="selectedBackgroundColor !== 'void-black'"><span>Void Black</span></button>
         </div>
+        <h2>Light Accent Colors</h2>
+        <div class="element-row customization">
+            <button (click)="changeAccentColor('magenta')"
+                [class.secondary]="selectedAccentColor !== 'magenta'"><span>Magenta</span></button>
+            <button (click)="changeAccentColor('lavender')"
+                [class.secondary]="selectedAccentColor !== 'lavender'"><span>Lavender</span></button>
+            <button (click)="changeAccentColor('cyan')"
+                [class.secondary]="selectedAccentColor !== 'cyan'"><span>Cyan</span></button>
+            <button (click)="changeAccentColor('gold')"
+                [class.secondary]="selectedAccentColor !== 'gold'"><span>Gold</span></button>
+            <button (click)="changeAccentColor('lime')"
+                [class.secondary]="selectedAccentColor !== 'lime'"><span>Lime</span></button>
+            <button (click)="changeAccentColor('white')"
+                [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
+        </div>
+        } @else if (activeTabCustomization === 'light-bg') {
         <h2>Light Background Colors</h2>
-        <div class="button-row customization">
+        <div class="element-row customization">
             <button (click)="changeBackgroundColor('cyber-purple')"
                 [class.secondary]="selectedBackgroundColor !== 'cyber-purple'"><span>Cyber Purple</span></button>
             <button (click)="changeBackgroundColor('digital-blue')"
@@ -116,13 +101,28 @@
             <button (click)="changeBackgroundColor('snow-white')"
                 [class.secondary]="selectedBackgroundColor !== 'snow-white'"><span>Snow White</span></button>
         </div>
+        <h2>Dark Accent Colors</h2>
+        <div class="element-row customization">
+            <button (click)="changeAccentColor('wine')"
+                [class.secondary]="selectedAccentColor !== 'wine'"><span>Wine</span></button>
+            <button (click)="changeAccentColor('emerald')"
+                [class.secondary]="selectedAccentColor !== 'emerald'"><span>Emerald</span></button>
+            <button (click)="changeAccentColor('indigo')"
+                [class.secondary]="selectedAccentColor !== 'indigo'"><span>Indigo</span></button>
+            <button (click)="changeAccentColor('navy')"
+                [class.secondary]="selectedAccentColor !== 'navy'"><span>Navy</span></button>
+            <button (click)="changeAccentColor('rust')"
+                [class.secondary]="selectedAccentColor !== 'rust'"><span>Rust</span></button>
+            <button (click)="changeAccentColor('black')"
+                [class.secondary]="selectedAccentColor !== 'black'"><span>Black</span></button>
+        </div>
         }
         <hr>
         <p>Low-contrast combinations will automatically adjust to stay readable.</p>
         <hr>
         <h2>UI Examples</h2>
-        <div class="button-row">
-            <div class="button-row">
+        <div class="element-row">
+            <div class="element-row">
                 <p>This is regular text.</p><a>This is a hyperlink.</a>
                 <label>Text Input:<input type="text"></label>
                 <label>Selection Input:
@@ -135,7 +135,7 @@
                     </div>
                 </label>
             </div>
-            <div class="button-row">
+            <div class="element-row">
                 <button class="secondary"><span>Secondary Action</span></button>
                 <button><span>Primary Action</span></button>
             </div>
@@ -170,7 +170,7 @@
     </div>
     } @else if (overlayState.type === "search") {
     <div id="search">
-        <div class="button-row">
+        <div class="element-row">
             <label id="search-label">{{ searchType }}
                 <input id="search-input" type="text" [(ngModel)]="searchInput" (input)="onInputChange()">
             </label>
@@ -247,6 +247,14 @@
         <p>something interesting happened! something interesting happened! something interesting happened! something
             interesting happened! something interesting happened! something interesting happened!</p>
         }
+        <div class="close-button">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "settings") {
+    <div id="settings-overlay" class="overlay">
+        <h1>Settings</h1>
+
         <div class="close-button">
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>

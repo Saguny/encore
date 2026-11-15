@@ -49,6 +49,10 @@ export class App implements OnInit {
     this.overlay.showOverlay("notification");
   }
 
+  openSettingsOverlay() {
+    this.overlay.showOverlay("settings");
+  }
+
   scrollToTop() {
     if (isPlatformBrowser(this.platformId)) {
       window.scrollTo({
