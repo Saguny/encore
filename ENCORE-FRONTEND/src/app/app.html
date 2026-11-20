@@ -26,7 +26,8 @@
           (click)="showProfileSubmenu = !showProfileSubmenu; openCustomizationOverlay();"><span>Customization</span></button>
           <button class="secondary"
           (click)="showProfileSubmenu = !showProfileSubmenu; openSettingsOverlay();"><span>Settings</span></button>
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
+        <button class="secondary"
+          (click)="showProfileSubmenu = !showProfileSubmenu; gateway.logout()"><span>Logout</span></button>
       </div>
     }
       } @else {
