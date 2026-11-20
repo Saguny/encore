@@ -146,7 +146,7 @@ export class GatewayService {
             username: username,
             email: email,
             password: password,
-            invite_code:invite_code
+            invite_code: invite_code
         }
         return this.http.post<any>(`${this.apiUrl}/api/auth/register`, body, { withCredentials: true });
     }
