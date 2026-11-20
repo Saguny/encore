@@ -9,31 +9,87 @@
 </div>
 
 @if (activeTab === 'show') {
-<h1>Log Show</h1>
-<p>All inputs marked with a ★ are mandatory.</p>
+@if (activePageShow === 'essentials') {
+<h1>Log Show: Essentials</h1>
+<p>★ = mandatory</p>
 <h2>Artist(s)</h2>
-<div class="button-row">
-    <label class="mandatory">Headlining Artist:<input type="text"></label><button><span>Add Headlining
-            Artist</span></button>
+@for (_ of [].constructor(headliningArtistCount); track $index) {
+<div class="element-row">
+    <label class="mandatory">
+        @if (headliningArtistCount !== 1) {
+        Headlining Artist #{{ $index + 1 }}:
+        } @else {
+        Headlining Artist:
+        }
+        <input type="text" [(ngModel)]="headliningArtists[$index]"></label>
+    @if (headliningArtistCount !== 1 && $index !== 0) {
+    <button (click)="removeArtist('headlining', $index)" class="secondary"><span>Remove</span></button>
+    }
+    @if (($index + 1)=== headliningArtistCount && headliningArtistCount < 5) { <button type="button"
+        (click)="addArtist('headlining')"><span>Add</span></button>
+        }
 </div>
 <br>
-<div class="button-row">
-    <label>Supporting Artist:<input type="text"></label><button><span>Add Supporting Artist</span></button>
+}
+@for (_ of [].constructor(supportingArtistCount); track $index) {
+<div class="element-row">
+    <label>
+        @if (supportingArtistCount !== 1) {
+        Supporting Artist #{{ $index + 1 }}:
+        } @else {
+        Supporting Artist:
+        }
+        <input type="text" [(ngModel)]="supportingArtists[$index]"></label>
+    @if (supportingArtistCount !== 1 && $index !== 0) {
+    <button (click)="removeArtist('supporting', $index)" class="secondary"><span>Remove</span></button>
+    }
+    @if (($index + 1)=== supportingArtistCount && supportingArtistCount < 10) { <button type="button"
+        (click)="addArtist('supporting')"><span>Add</span></button>
+        }
 </div>
+<br>
+}
 <h2>Time & Place</h2>
-<div class="button-row">
-    <label class="mandatory">Date:<input type="date"></label>
-    <label>Time:<input type="time"></label>
-    <button><span>Add Ending Date & Time</span></button>
+<div class="element-row">
+    <label class="mandatory">
+        @if (addEndTime) {
+        Start Date:
+        } @else {
+        Date:
+        }<input type="date"></label>
+    <label>
+        @if (addEndTime) {
+        Start Time:
+        } @else {
+        Time:
+        }<input type="time"></label>
+    @if (addEndTime) {
+    <label>End Date:<input type="date"></label>
+    <label>End Time:<input type="time"></label>
+    }
+    <button (click)="addEndTime = !addEndTime"><span>
+            @if (addEndTime) {
+            Remove Ending Date & Time
+            } @else {
+            Add Ending Date & Time
+            }
+        </span></button>
 </div>
 <br>
-<div class="button-row">
-    <label class="mandatory">Country: <input type="text"></label>
-    <label class="mandatory">City: <input type="text"></label>
+<div class="element-row">
+    <label class="mandatory">Country:<input type="text"></label>
+    <label class="mandatory">City:<input type="text"></label>
     <label>Venue: <input type="text"></label>
 </div>
+<br>
+<div class="action-row">
+    <button class="secondary" (click)="activePageShow = 'details'"><span>Edit Details</span></button>
+    <button><span>Log Show</span></button>
+</div>
+} @else if (activePageShow === 'details') {
+<h1>Log Show: Details</h1>
 <h2>Personal Notes</h2>
-<div class="button-row">
+<div class="element-row">
     <label>Review:<input type="text"></label>
     <label>Favorite Moment:<input type="text"></label>
     <label>Rating:
@@ -54,29 +110,53 @@
         </div>
     </label>
 </div>
-<h2>Cost & Merch</h2>
-<div class="button-row">
+<h2>Merch</h2>
+@for (_ of [].constructor(merchItemCount); track $index) {
+<div class="element-row">
+    <label>
+        @if (merchItemCount !== 1) {
+        Merch Item #{{ $index + 1 }}:
+        } @else {
+        Merch Item:
+        }
+        <input type="text" [(ngModel)]="merchItems[$index].item"></label>
+    <label>
+        @if (merchItemCount !== 1) {
+        Merch Price #{{ $index + 1 }}:
+        } @else {
+        Merch Price:
+        }
+        <input type="number" [(ngModel)]="merchItems[$index].price"></label>
+    @if (merchItemCount !== 1 && $index !== 0) {
+    <button (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
+    }
+    @if (($index + 1)=== merchItemCount && merchItemCount < 10) { <button type="button" (click)="addMerchItem()">
+        <span>Add</span></button>
+        }
+</div>
+<br>
+}
+<h2>Costs</h2>
+<div class="element-row">
     <label>Ticket Cost:<input type="number" min="0"></label>
     <label>Ticket Tier:<input type="text" value="General Admission"></label>
 </div>
 <br>
-<div class="button-row">
+<div class="element-row">
     <label>Travelling Cost:<input type="number" min="0"></label>
     <label>Other Costs:<input type="number" min="0"></label>
 </div>
-<br>
-<div class="button-row">
-    <label>Merch Item:<input type="text"></label>
-    <label>Merch Cost:<input type="number" min="0"></label>
-    <button><span>Add Merch Item</span></button>
-</div>
 <h2>Media</h2>
-<div class="button-row">
+<div class="element-row">
     <label>Images:<input type="file" multiple></label>
     <label>Snapshot:<input type="file"></label>
 </div>
 <br>
-<button><span>Log Show</span></button>
+<div class="action-row">
+    <button class="secondary" (click)="activePageShow = 'essentials'"><span>Edit Essentials</span></button>
+    <button><span>Log Show</span></button>
+</div>
+}
 } @else if (activeTab === 'festival') {
 <h1>Log Festival</h1>
 <p>All inputs marked with a ★ are mandatory.</p>

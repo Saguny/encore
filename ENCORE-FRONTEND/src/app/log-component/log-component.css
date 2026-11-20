@@ -1,3 +1,4 @@
-.mandatory::before {
-    content: "★ ";
+.action-row {
+    display: flex;
+    justify-content: space-between;
 }

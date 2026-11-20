@@ -24,7 +24,7 @@ export class OverlayComponent implements OnInit {
   overlayState: OverlayState = { show: false, type: 'info' };
 
   activeTabGateway: string = 'login';
-  activeTabCustomization: string = 'accent';
+  activeTabCustomization: string = 'dark-bg';
   activeTabSearch: string = 'all';
   activeTabNotification: string = 'recent';
 

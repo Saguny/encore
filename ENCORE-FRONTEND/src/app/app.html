@@ -20,13 +20,17 @@
       <div id="profile-submenu">
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
             Profile</span></button>
-            <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openNotificationOverlay();"><span>Notifications</span></button>
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; openCustomizationOverlay();"><span>Customization</span></button>
-        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu; gateway.logout();"><span>Logout</span></button>
+        <button class="secondary"
+          (click)="showProfileSubmenu = !showProfileSubmenu; openNotificationOverlay();"><span>Notifications</span></button>
+        <button class="secondary"
+          (click)="showProfileSubmenu = !showProfileSubmenu; openCustomizationOverlay();"><span>Customization</span></button>
+          <button class="secondary"
+          (click)="showProfileSubmenu = !showProfileSubmenu; openSettingsOverlay();"><span>Settings</span></button>
+        <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu"><span>Logout</span></button>
       </div>
     }
       } @else {
-      <div class="button-row">
+      <div class="element-row">
         <button class="secondary" (click)="randomTheme()"><span>Random Theme</span></button>
         <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
       </div>
