@@ -1,42 +1,69 @@
 import secrets
 
 from asyncpg import UniqueViolationError
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field, field_validator, StringConstraints
 from typing import Any, Literal, Annotated
 
 from app.auth import (
     ROLE_DISABLED,
+    create_email_code,
     create_session,
     delete_all_sessions,
     delete_session,
     hash_password,
+    require_login,
     require_user,
+    use_email_code,
     verify_password,
     ROLE_NAMES,
 )
+
 from app.db import get_pool
 from app.currency import BASE_CURRENCY, get_rates
+from app.mail import send_code_mail
 
 router = APIRouter(prefix="/api")
 
 
 # colors
-BackgroundColor = Literal["midnight-blue", "forest-green", "oxblood-red", "pure-black"]
-AccentColor = Literal["magenta", "lavender", "cyan", "gold", "lime", "white"]
+BackgroundColor = Literal[
+    "orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black",
+    "cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white",
+]
+AccentColor = Literal[
+    "magenta", "lavender", "cyan", "gold", "lime", "white",
+    "wine", "plum", "emerald", "indigo", "navy", "rust", "black",
+]
 Currency = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{3}$")]  # checked against GET /api/currencies
+DecimalSeparator = Literal[",", "."]
+TimeFormat = Literal["12h", "24h"]
+Password = Annotated[str, Field(min_length=8, max_length=200)]
+Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")]
+Username = Annotated[str, Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")]
 
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
 class RegisterBody(BaseModel):
-    username: str = Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")
+    username: Username
     email: EmailStr
-    password: str = Field(min_length=8, max_length=200)
+    password: Password
     invite_code: str
     currency: Currency = BASE_CURRENCY
 
 class LoginBody(BaseModel):
     login: str = Field(description="Username or E-Mail")  # username or email
     password: str
+
+class ForgotPasswordBody(BaseModel):
+    email: EmailStr
+
+class ResetPasswordBody(BaseModel):
+    email: EmailStr
+    code: Code
+    new_password: Password
+
+class CodeBody(BaseModel):
+    code: Code
 
 
 LinkUrl = Annotated[str, Field(max_length=500, pattern=r"^https?://")] # regex my beloved
@@ -51,6 +78,7 @@ class ProfileLinks(BaseModel):
     albumOfTheYear: LinkUrl | None = None
 
 class ProfileBody(BaseModel):
+    username: Username | None = None
     background_color: BackgroundColor | None = None
     accent_color: AccentColor | None = None
     avatar_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
@@ -58,8 +86,17 @@ class ProfileBody(BaseModel):
     bio: str | None = Field(default=None, max_length=150)
     links: ProfileLinks = ProfileLinks()
     currency: Currency | None = None
+    decimal_separator: DecimalSeparator | None = None
+    time_format: TimeFormat | None = None
 
-SETTINGS_FIELDS = {"background_color", "accent_color", "currency"}
+    @field_validator("username", "currency", "decimal_separator", "time_format", "links")
+    @classmethod
+    def not_null(cls, v):
+        if v is None:
+            raise ValueError("can't be null, leave the field out instead")
+        return v
+
+SETTINGS_FIELDS = {"background_color", "accent_color", "currency", "decimal_separator", "time_format"}
 
 class UserShort(BaseModel):
     id: int
@@ -74,7 +111,10 @@ class UserMe(UserShort):
     accent_color: AccentColor | None
     bio: str | None
     links: ProfileLinks
+    email_verified: bool
     currency: str
+    decimal_separator: DecimalSeparator
+    time_format: TimeFormat
 
     @field_validator("role", mode="before")
     @classmethod
@@ -90,13 +130,15 @@ class ErrorOut(BaseModel):
 
 
 NOT_LOGGED_IN: dict[int | str, dict[str, Any]] = {401: {"model": ErrorOut, "description": "Not logged in"}}
+WRONG_CODE: dict[int | str, dict[str, Any]] = {400: {"model": ErrorOut, "description": "Code is wrong, expired or was already used"}}
+TOO_MANY_MAILS: dict[int | str, dict[str, Any]] = {429: {"model": ErrorOut, "description": "Already 3 codes in the last hour"}}
 
 
-@router.post("/auth/register", status_code=201, response_model=UserShort, summary="Create an Account and log in", responses={
+@router.post("/auth/register", status_code=201, response_model=UserShort, summary="Create an Account, log in and mail a code to verify the email", responses={
     400: {"model": ErrorOut, "description": "Invalid or already used invite code"},
     409: {"model": ErrorOut, "description": "Username or email already taken"},
 })
-async def register(body: RegisterBody, response: Response):
+async def register(body: RegisterBody, response: Response, background: BackgroundTasks):
     if body.currency not in await get_rates():
         raise HTTPException(422, "Unsupported currency, see GET /api/currencies")
 
@@ -120,7 +162,7 @@ async def register(body: RegisterBody, response: Response):
                 )
             except UniqueViolationError:
                 raise HTTPException(409, "Username or email already taken")
-            
+
             await conn.execute(
                 "INSERT INTO user_settings (user_id, currency) VALUES ($1, $2)",
                 user_id, body.currency,
@@ -132,6 +174,8 @@ async def register(body: RegisterBody, response: Response):
             )
 
     await create_session(response, user_id)
+    code = await create_email_code(user_id, "verify")
+    background.add_task(send_code_mail, body.email, body.username, code, "verify")
     return {"id": user_id, "username": body.username}
 
 @router.post("/auth/login", response_model=UserShort, summary="Log in with username or email", responses={
@@ -155,19 +199,69 @@ async def login(body: LoginBody, response: Response):
     await create_session(response, user["id"])
     return {"id": user["id"], "username": user["username"]}
 
+@router.post("/auth/verify-email", status_code=204, summary="Type in the code from the register mail",
+             responses=NOT_LOGGED_IN | WRONG_CODE)
+async def verify_email(body: CodeBody, user: dict = Depends(require_login)):
+    if user["email_verified"]:
+        return
+    if await use_email_code(user["id"], "verify", body.code) is None:
+        raise HTTPException(400, "This code is wrong, expired or was already used")
+    await get_pool().execute("UPDATE users SET email_verified_at = NOW() WHERE id = $1", user["id"])
+
+@router.post("/auth/verify-email/resend", status_code=204, summary="Mail a new verify code, old one obv stops working",
+             responses=NOT_LOGGED_IN | TOO_MANY_MAILS)
+async def resend_verify_code(background: BackgroundTasks, user: dict = Depends(require_login)):
+    if user["email_verified"]:
+        return
+    code = await create_email_code(user["id"], "verify")
+    if code is None:
+        raise HTTPException(429, "Too many codes, try again in an hour")
+    background.add_task(send_code_mail, user["email"], user["username"], code, "verify")
+
+@router.post("/auth/forgot-password", status_code=204, summary="Mail a code to set a new password")
+async def forgot_password(body: ForgotPasswordBody, background: BackgroundTasks):
+    user = await get_pool().fetchrow(
+        "SELECT id, username, email FROM users WHERE LOWER(email) = LOWER($1) AND role <> $2",
+        body.email, ROLE_DISABLED,
+    )
+    if user is None:
+        return
+    code = await create_email_code(user["id"], "reset")
+    if code:
+        background.add_task(send_code_mail, user["email"], user["username"], code, "reset")
+
+@router.post("/auth/reset-password", status_code=204, summary="Set a new password with the code from the mail",
+             responses=WRONG_CODE)
+async def reset_password(body: ResetPasswordBody):
+    password_hash = hash_password(body.new_password)
+    user_id = await get_pool().fetchval(
+        "SELECT id FROM users WHERE LOWER(email) = LOWER($1) AND role <> $2", body.email, ROLE_DISABLED,
+    )
+    if user_id is None or await use_email_code(user_id, "reset", body.code) is None:
+        raise HTTPException(400, "This code is wrong, expired or was already used")
+    async with get_pool().acquire() as conn:
+        async with conn.transaction():
+            await conn.execute(
+                "UPDATE users SET password_hash = $2, email_verified_at = COALESCE(email_verified_at, NOW()) WHERE id = $1",
+                user_id, password_hash,
+            )
+            await conn.execute("DELETE FROM sessions WHERE user_id = $1", user_id)
+
 @router.post("/auth/logout", status_code=204, summary="Log out on this device")
 async def logout(request: Request, response: Response):
     await delete_session(request, response)
 
 @router.post("/auth/logout-all", status_code=204, summary="Log out on all devices", responses=NOT_LOGGED_IN)
-async def logout_all(response: Response, user: dict = Depends(require_user)):
+async def logout_all(response: Response, user: dict = Depends(require_login)):
     await delete_all_sessions(user["id"], response)
 
-@router.get("/user/me", response_model=UserMe, summary="Get the logged in user", responses=NOT_LOGGED_IN)
-async def me(user: dict = Depends(require_user)):
+@router.get("/user/me", response_model=UserMe, summary="Get the logged in user (also works before the email is verified)", responses=NOT_LOGGED_IN)
+async def me(user: dict = Depends(require_login)):
     return user
 
-@router.patch("/user/me", response_model=UserMe, summary="Change your profile and settings", responses=NOT_LOGGED_IN)
+@router.patch("/user/me", response_model=UserMe, summary="Change your profile and settings", responses=NOT_LOGGED_IN | {
+    409: {"model": ErrorOut, "description": "Username already taken"},
+})
 async def update_me(body: ProfileBody, user: dict = Depends(require_user)):
     fields = body.model_dump(exclude_unset=True)
     if not fields:
@@ -184,7 +278,10 @@ async def update_me(body: ProfileBody, user: dict = Depends(require_user)):
             for table, key, values in (("users", "id", profile), ("user_settings", "user_id", settings)):
                 if values:
                     columns = ", ".join(f"{name} = ${i}" for i, name in enumerate(values, start=2))
-                    await conn.execute(f"UPDATE {table} SET {columns} WHERE {key} = $1", user["id"], *values.values())
+                    try:
+                        await conn.execute(f"UPDATE {table} SET {columns} WHERE {key} = $1", user["id"], *values.values())
+                    except UniqueViolationError:
+                        raise HTTPException(409, "Username already taken")
     return {**user, **fields}
 
 @router.get("/currencies", response_model=list[str], summary="Currencies a user can pick (ECB reference rates)")

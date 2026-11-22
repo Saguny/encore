@@ -1,3 +1,4 @@
+import asyncio
 import os
 from contextlib import asynccontextmanager
 
@@ -6,19 +7,24 @@ load_dotenv() # this reads .env into os.environ so it has to be here at the top 
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.db import init_pool, close_pool, get_pool
-from app import music_api
+from app import music_api, storage
 from app.routes import auth as auth_routes
 from app.routes import log as log_routes
 from app.routes import artists as artist_routes
+from app.routes import user as user_routes
+from app.routes import uploads as upload_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await init_pool()
     if code := os.environ.get("DEV_INVITE_CODE"):
         await get_pool().execute("INSERT INTO invite_codes (code) VALUES ($1) ON CONFLICT DO NOTHING", code) # for new dev dbs, a new invite code
+    cleanup = asyncio.create_task(storage.cleanup_loop())
     yield # anything above ^ runs at startup, anything below (arrow down i dont have one) runs after at shutdown
+    cleanup.cancel()
     await close_pool()
     await music_api.close()  # close the httpx client so we dont leak sockets
 
@@ -35,8 +41,12 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(user_routes.router)
 app.include_router(log_routes.router)
 app.include_router(artist_routes.router)
+app.include_router(upload_routes.router)
+
+app.mount(storage.MEDIA_PATH, StaticFiles(directory=storage.UPLOAD_DIR), name="media")
 
 @app.get("/api/health")
 async def health():

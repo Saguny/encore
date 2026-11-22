@@ -11,7 +11,10 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
-
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "8025:8025"
   api:
     build: .
     ports:
@@ -23,9 +26,19 @@ services:
       ENV: development
       DEV_INVITE_CODE: first-invite
       LASTFM_API_KEY: ${LASTFM_API_KEY:-}
+      PUBLIC_URL: http://localhost:8000
+      UPLOAD_DIR: /data/uploads
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: Encore <noreply@encore.local>
+    volumes:
+      - uploads:/data/uploads
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
 
 volumes:
   db-data:
+  uploads:
