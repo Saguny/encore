@@ -92,11 +92,6 @@ export class App implements OnInit {
     }
   }
 
-  @HostListener('document:keydown.shift.q')
-  onShiftQHandler() {
-    this.randomTheme();
-  }
-
   toggleSearchOverlay() {
     const currentState = this.overlay.current;
 

@@ -33,41 +33,50 @@ export class CustomizationService {
 
   randomTheme() {
     if (isPlatformBrowser(this.platformId)) {
-      const isDarkBg = Math.random() < 0.5;
+      const isDarkBackground = Math.random() < 0.5;
 
-      const bgList = isDarkBg ? this.backgroundColorsDark : this.backgroundColorsLight;
-      const accentList = isDarkBg ? this.accentColorsLight : this.accentColorsDark;
+      const backgroundList = isDarkBackground ? this.backgroundColorsDark : this.backgroundColorsLight;
+      const accentList = isDarkBackground ? this.accentColorsLight : this.accentColorsDark;
 
-      const newBg = bgList[Math.floor(Math.random() * bgList.length)];
-      const newAccent = accentList[Math.floor(Math.random() * accentList.length)];
+      const newBackgroundColor = backgroundList[Math.floor(Math.random() * backgroundList.length)];
+      const newAccentColor = accentList[Math.floor(Math.random() * accentList.length)];
 
-      this.applyTheme(newBg, newAccent);
+      this.setBackgroundColor(newBackgroundColor, true);
+      this.setAccentColor(newAccentColor, true);
     }
   }
 
-  setBackgroundColor(backgroundColor: BackgroundColor) {
+  setBackgroundColor(backgroundColor: BackgroundColor, showToast = false) {
     let accentColor = this.getAccentColor();
 
     if (this.backgroundColorsDark.includes(backgroundColor) && this.accentColorsDark.includes(accentColor)) {
       accentColor = 'magenta';
-      this.toast.showToast("info", "Colors adjusted for readability");
+      if (showToast === false) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
     } else if (this.backgroundColorsLight.includes(backgroundColor) && this.accentColorsLight.includes(accentColor)) {
       accentColor = 'wine';
-      this.toast.showToast("info", "Colors adjusted for readability");
+      if (showToast === false) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
     }
 
     this.applyTheme(backgroundColor, accentColor);
   }
 
-  setAccentColor(accentColor: AccentColor) {
+  setAccentColor(accentColor: AccentColor, showToast = false) {
     let backgroundColor = this.getBackgroundColor();
 
     if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
       backgroundColor = 'orchid-purple';
-      this.toast.showToast("info", "Colors adjusted for readability");
+      if (showToast === false) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
     } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
       backgroundColor = 'cyber-purple';
-      this.toast.showToast("info", "Colors adjusted for readability");
+      if (showToast === false) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
     }
 
     this.applyTheme(backgroundColor, accentColor);

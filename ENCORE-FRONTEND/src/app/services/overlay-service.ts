@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export type OverlayType =
-    | 'idle'
+    'idle'
     | 'gateway'
     | 'customization'
     | 'confirm'
@@ -11,7 +11,8 @@ export type OverlayType =
     | 'search'
     | 'notification'
     | 'settings'
-    | 'password'
+    | 'passwordReset'
+    | 'emailVerification'
     | 'debug';
 
 export interface OverlayState {

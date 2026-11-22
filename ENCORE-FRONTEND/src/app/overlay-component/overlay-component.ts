@@ -2,7 +2,7 @@ import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, 
 import { OverlayService, OverlayState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
-import { GatewayService } from '../services/gateway-service';
+import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 
@@ -73,7 +73,50 @@ export class OverlayComponent implements OnInit {
   }
 
   close() {
-    this.clearForm();
+    if (this.overlayState.type === 'gateway') {
+      this.clearForm();
+    }
+
+    if (this.overlayState.type === 'customization') {
+      this.gateway.getProfile().subscribe({
+        next: (profile) => {
+          if (!profile) {
+            this.overlay.hideOverlay();
+            return;
+          }
+
+          const hasColorChanged =
+            profile.background_color !== this.selectedBackgroundColor ||
+            profile.accent_color !== this.selectedAccentColor;
+
+          if (!hasColorChanged) {
+            this.overlay.hideOverlay();
+            return;
+          }
+
+          const newUpdate: UserUpdate = {
+            accent_color: this.selectedAccentColor,
+            background_color: this.selectedBackgroundColor,
+          };
+
+          this.gateway.editProfile(newUpdate).subscribe({
+            next: () => {
+              this.toast.showToast('success', 'Colors were successfully saved');
+              this.overlay.hideOverlay();
+            },
+            error: () => {
+              this.toast.showToast('error', 'Failed to save colors');
+              this.overlay.hideOverlay();
+            },
+          });
+        },
+        error: () => {
+          this.overlay.hideOverlay();
+        },
+      });
+      return;
+    }
+
     this.overlay.hideOverlay();
   }
 

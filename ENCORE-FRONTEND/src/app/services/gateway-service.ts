@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
+import { CustomizationService } from './customization-service';
 
 export type UserLinks = {
   spotify?: string;
@@ -43,6 +44,7 @@ export type UserUpdate = {
 export class GatewayService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private customization = inject(CustomizationService);
   private platformId = inject(PLATFORM_ID);
   private apiUrl = 'http://localhost:8000';
 
@@ -61,6 +63,7 @@ export class GatewayService {
         if (profile && profile.username) {
           this.isLoggedIn.set(true);
           this.username.set(profile.username);
+          this.loadColors();
         }
       },
       error: () => {
@@ -79,6 +82,7 @@ export class GatewayService {
       tap(() => {
         this.isLoggedIn.set(true);
         this.loadProfile();
+        this.loadColors();
       })
     );
   }
@@ -93,6 +97,19 @@ export class GatewayService {
       error: (err) => {
         console.error("Couldn't load profile", err);
       },
+    });
+  }
+
+  loadColors(): void {
+    this.getProfile().subscribe({
+      next: (profile) => {
+        if (profile && profile.background_color) {
+          this.customization.setBackgroundColor(profile.background_color, true);
+        }
+        if (profile && profile.accent_color) {
+          this.customization.setAccentColor(profile.accent_color, true);
+        }
+      }
     });
   }
 
