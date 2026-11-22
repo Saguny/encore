@@ -1,0 +1,40 @@
+.toast-container {
+    position: fixed;
+    left: 0.5rem;
+    top: 4.5rem;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+    max-width: 360px;
+    pointer-events: none;
+}
+
+.toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: stretch;
+    padding: 0;
+    background-color: var(--background-color);
+    color: var(--accent-color);
+    border: var(--border);
+}
+
+.toast-type {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    padding: 0.5em;
+    padding-right: 0.75em;
+    background-color: var(--accent-color);
+    color: var(--background-color);
+    text-transform: uppercase;
+    font-style: italic;
+    margin: 0;
+}
+
+.toast-message {
+    flex: 1;
+    padding: 0.5em;
+    word-break: break-word;
+}

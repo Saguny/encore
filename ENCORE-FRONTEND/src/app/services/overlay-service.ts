@@ -2,18 +2,16 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export type OverlayType =
+    | 'idle'
     | 'gateway'
     | 'customization'
-    | 'feedback'
-    | 'error'
-    | 'success'
     | 'confirm'
-    | 'info'
     | 'profileInfo'
     | 'profileEdit'
     | 'search'
     | 'notification'
     | 'settings'
+    | 'password'
     | 'debug';
 
 export interface OverlayState {
@@ -26,7 +24,7 @@ export interface OverlayState {
 
 @Injectable({ providedIn: 'root' })
 export class OverlayService {
-    private stateSubject = new BehaviorSubject<OverlayState>({ show: false, type: 'info' });
+    private stateSubject = new BehaviorSubject<OverlayState>({ show: false, type: 'idle' });
     public overlay$ = this.stateSubject.asObservable();
 
     showOverlay(
@@ -45,7 +43,7 @@ export class OverlayService {
     }
 
     hideOverlay() {
-        this.stateSubject.next({ show: false, type: 'info' });
+        this.stateSubject.next({ show: false, type: 'idle' });
     }
 
     get current(): OverlayState {

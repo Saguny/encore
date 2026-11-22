@@ -1,6 +1,7 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
+import { ToastService } from './toast-service';
 
 export type BackgroundColor = "orchid-purple" | "midnight-blue" | "forest-green" | "olive-yellow" | "oxblood-red" | "void-black" | "cyber-purple" | "digital-blue" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
 export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white" | "wine" | "plum" | "emerald" | "indigo" | "navy" | "rust" | "black";
@@ -25,6 +26,7 @@ export class CustomizationService {
   currentAccentColor$ = this.currentAccentColorSubject.asObservable();
 
   constructor(
+    private toast: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document
   ) { }
@@ -48,8 +50,10 @@ export class CustomizationService {
 
     if (this.backgroundColorsDark.includes(backgroundColor) && this.accentColorsDark.includes(accentColor)) {
       accentColor = 'magenta';
+      this.toast.showToast("info", "Colors adjusted for readability");
     } else if (this.backgroundColorsLight.includes(backgroundColor) && this.accentColorsLight.includes(accentColor)) {
       accentColor = 'wine';
+      this.toast.showToast("info", "Colors adjusted for readability");
     }
 
     this.applyTheme(backgroundColor, accentColor);
@@ -60,8 +64,10 @@ export class CustomizationService {
 
     if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
       backgroundColor = 'orchid-purple';
+      this.toast.showToast("info", "Colors adjusted for readability");
     } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
       backgroundColor = 'cyber-purple';
+      this.toast.showToast("info", "Colors adjusted for readability");
     }
 
     this.applyTheme(backgroundColor, accentColor);

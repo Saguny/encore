@@ -182,8 +182,8 @@ app-root {
 
 a {
     display: inline-block;
+    vertical-align: baseline;
     position: relative;
-    overflow: hidden;
     text-decoration: none;
     color: var(--accent-color);
     cursor: pointer;
@@ -198,14 +198,14 @@ a::after {
     width: 100%;
     height: 2px;
     background-color: var(--accent-color);
-    opacity: 1;
-    transform: translate3d(-100%, 0, 0);
+    transform: scaleX(0);
+    transform-origin: left;
     transition: transform 0.3s ease;
 }
 
 a:hover::after,
 a:focus::after {
-    transform: translate3d(0, 0, 0);
+    transform: scaleX(1);
 }
 
 img,
@@ -229,6 +229,10 @@ h2 {
     font-size: 1.7rem;
     font-weight: 500;
     margin: 0.5em 0;
+}
+
+p+p {
+    margin-top: 1.5rem;
 }
 
 ul,

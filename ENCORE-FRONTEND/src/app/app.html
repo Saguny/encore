@@ -10,12 +10,13 @@
     </div>
     <div>
       @if (gateway.isLoggedIn()) {
-      <div class="button-row">
+      <div class="element-row">
         <button class="secondary" (click)="openSearchOverlay()"><span>Search</span></button>
         <button class="secondary" routerLink="/log"><span>Log</span></button>
-        <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>{{ gateway.username() }}</span></button>
+        <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>{{ gateway.username()
+            }}</span></button>
       </div>
-      
+
       @if (showProfileSubmenu) {
       <div id="profile-submenu">
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Show
@@ -24,12 +25,12 @@
           (click)="showProfileSubmenu = !showProfileSubmenu; openNotificationOverlay();"><span>Notifications</span></button>
         <button class="secondary"
           (click)="showProfileSubmenu = !showProfileSubmenu; openCustomizationOverlay();"><span>Customization</span></button>
-          <button class="secondary"
+        <button class="secondary"
           (click)="showProfileSubmenu = !showProfileSubmenu; openSettingsOverlay();"><span>Settings</span></button>
         <button class="secondary"
-          (click)="showProfileSubmenu = !showProfileSubmenu; gateway.logout()"><span>Logout</span></button>
+          (click)="showProfileSubmenu = !showProfileSubmenu; logout()"><span>Logout</span></button>
       </div>
-    }
+      }
       } @else {
       <div class="element-row">
         <button class="secondary" (click)="randomTheme()"><span>Random Theme</span></button>
@@ -41,6 +42,7 @@
 </header>
 
 <app-overlay-component></app-overlay-component>
+<app-toast-component></app-toast-component>
 <div id="content-container">
   <div id="content">
     <router-outlet></router-outlet>
@@ -53,12 +55,14 @@
 
 <footer>
   <div id="footer-content">
-    <div id="footer-version">
-      <span>Version {{ version.getVersion() }}</span>
+    <div class="footer-links">
+      <a routerLink="/">Home</a>
+      <a routerLink="/legal">Legal</a>
+      <a routerLink="/docs">Documentation</a>
     </div>
-    <div id="footer-links">
-      <a routerLink="/legal">Legal Information</a>
-      <a href="https://off-by-one.digital/" target="_blank">Made by OFF-BY-ONE</a>
+    <div class="footer-links">
+      <a routerLink="/about">About</a>
+      <a routerLink="/changelog">V{{ version.getVersion() }}</a>
     </div>
   </div>
 </footer>

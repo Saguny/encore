@@ -4,6 +4,7 @@ import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
 import { GatewayService } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
+import { ToastService } from '../services/toast-service';
 
 @Component({
   imports: [CommonModule, FormsModule],
@@ -18,10 +19,11 @@ export class OverlayComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private customization: CustomizationService,
     private gateway: GatewayService,
+    private toast: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
-  overlayState: OverlayState = { show: false, type: 'info' };
+  overlayState: OverlayState = { show: false, type: 'idle' };
 
   activeTabGateway: string = 'login';
   activeTabCustomization: string = 'dark-bg';
@@ -75,31 +77,35 @@ export class OverlayComponent implements OnInit {
     this.overlay.hideOverlay();
   }
 
-  login(): void {
-
-
+  login() {
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
-      next: (response) => {
-        console.log('login success', response);
-        
-        //this.gateway.isLoggedIn.set(true);
-
+      next: () => {
+        this.toast.showToast("success", "Successfully logged in");
         this.close();
       },
-      error: (err) => {
-        console.error('Login failed:', err);
-        alert('Wrong username or password');
+      error: () => {
+        this.toast.showToast("error", "Wrong username or password");
       }
     });
   }
 
-  register(): void {
-
-
+  register() {
     if (this.passwordInput != this.passwordRepeatInput) {
-      alert('Passwords do not match');
+      this.toast.showToast("error", "Passwords do not match");
       return;
     }
+
+    this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
+      next: () => {
+        this.toast.showToast("success", "Successfully registered");
+        this.gateway.isLoggedIn.set(true);
+        this.gateway.loadProfile();
+        this.close();
+      },
+      error: () => {
+        this.toast.showToast("error", "Registration failed");
+      }
+    });
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -115,10 +121,11 @@ export class OverlayComponent implements OnInit {
 
   @HostListener("document:keydown.enter", ["$event"])
   onEnterHandler(event: Event) {
-    event.preventDefault();
     if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
+      event.preventDefault();
       this.login();
     } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
+      event.preventDefault();
       this.register();
     }
   }
@@ -149,17 +156,5 @@ export class OverlayComponent implements OnInit {
     if (this.overlayState.show) {
       this.close();
     }
-
-    this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
-      next: (response) => {
-        console.log('register success', response);
-          
-        this.close();
-      },
-      error: (err) => {
-        console.error('register failed:', err);
-        alert('invalid');
-      }
-    });
   }
 }

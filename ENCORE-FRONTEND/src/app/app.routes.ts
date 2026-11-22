@@ -8,6 +8,9 @@ import { ListsComponent } from './lists-component/lists-component';
 import { DiscoverComponent } from './discover-component/discover-component';
 import { LogComponent } from './log-component/log-component';
 import { AuthGuardService } from './services/authguard-service';
+import { ChangelogComponent } from './changelog-component/changelog-component';
+import { DocumentationComponent } from './documentation-component/documentation-component';
+import { AboutComponent } from './about-component/about-component';
 
 export const routes: Routes = [
     {
@@ -21,8 +24,29 @@ export const routes: Routes = [
         component: LegalComponent
     },
     {
+        path: 'changelog',
+        title: 'Changelog ★ ENCORE',
+        component: ChangelogComponent
+    },
+    {
+        path: 'docs',
+        title: 'Documentation ★ ENCORE',
+        component: DocumentationComponent
+    },
+    {
+        path: 'about',
+        title: 'About ★ ENCORE',
+        component: AboutComponent
+    },
+    {
         path: 'profile',
         title: 'Profile ★ ENCORE',
+        component: ProfileComponent,
+        canActivate: [AuthGuardService]
+    },
+    {
+        path: 'user/:username',
+        title: 'User ★ ENCORE',
         component: ProfileComponent,
         canActivate: [AuthGuardService]
     },

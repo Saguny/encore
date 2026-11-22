@@ -1,0 +1,18 @@
+@if (toasts.length > 0) {
+  <div class="toast-container">
+    @for (toast of toasts; track toast.id) {
+      <div class="toast">
+        <span class="toast-type">
+            @if (toast.type === 'info') {
+                Info
+            } @else if (toast.type === 'error') {
+                Error
+            } @else if (toast.type === 'success') {
+                Success
+            }
+        </span>
+        <span class="toast-message">{{ toast.message }}</span>
+      </div>
+    }
+  </div>
+}

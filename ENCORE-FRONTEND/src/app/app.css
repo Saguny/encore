@@ -78,17 +78,14 @@ footer {
 
 #footer-content {
     display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 0.5em;
-}
-
-#footer-links {
-    display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
     gap: 1em;
+}
+
+.footer-links {
+    display: flex;
+    gap: 2em;
 }
 
 #to-top {

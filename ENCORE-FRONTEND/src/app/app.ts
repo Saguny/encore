@@ -3,13 +3,15 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
+import { ToastComponent } from './toast-component/toast-component';
 import { OverlayService } from './services/overlay-service';
 import { CustomizationService } from './services/customization-service';
 import { VersionService } from './services/version-service';
 import { GatewayService } from './services/gateway-service';
+import { ToastService } from './services/toast-service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, OverlayComponent],
+  imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -20,6 +22,7 @@ export class App implements OnInit {
     private customization: CustomizationService,
     public version: VersionService,
     public gateway: GatewayService,
+    private toast: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -53,6 +56,11 @@ export class App implements OnInit {
 
   openSettingsOverlay() {
     this.overlay.showOverlay("settings");
+  }
+
+  logout() {
+    this.gateway.logout();
+    this.toast.showToast("success", "Successfully logged out");
   }
 
   scrollToTop() {

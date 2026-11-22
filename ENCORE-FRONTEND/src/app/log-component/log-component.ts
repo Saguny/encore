@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { LogService, Location, Ticket, MerchItem } from '../services/log-service';
+import { LogService, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 
 @Component({
   imports: [FormsModule],
@@ -25,7 +25,7 @@ export class LogComponent {
   addEndTime: boolean = false;
   endDate!: string;
   endTime!: string;
-  location: Location = {
+  location: ShowLocation = {
     country: "",
     city: "",
     venue: null
@@ -75,5 +75,9 @@ export class LogComponent {
       this.merchItemCount--;
       this.merchItems.splice(index, 1);
     }
+  }
+
+  logShow() {
+    //this.logs.log()
   }
 }
