@@ -1,0 +1,23 @@
+<div class="autocomplete-wrapper">
+    <input class="autocomplete-input" [type]="inputType" [value]="text" autocomplete="off" (input)="onInput($event)"
+        (focus)="onFocus()" (keydown)="onKeyDown($event)" />
+
+    @if (isOpen && items.length > 0) {
+    <ul class="autocomplete-menu">
+        @for (item of items; track item.title + $index; let i = $index) {
+        <li class="autocomplete-option" [class.is-active]="i === activeIndex" (mousedown)="$event.preventDefault()"
+            (click)="selectOption(item)">
+            @if (item.imageUrl) {
+            <img class="autocomplete-thumb" [src]="item.imageUrl" [alt]="item.title" />
+            }
+            <div class="autocomplete-text">
+                <div class="autocomplete-title">{{ item.title }}</div>
+                @if (item.description) {
+                <div class="autocomplete-desc">{{ item.description }}</div>
+                }
+            </div>
+        </li>
+        }
+    </ul>
+    }
+</div>
