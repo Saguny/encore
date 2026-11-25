@@ -260,6 +260,20 @@
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>
+    } @else if (overlayState.type === "debug") {
+    <div id="debug-overlay" class="overlay">
+        <h1>Debug</h1>
+        <p>Browser: {{ getDebugInfo().browser + " " + getDebugInfo().version }}</p>
+        <p>OS: {{ getDebugInfo().os }}</p>
+        <p>User-Agent: {{ getDebugInfo().userAgent }}</p>
+        <div class="action-row">
+            <div class="element-row">
+                <button><span>Clear Data</span></button>
+                <button (click)="copyDebugInfo()" class="secondary"><span>Copy Debug Info</span></button>
+            </div>
+            <button (click)="close()" class="secondary"><span>Close</span></button>
+        </div>
+    </div>
     }
 </div>
 }

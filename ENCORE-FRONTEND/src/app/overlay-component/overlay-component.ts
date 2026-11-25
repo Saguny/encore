@@ -200,4 +200,66 @@ export class OverlayComponent implements OnInit {
       this.close();
     }
   }
+
+  getDebugInfo() {
+    const ua = navigator.userAgent;
+
+    const os = this.detectOS(ua);
+    const browser = this.detectBrowser(ua);
+
+    return {
+      os,
+      browser: browser.name,
+      version: browser.version,
+      userAgent: ua
+    };
+  }
+
+  private detectOS(ua: string): string {
+    if (ua.includes('Windows NT 10.0')) return 'Windows 10/11';
+    if (ua.includes('Windows NT 6.3')) return 'Windows 8.1';
+    if (ua.includes('Windows NT 6.2')) return 'Windows 8';
+    if (ua.includes('Windows NT 6.1')) return 'Windows 7';
+
+    if (ua.includes('Mac OS X')) return 'macOS';
+    if (ua.includes('Android')) return 'Android';
+    if (ua.includes('iPhone') || ua.includes('iPad')) return 'iOS / iPadOS';
+    if (ua.includes('Linux')) return 'Linux';
+
+    return 'Unknown OS';
+  }
+
+  private detectBrowser(ua: string): { name: string; version: string } {
+    let match;
+
+    if ((match = ua.match(/Edg\/([\d.]+)/))) {
+      return { name: 'Edge', version: match[1] };
+    }
+
+    if ((match = ua.match(/Chrome\/([\d.]+)/))) {
+      return { name: 'Chrome', version: match[1] };
+    }
+
+    if ((match = ua.match(/Firefox\/([\d.]+)/))) {
+      return { name: 'Firefox', version: match[1] };
+    }
+
+    if ((match = ua.match(/Version\/([\d.]+).*Safari/))) {
+      return { name: 'Safari', version: match[1] };
+    }
+
+    return { name: 'Unknown', version: '0' };
+  }
+
+  async copyDebugInfo() {
+    this.toast.showToast("success", "Copied Debug Information");
+    const info = this.getDebugInfo();
+    const text = [
+      `Browser: ${info.browser} ${info.version}`,
+      `OS: ${info.os}`,
+      `User-Agent: ${info.userAgent}`
+    ].join('\n');
+
+    await navigator.clipboard.writeText(text);
+  }
 }

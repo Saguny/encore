@@ -58,6 +58,10 @@ export class App implements OnInit {
     this.overlay.showOverlay("settings");
   }
 
+  openDebugOverlay() {
+    this.overlay.showOverlay("debug");
+  }
+
   logout() {
     this.gateway.logout();
     this.toast.showToast("success", "Successfully logged out");
@@ -85,10 +89,18 @@ export class App implements OnInit {
   }
 
   @HostListener("document:keydown", ["$event"])
-  onKeydownHandler(event: KeyboardEvent) {
+  onCtrlKHandler(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       this.toggleSearchOverlay();
+    }
+  }
+
+  @HostListener("document:keydown", ["$event"])
+  onCtrlShiftDHandler(event: KeyboardEvent) {
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'd') {
+      event.preventDefault();
+      this.openDebugOverlay();
     }
   }
 
