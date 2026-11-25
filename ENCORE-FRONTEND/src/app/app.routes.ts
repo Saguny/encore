@@ -11,6 +11,7 @@ import { AuthGuardService } from './services/authguard-service';
 import { ChangelogComponent } from './changelog-component/changelog-component';
 import { DocumentationComponent } from './documentation-component/documentation-component';
 import { AboutComponent } from './about-component/about-component';
+import { LogEntryComponent } from './log-entry-component/log-entry-component';
 
 export const routes: Routes = [
     {
@@ -72,11 +73,16 @@ export const routes: Routes = [
         path: 'log',
         title: 'Log ★ ENCORE',
         component: LogComponent,
-        canActivate: [AuthGuardService]
+        canActivate: [AuthGuardService],
+    },
+    {
+        path: 'log/:id',
+        title: 'Show Log ★ ENCORE',
+        component: LogEntryComponent,
     },
     {
         path: '**',
         redirectTo: '',
-        component: HomeComponent
+        component: HomeComponent,
     }
 ];

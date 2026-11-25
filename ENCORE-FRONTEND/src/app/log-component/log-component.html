@@ -14,86 +14,83 @@
 <p>★ = mandatory</p>
 <h2>Artist(s)</h2>
 
-@for (_ of [].constructor(headliningArtistCount); track $index) {
 <div class="element-row">
     <label class="mandatory">
-        @if (headliningArtistCount !== 1) {
-        Headlining Artist #{{ $index + 1 }}:
-        } @else {
         Headlining Artist:
-        }
-        <app-autocomplete-dropdown-component [text]="headliningArtists[$index]" [items]="headliningSuggestions[$index]"
-            (textChange)="onArtistChange('headlining', $index, $event)"
-            (optionSelected)="onArtistSelect('headlining', $index, $event)" />
+        <app-autocomplete-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
+            (textChange)="onArtistChange('headlining', $event)"
+            (optionSelected)="onArtistSelect('headlining', $event)" />
     </label>
-    @if (headliningArtistCount !== 1 && $index !== 0) {
-    <button (click)="removeArtist('headlining', $index)" class="secondary"><span>Remove</span></button>
-    }
-    @if (($index + 1) === headliningArtistCount && headliningArtistCount < 5) { <button type="button"
-        (click)="addArtist('headlining')"><span>Add</span></button>
+    @if (headliningArtists.length < 5) { <button type="button" (click)="addArtist('headlining')">
+        <span>Add</span></button>
         }
 </div>
+<fieldset class="added-box">
+    <legend>Added Headlining Artists</legend>
+    @for (artist of headliningArtists; track $index) {
+    <div class="added-item">
+        <span>{{ artist }}</span>
+        <button type="button" (click)="removeArtist('headlining', $index)"
+            class="secondary"><span>Remove</span></button>
+    </div>
+    } @empty {
+    <span class="empty-text">No headlining artists added yet.</span>
+    }
+</fieldset>
 <br>
-}
 
-@for (_ of [].constructor(supportingArtistCount); track $index) {
 <div class="element-row">
     <label>
-        @if (supportingArtistCount !== 1) {
-        Supporting Artist #{{ $index + 1 }}:
-        } @else {
         Supporting Artist:
-        }
-        <app-autocomplete-dropdown-component [text]="supportingArtists[$index]" [items]="supportingSuggestions[$index]"
-            (textChange)="onArtistChange('supporting', $index, $event)"
-            (optionSelected)="onArtistSelect('supporting', $index, $event)" />
+        <app-autocomplete-dropdown-component [text]="supportingInput" [items]="supportingSuggestions"
+            (textChange)="onArtistChange('supporting', $event)"
+            (optionSelected)="onArtistSelect('supporting', $event)" />
     </label>
-    @if (supportingArtistCount !== 1 && $index !== 0) {
-    <button (click)="removeArtist('supporting', $index)" class="secondary"><span>Remove</span></button>
-    }
-    @if (($index + 1) === supportingArtistCount && supportingArtistCount < 10) { <button type="button"
-        (click)="addArtist('supporting')"><span>Add</span></button>
+    @if (supportingArtists.length < 10) { <button type="button" (click)="addArtist('supporting')">
+        <span>Add</span></button>
         }
 </div>
+<fieldset class="added-box">
+    <legend>Added Supporting Artists</legend>
+    @for (artist of supportingArtists; track $index) {
+    <div class="added-item">
+        <span>{{ artist }}</span>
+        <button type="button" (click)="removeArtist('supporting', $index)"
+            class="secondary"><span>Remove</span></button>
+    </div>
+    } @empty {
+    <span class="empty-text">No supporting artists added yet.</span>
+    }
+</fieldset>
 <br>
-}
 
 <h2>Time & Place</h2>
 <div class="element-row">
     <label class="mandatory">
-        @if (addEndTime) {
-        Start Date:
-        } @else {
-        Date:
-        }<input type="date" [(ngModel)]="startDate"></label>
+        {{ addEndTime ? 'Start Date:' : 'Date:' }}
+        <input type="date" [(ngModel)]="startDate">
+    </label>
     <label>
-        @if (addEndTime) {
-        Start Time:
-        } @else {
-        Time:
-        }<input type="time" [(ngModel)]="startTime"></label>
+        {{ addEndTime ? 'Start Time:' : 'Time:' }}
+        <input type="time" [(ngModel)]="startTime">
+    </label>
     @if (addEndTime) {
     <label>End Date:<input type="date" [(ngModel)]="endDate"></label>
     <label>End Time:<input type="time" [(ngModel)]="endTime"></label>
     }
-    <button (click)="addEndTime = !addEndTime"><span>
-            @if (addEndTime) {
-            Remove Ending Date & Time
-            } @else {
-            Add Ending Date & Time
-            }
-        </span></button>
+    <button type="button" (click)="addEndTime = !addEndTime">
+        <span>{{ addEndTime ? 'Remove Ending Date & Time' : 'Add Ending Date & Time' }}</span>
+    </button>
 </div>
 <br>
 <div class="element-row">
-    <label class="mandatory">Country:<input type="text" [(ngModel)]="location.country"></label>
+    <label class="mandatory">
+        Country:
+        <app-autocomplete-dropdown-component [text]="countryInput" [items]="countrySuggestions"
+            (textChange)="onCountryChange($event)" (optionSelected)="onCountrySelect($event)" />
+    </label>
     <label class="mandatory">City:<input type="text" [(ngModel)]="location.city"></label>
     <label>Venue: <input type="text" [(ngModel)]="location.venue"></label>
-</div>
-<br>
-<div class="action-row">
-    <button class="secondary" (click)="activePageShow = 'details'"><span>Edit Details</span></button>
-    <button><span>Log Show</span></button>
 </div>
 } @else if (activePageShow === 'details') {
 <h1>Log Show: Details</h1>
@@ -105,46 +102,46 @@
         <div class="select-container">
             <select [(ngModel)]="rating">
                 <option value="" disabled selected>Select an option</option>
-                <option value="0,5">⯨</option>
-                <option value="1,0">★</option>
-                <option value="1,5">★⯨</option>
-                <option value="2,0">★★</option>
-                <option value="2,5">★★⯨</option>
-                <option value="3,0">★★★</option>
-                <option value="3,5">★★★⯨</option>
-                <option value="4,0">★★★★</option>
-                <option value="4,5">★★★★⯨</option>
-                <option value="5,0">★★★★★</option>
+                <option [value]="0.5">⯨</option>
+                <option [value]="1.0">★</option>
+                <option [value]="1.5">★⯨</option>
+                <option [value]="2.0">★★</option>
+                <option [value]="2.5">★★⯨</option>
+                <option [value]="3.0">★★★</option>
+                <option [value]="3.5">★★★⯨</option>
+                <option [value]="4.0">★★★★</option>
+                <option [value]="4.5">★★★★⯨</option>
+                <option [value]="5.0">★★★★★</option>
             </select>
         </div>
     </label>
 </div>
 <h2>Merch</h2>
-@for (_ of [].constructor(merchItemCount); track $index) {
 <div class="element-row">
     <label>
-        @if (merchItemCount !== 1) {
-        Merch Item #{{ $index + 1 }}:
-        } @else {
         Merch Item:
-        }
-        <input type="text" [(ngModel)]="merchItems[$index].item"></label>
+        <input type="text" [(ngModel)]="merchItemDraft">
+    </label>
     <label>
-        @if (merchItemCount !== 1) {
-        Merch Price #{{ $index + 1 }}:
-        } @else {
         Merch Price:
-        }
-        <input type="number" [(ngModel)]="merchItems[$index].price"></label>
-    @if (merchItemCount !== 1 && $index !== 0) {
-    <button (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
-    }
-    @if (($index + 1) === merchItemCount && merchItemCount < 10) { <button type="button" (click)="addMerchItem()">
-        <span>Add</span></button>
+        <input type="number" [(ngModel)]="merchPriceDraft">
+    </label>
+    @if (merchItems.length < 10) { <button type="button" (click)="addMerchItem()"><span>Add</span></button>
         }
 </div>
+<fieldset class="added-box">
+    <legend>Added Merch</legend>
+    @for (entry of merchItems; track $index) {
+    <div class="added-item">
+        <span>{{ entry.item }} - {{ entry.price }}</span>
+        <button type="button" (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
+    </div>
+    } @empty {
+    <span class="empty-text">No merch added yet.</span>
+    }
+</fieldset>
 <br>
-}
+
 <h2>Costs</h2>
 <div class="element-row">
     <label>Ticket Cost:<input type="number" min="0" [(ngModel)]="ticket.cost"></label>
@@ -160,12 +157,17 @@
     <label>Images:<input type="file" multiple></label>
     <label>Snapshot:<input type="file"></label>
 </div>
+}
 <br>
 <div class="action-row">
-    <button class="secondary" (click)="activePageShow = 'essentials'"><span>Edit Essentials</span></button>
-    <button><span>Log Show</span></button>
+    @if (activePageShow === 'essentials') {
+    <button type="button" class="secondary" (click)="activePageShow = 'details'"><span>Edit Details</span></button>
+    } @else {
+    <button type="button" class="secondary" (click)="activePageShow = 'essentials'"><span>Edit
+            Essentials</span></button>
+    }
+    <button type="button" [disabled]="isSubmitting" (click)="logShow()"><span>Log Show</span></button>
 </div>
-}
 } @else if (activeTab === 'festival') {
 <h1>Log Festival</h1>
 <p>All inputs marked with a ★ are mandatory.</p>

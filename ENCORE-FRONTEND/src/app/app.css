@@ -124,7 +124,3 @@ footer {
     display: flex;
     flex-direction: column;
 }
-
-#profile-button {
-    z-index: 1001;
-}

@@ -1,0 +1,151 @@
+<section class="log-entry-page">
+    @if (isLoading) {
+    <div class="state-card">Loading show log...</div>
+    } @else if (errorMessage || !entry) {
+    <div class="state-card error">
+        <p>{{ errorMessage || 'Log unavailable.' }}</p>
+        <a routerLink="/feed" class="back-link">Back to Feed</a>
+    </div>
+    } @else {
+    <header class="entry-header">
+        <div class="meta-top">
+            <span class="badge">{{ entry.type === 'festival' ? 'Festival' : 'Show' }}</span>
+            @if (entry.user?.username) {
+            <a [routerLink]="['/user', entry.user?.username]" class="author-link">
+                Logged by @{{ entry.user?.username }}
+            </a>
+            }
+        </div>
+
+        <h1>{{ entry.name }}</h1>
+
+        @if (entry.rating != null) {
+        <div class="rating">Rating: {{ entry.rating }} / 10</div>
+        }
+
+        <nav class="sub-tabs" aria-label="Entry sections">
+            <button type="button" [class.active]="activeSection === 'essentials'"
+                (click)="activeSection = 'essentials'">
+                Essentials
+            </button>
+            <button type="button" [class.active]="activeSection === 'review'" (click)="activeSection = 'review'">
+                Review &amp; Moments
+            </button>
+            @if (hasCosts) {
+            <button type="button" [class.active]="activeSection === 'costs'" (click)="activeSection = 'costs'">
+                Costs
+            </button>
+            }
+        </nav>
+    </header>
+
+    @if (activeSection === 'essentials') {
+    <div class="panel">
+        <dl class="details-grid">
+            <div>
+                <dt>Headliners</dt>
+                <dd>
+                    @for (artist of headlinersLabel; track artist) {
+                    <span class="chip">{{ artist }}</span>
+                    }
+                </dd>
+            </div>
+
+            @if (supportsLabel.length > 0) {
+            <div>
+                <dt>Supporting</dt>
+                <dd>
+                    @for (artist of supportsLabel; track artist) {
+                    <span class="chip secondary">{{ artist }}</span>
+                    }
+                </dd>
+            </div>
+            }
+
+            <div>
+                <dt>Date</dt>
+                <dd>
+                    {{ entry.date_start }}
+                    @if (entry.time_start) { · {{ entry.time_start }} }
+                    @if (entry.date_end) { → {{ entry.date_end }} }
+                    @if (entry.time_end) { · {{ entry.time_end }} }
+                </dd>
+            </div>
+
+            <div>
+                <dt>Location</dt>
+                <dd>
+                    @if (entry.venue) { {{ entry.venue }}, }
+                    {{ entry.city }}, {{ entry.country }}
+                </dd>
+            </div>
+        </dl>
+    </div>
+    }
+
+    @if (activeSection === 'review') {
+    <div class="panel">
+        @if (entry.favorite_moment) {
+        <div class="block">
+            <h2>Favorite Moment</h2>
+            <p>{{ entry.favorite_moment }}</p>
+        </div>
+        }
+
+        @if (entry.notes) {
+        <div class="block">
+            <h2>Review</h2>
+            <p>{{ entry.notes }}</p>
+        </div>
+        }
+
+        @if (!entry.favorite_moment && !entry.notes) {
+        <p class="muted">No review or favorite moment added for this log.</p>
+        }
+    </div>
+    }
+
+    @if (activeSection === 'costs' && hasCosts) {
+    <div class="panel">
+        <dl class="costs-list">
+            @if (entry.price != null) {
+            <div>
+                <dt>Ticket{{ entry.ticket_tier ? ' (' + entry.ticket_tier + ')' : '' }}</dt>
+                <dd>{{ entry.price }}</dd>
+            </div>
+            }
+            @if (entry.travel_cost != null) {
+            <div>
+                <dt>Travel</dt>
+                <dd>{{ entry.travel_cost }}</dd>
+            </div>
+            }
+            @if (entry.other_cost != null) {
+            <div>
+                <dt>Other</dt>
+                <dd>{{ entry.other_cost }}</dd>
+            </div>
+            }
+        </dl>
+
+        @if (merchList.length > 0) {
+        <h3>Merch</h3>
+        <ul class="merch-list">
+            @for (m of merchList; track $index) {
+            <li>
+                <span>{{ m.item }}</span>
+                <strong>{{ m.price }}</strong>
+            </li>
+            }
+        </ul>
+        }
+
+        <div class="total-row">
+            <span>Total</span>
+            <strong>{{ totalCost }}</strong>
+        </div>
+    </div>
+    }
+    }
+</section>
+<h1>alles sehr work in progress, trust the process !</h1>

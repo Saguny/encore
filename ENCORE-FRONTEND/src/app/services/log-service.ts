@@ -48,6 +48,51 @@ export type Show = {
   supports?: number[];
 };
 
+export type LogEntryArtist = {
+  id?: number;
+  artist_id?: number;
+  name?: string;
+  role?: 'headliner' | 'headlining' | 'support' | 'supporting' | string;
+};
+
+export type LogEntryDetail = {
+  id: number;
+  user_id?: number;
+  type: 'show' | 'festival' | string;
+  name: string;
+  venue?: string | null;
+  city: string;
+  country: string;
+  date_start: string;
+  date_end?: string | null;
+  time_start?: string | null;
+  time_end?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  favorite_moment?: string | null;
+  tags?: string[] | Record<string, unknown> | null;
+  price?: number | null;
+  currency?: string | null;
+  ticket_tier?: string | null;
+  travel_cost?: number | null;
+  other_cost?: number | null;
+  merch?: MerchItem[];
+  snapshot_url?: string | null;
+  photos?: Photo[];
+  created_at?: string;
+  user?: {
+    id?: number;
+    username?: string;
+    display_name?: string;
+    avatar_url?: string | null;
+  };
+  artists?: LogEntryArtist[];
+  headliners?: Array<number | LogEntryArtist>;
+  supports?: Array<number | LogEntryArtist>;
+  headliner_names?: string[];
+  support_names?: string[];
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -63,8 +108,8 @@ export class LogService {
     return this.http.get<any>(`${this.apiUrl}/api/log`, { withCredentials: true });
   }
 
-  getSpecificShow(logId: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/api/log/${logId}`, { withCredentials: true });
+  getSpecificShow(logId: number): Observable<LogEntryDetail> {
+    return this.http.get<LogEntryDetail>(`${this.apiUrl}/api/log/${logId}`, { withCredentials: true });
   }
 
   editLog(logId: number, payload: Show): Observable<any> {
