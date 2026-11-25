@@ -17,7 +17,7 @@
 
 .autocomplete-menu {
     position: absolute;
-    top: calc(100% + 0.5em);
+    top: 100%;
     left: 0;
     right: 0;
     z-index: 50;
@@ -26,7 +26,8 @@
     list-style: none;
     background-color: var(--background-color);
     border: var(--border);
-    max-height: 18rem;
+    border-color: var(--secondary-color);
+    max-height: 9rem;
     overflow-y: auto;
     transition: background-color 0.3s ease, border-color 0.3s ease;
 }
@@ -40,6 +41,7 @@
     background-color: var(--background-color);
     color: var(--secondary-color);
     border-bottom: var(--border);
+    border-bottom-color: var(--secondary-color);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
@@ -49,7 +51,7 @@
 
 .autocomplete-option:hover,
 .autocomplete-option.is-active {
-    background-color: var(--accent-color);
+    background-color: var(--secondary-color);
     color: var(--background-color);
 }
 
@@ -76,4 +78,10 @@
 .autocomplete-desc {
     font-size: 0.75rem;
     color: var(--accent-color);
+    transition: color 0.3s ease;
+}
+
+.autocomplete-option:hover .autocomplete-desc,
+.autocomplete-option.is-active .autocomplete-desc{
+    color: var(--background-color);
 }
