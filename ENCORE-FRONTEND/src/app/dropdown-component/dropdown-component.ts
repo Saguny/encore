@@ -1,25 +1,25 @@
 import { Component, ElementRef, HostListener, Input, Output, EventEmitter, OnChanges, SimpleChanges, inject } from '@angular/core';
 
-export interface AutocompleteOption {
+export interface DropdownOption {
   title: string;
   description?: string;
   imageUrl?: string;
 }
 
 @Component({
-  selector: 'app-autocomplete-dropdown-component',
-  templateUrl: './autocomplete-dropdown-component.html',
-  styleUrl: './autocomplete-dropdown-component.css',
+  selector: 'app-dropdown-component',
+  templateUrl: './dropdown-component.html',
+  styleUrl: './dropdown-component.css',
 })
-export class AutocompleteDropdownComponent implements OnChanges {
+export class DropdownComponent implements OnChanges {
   private hostRef = inject(ElementRef<HTMLElement>);
 
   @Input() inputType: 'text' | 'email' | 'search' = 'text';
   @Input() text = '';
-  @Input() items: AutocompleteOption[] = [];
+  @Input() items: DropdownOption[] = [];
 
   @Output() textChange = new EventEmitter<string>();
-  @Output() optionSelected = new EventEmitter<AutocompleteOption>();
+  @Output() optionSelected = new EventEmitter<DropdownOption>();
 
   isOpen = false;
   activeIndex = -1;
@@ -66,7 +66,7 @@ export class AutocompleteDropdownComponent implements OnChanges {
     }
   }
 
-  selectOption(option: AutocompleteOption): void {
+  selectOption(option: DropdownOption): void {
     this.text = option.title;
     this.textChange.emit(option.title);
     this.optionSelected.emit(option);

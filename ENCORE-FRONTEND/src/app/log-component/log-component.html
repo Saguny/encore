@@ -17,7 +17,7 @@
 <div class="element-row">
     <label class="mandatory">
         Headlining Artist:
-        <app-autocomplete-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
+        <app-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
             (textChange)="onArtistChange('headlining', $event)"
             (optionSelected)="onArtistSelect('headlining', $event)" />
     </label>
@@ -42,7 +42,7 @@
 <div class="element-row">
     <label>
         Supporting Artist:
-        <app-autocomplete-dropdown-component [text]="supportingInput" [items]="supportingSuggestions"
+        <app-dropdown-component [text]="supportingInput" [items]="supportingSuggestions"
             (textChange)="onArtistChange('supporting', $event)"
             (optionSelected)="onArtistSelect('supporting', $event)" />
     </label>
@@ -86,7 +86,7 @@
 <div class="element-row">
     <label class="mandatory">
         Country:
-        <app-autocomplete-dropdown-component [text]="countryInput" [items]="countrySuggestions"
+        <app-dropdown-component [text]="countryInput" [items]="countrySuggestions"
             (textChange)="onCountryChange($event)" (optionSelected)="onCountrySelect($event)" />
     </label>
     <label class="mandatory">City:<input type="text" [(ngModel)]="location.city"></label>

@@ -4,14 +4,14 @@ import { Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { map, switchMap } from 'rxjs/operators';
 import { LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
-import { AutocompleteDropdownComponent, AutocompleteOption } from '../autocomplete-dropdown-component/autocomplete-dropdown-component';
+import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 
 type ArtistRole = 'headlining' | 'supporting';
 
 @Component({
   selector: 'app-log-component',
-  imports: [FormsModule, AutocompleteDropdownComponent],
+  imports: [FormsModule, DropdownComponent],
   styleUrl: './log-component.css',
   templateUrl: './log-component.html',
 })
@@ -28,12 +28,12 @@ export class LogComponent implements OnInit {
   headliningInput = '';
   headliningArtists: string[] = [];
   headliningArtistMap = new Map<string, number>();
-  headliningSuggestions: AutocompleteOption[] = [];
+  headliningSuggestions: DropdownOption[] = [];
 
   supportingInput = '';
   supportingArtists: string[] = [];
   supportingArtistMap = new Map<string, number>();
-  supportingSuggestions: AutocompleteOption[] = [];
+  supportingSuggestions: DropdownOption[] = [];
 
   startDate = '';
   startTime = '';
@@ -42,7 +42,7 @@ export class LogComponent implements OnInit {
   endTime = '';
 
   countryInput = '';
-  countrySuggestions: AutocompleteOption[] = [];
+  countrySuggestions: DropdownOption[] = [];
 
   location: ShowLocation = {
     country: '',
@@ -68,7 +68,7 @@ export class LogComponent implements OnInit {
 
   isSubmitting = false;
 
-  private readonly exampleArtists: AutocompleteOption[] = [
+  private readonly exampleArtists: DropdownOption[] = [
     { title: 'The 1975', description: 'Indie Pop / Alt-Rock' },
     { title: 'The Cure', description: 'Post-Punk / Gothic Rock' },
     { title: 'The Strokes', description: 'Indie Rock' },
@@ -81,7 +81,7 @@ export class LogComponent implements OnInit {
     { title: 'Phoebe Bridgers', description: 'Indie Folk / Rock' },
   ];
 
-  private readonly countries: AutocompleteOption[] = [
+  private readonly countries: DropdownOption[] = [
     { title: 'Germany (DE)' },
     { title: 'United Kingdom (GB)' },
     { title: 'United States (US)' },
@@ -123,7 +123,7 @@ export class LogComponent implements OnInit {
         max: 5,
         getInput: () => this.headliningInput,
         setInput: (v: string) => (this.headliningInput = v),
-        setSuggestions: (s: AutocompleteOption[]) => (this.headliningSuggestions = s),
+        setSuggestions: (s: DropdownOption[]) => (this.headliningSuggestions = s),
       }
       : {
         list: this.supportingArtists,
@@ -131,7 +131,7 @@ export class LogComponent implements OnInit {
         max: 10,
         getInput: () => this.supportingInput,
         setInput: (v: string) => (this.supportingInput = v),
-        setSuggestions: (s: AutocompleteOption[]) => (this.supportingSuggestions = s),
+        setSuggestions: (s: DropdownOption[]) => (this.supportingSuggestions = s),
       };
   }
 
@@ -142,9 +142,9 @@ export class LogComponent implements OnInit {
     cfg.setSuggestions(q ? this.exampleArtists.filter((a) => a.title.toLowerCase().includes(q)) : []);
   }
 
-  onArtistSelect(type: ArtistRole, option: AutocompleteOption): void {
+  onArtistSelect(type: ArtistRole, option: DropdownOption): void {
     const cfg = this.getArtistConfig(type);
-    const artistId = (option as AutocompleteOption & { id?: number }).id;
+    const artistId = (option as DropdownOption & { id?: number }).id;
     cfg.setInput(option.title);
     if (typeof artistId === 'number') {
       cfg.map.set(option.title, artistId);
@@ -188,7 +188,7 @@ export class LogComponent implements OnInit {
     );
   }
 
-  onCountrySelect(option: AutocompleteOption): void {
+  onCountrySelect(option: DropdownOption): void {
     this.countryInput = option.title;
     this.location.country = option.title.match(/\(([A-Za-z]{2})\)$/)?.[1]?.toUpperCase() ?? '';
     this.countrySuggestions = [];
