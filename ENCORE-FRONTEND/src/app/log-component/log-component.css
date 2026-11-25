@@ -4,7 +4,7 @@
 }
 
 .added-box {
-    margin-top: 0.5em;
+    margin-top: 1em;
     padding: 0.5em;
     min-height: 3rem;
     border: var(--border-muted);
@@ -17,7 +17,6 @@
 }
 
 .added-box legend {
-    margin-top: 0.5em;
     padding: 0.5em;
     color: var(--secondary-color);
     font-size: 1rem;
@@ -35,6 +34,5 @@
 
 .empty-text {
     color: var(--secondary-color);
-    font-size: 1rem;
     padding: 0.5em;
 }

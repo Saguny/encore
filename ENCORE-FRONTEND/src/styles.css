@@ -33,7 +33,6 @@
 :root body.void-black {
     --background-color: #000000;
     --muted-color: #4c4c4c;
-
 }
 
 :root body.cyber-purple {
@@ -345,6 +344,17 @@ select:focus {
     border-color: var(--secondary-color);
 }
 
+.input-stretch {
+    display: flex;
+    width: 100%;
+}
+
+.input-stretch input,
+.input-stretch select {
+    flex: 1;
+    min-width: 0;
+}
+
 .select-container {
     position: relative;
     display: inline-block;
@@ -398,6 +408,38 @@ label {
 label:focus-within {
     background-color: var(--secondary-color);
     color: var(--background-color);
+}
+
+label.form-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding-left: 0;
+    gap: 0;
+}
+
+label.form-row>span:first-child {
+    flex: 0 0 10rem;
+    padding: 0.5em;
+    white-space: nowrap;
+    text-align: center;
+}
+
+label.form-row.label-wide>span:first-child {
+    flex: 0 1 auto;
+    max-width: 60%;
+    white-space: normal;
+}
+
+label.form-row>input,
+label.form-row>select,
+label.form-row>.select-container {
+    flex: 1;
+    min-width: 0;
+}
+
+label.form-row>.select-container>select {
+    width: 100%;
 }
 
 .encore {

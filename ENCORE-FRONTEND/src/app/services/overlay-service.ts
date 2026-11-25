@@ -7,7 +7,6 @@ export type OverlayType =
     | 'customization'
     | 'confirm'
     | 'profileInfo'
-    | 'profileEdit'
     | 'search'
     | 'notification'
     | 'settings'

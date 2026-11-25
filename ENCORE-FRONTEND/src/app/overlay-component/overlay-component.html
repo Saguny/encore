@@ -14,10 +14,10 @@
             </span>
         </div>
         @if (activeTabGateway === 'login') {
-        <h1>Login</h1>
+        <h1>Welcome Back!</h1>
         <div class="element-row">
-            <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
-            <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
+            <label class="form-row"><span>Username:</span><input type="text" [(ngModel)]="usernameInput"></label>
+            <label class="form-row"><span>Password:</span><input type="password" [(ngModel)]="passwordInput"></label>
         </div>
         <div class="action-row">
             <div class="element-row">
@@ -27,16 +27,17 @@
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
         } @else if (activeTabGateway === 'register') {
-        <h1>Register</h1>
+        <h1>Create your account!</h1>
         <div class="element-row">
-            <label>Username:<input type="text" [(ngModel)]="usernameInput"></label>
-            <label>Email:<input type="text" [(ngModel)]="emailInput"></label>
-            <label>Password:<input type="password" [(ngModel)]="passwordInput"></label>
-            <label>Repeat Password:<input type="password" [(ngModel)]="passwordRepeatInput"></label>
-            <label>Invite Code:<input type="text" [(ngModel)]="inviteCodeInput"></label>
+            <label class="form-row"><span>Username:</span><input type="text" [(ngModel)]="usernameInput"></label>
+            <label class="form-row"><span>Email:</span><input type="text" [(ngModel)]="emailInput"></label>
+            <label class="form-row"><span>Password:</span><input type="password" [(ngModel)]="passwordInput"></label>
+            <label class="form-row"><span>Repeat Password:</span><input type="password"
+                    [(ngModel)]="passwordRepeatInput"></label>
+            <label class="form-row"><span>Invite Code:</span><input type="text" [(ngModel)]="inviteCodeInput"></label>
         </div>
         <div class="action-row">
-            <button (click)="register()"><span>Create your account!</span></button>
+            <button (click)="register()"><span>Register</span></button>
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
         }
@@ -170,7 +171,8 @@
     } @else if (overlayState.type === "search") {
     <div id="search">
         <div class="element-row">
-            <label id="search-label">{{ searchType }}
+            <label class="form-row" id="search-label">
+                <span>{{ searchType }}</span>
                 <input id="search-input" type="text" [(ngModel)]="searchInput" (input)="onInputChange()">
             </label>
         </div>
