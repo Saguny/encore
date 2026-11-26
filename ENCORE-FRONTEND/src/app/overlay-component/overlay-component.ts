@@ -119,7 +119,12 @@ export class OverlayComponent implements OnInit {
   login() {
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
       next: () => {
-        this.toast.showToast("success", "Logged in");
+        this.gateway.getProfile().subscribe({
+          next: (profile) => {
+            this.toast.showToast("success", `Welcome back, ${profile.username}!`);
+          }
+        })
+
         this.close();
       },
       error: () => {
