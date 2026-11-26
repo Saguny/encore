@@ -61,11 +61,11 @@ export class OverlayComponent implements OnInit {
   }
 
   changeAccentColor(accentColor: AccentColor) {
-    this.customization.setAccentColor(accentColor);
+    this.customization.setAccentColor(accentColor, false, true);
   }
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
-    this.customization.setBackgroundColor(backgroundColor);
+    this.customization.setBackgroundColor(backgroundColor, false, true);
   }
 
   close() {

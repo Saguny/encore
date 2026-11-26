@@ -27,7 +27,7 @@ export class App implements OnInit {
   ) { }
 
   ngOnInit() {
-    this.randomTheme();
+    this.gateway.loadTheme();
   }
 
   randomTheme() {

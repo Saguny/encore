@@ -4,6 +4,8 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { CustomizationService } from './customization-service';
+import { OverlayService } from './overlay-service';
+import { ToastService } from './toast-service';
 
 export type UserLinks = {
   spotify?: string;
@@ -45,6 +47,8 @@ export class GatewayService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private customization = inject(CustomizationService);
+  private overlay = inject(OverlayService);
+  private toast = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
   private apiUrl = 'http://localhost:8000';
 
@@ -52,24 +56,54 @@ export class GatewayService {
   username = signal<string>('');
 
   constructor() {
+    this.customization.registerBackendSync((patch) => {
+      if (this.isLoggedIn()) {
+        this.editProfile(patch).subscribe({
+          error: (err) => console.error('Failed to save theme to backend', err),
+        });
+      }
+    });
+
     if (isPlatformBrowser(this.platformId)) {
+      const savedLoggedIn = localStorage.getItem('loggedIn') === '1';
+      const savedUsername = localStorage.getItem('username') || '';
+      if (savedLoggedIn) {
+        this.isLoggedIn.set(true);
+        this.username.set(savedUsername);
+      }
       this.checkSessionOnStartup();
     }
   }
 
   checkSessionOnStartup(): void {
+    const hadLocalSession = isPlatformBrowser(this.platformId) && localStorage.getItem('loggedIn') === '1';
+
     this.getProfile().subscribe({
       next: (profile) => {
         if (profile && profile.username) {
           this.isLoggedIn.set(true);
           this.username.set(profile.username);
-          this.loadColors();
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('loggedIn', '1');
+            localStorage.setItem('username', profile.username);
+          }
+          this.loadTheme();
+        } else {
+          this.handleInvalidSession(hadLocalSession);
         }
       },
       error: () => {
-        this.isLoggedIn.set(false);
+        this.handleInvalidSession(hadLocalSession);
       },
     });
+  }
+
+  private handleInvalidSession(hadLocalSession: boolean): void {
+    this.cleanupLocalState(false);
+    if (hadLocalSession) {
+      this.toast.showToast("error", 'Your session is invalid, please log in again');
+      this.overlay.showOverlay('gateway');
+    }
   }
 
   login(login: string, password: string): Observable<any> {
@@ -81,8 +115,11 @@ export class GatewayService {
     return this.http.post<any>(`${this.apiUrl}/api/auth/login`, body, { withCredentials: true }).pipe(
       tap(() => {
         this.isLoggedIn.set(true);
+        if (isPlatformBrowser(this.platformId)) {
+          localStorage.setItem('loggedIn', '1');
+        }
         this.loadProfile();
-        this.loadColors();
+        this.loadTheme(true);
       })
     );
   }
@@ -92,6 +129,9 @@ export class GatewayService {
       next: (profile) => {
         if (profile && profile.username) {
           this.username.set(profile.username);
+          if (isPlatformBrowser(this.platformId)) {
+            localStorage.setItem('username', profile.username);
+          }
         }
       },
       error: (err) => {
@@ -100,17 +140,47 @@ export class GatewayService {
     });
   }
 
-  loadColors(): void {
-    this.getProfile().subscribe({
-      next: (profile) => {
-        if (profile && profile.background_color) {
-          this.customization.setBackgroundColor(profile.background_color, false);
-        }
-        if (profile && profile.accent_color) {
-          this.customization.setAccentColor(profile.accent_color, false);
-        }
+  loadTheme(fromLogin = false): void {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedBackgroundColor = localStorage.getItem("backgroundColor");
+      const savedAccentColor = localStorage.getItem("accentColor");
+
+      if (!fromLogin && this.isLoggedIn() && savedBackgroundColor && savedAccentColor) {
+        this.customization.setBackgroundColor(this.customization.sanitizeBackgroundColor(savedBackgroundColor), true, false);
+        this.customization.setAccentColor(this.customization.sanitizeAccentColor(savedAccentColor), true, false);
+        return;
       }
-    });
+
+      this.getProfile().subscribe({
+        next: (profile) => {
+          if (profile) {
+            const bg = profile.background_color ? this.customization.sanitizeBackgroundColor(profile.background_color) : null;
+            const accent = profile.accent_color ? this.customization.sanitizeAccentColor(profile.accent_color) : null;
+
+            if (bg) {
+              this.customization.setBackgroundColor(bg, true, false);
+              if (fromLogin) {
+                localStorage.setItem("backgroundColor", bg);
+              }
+            }
+            if (accent) {
+              this.customization.setAccentColor(accent, true, false);
+              if (fromLogin) {
+                localStorage.setItem("accentColor", accent);
+              }
+            }
+            if (!bg && !accent) {
+              this.customization.randomTheme();
+            }
+          } else {
+            this.customization.randomTheme();
+          }
+        },
+        error: () => {
+          this.customization.randomTheme();
+        },
+      });
+    }
   }
 
   register(username: string, email: string, password: string, invite_code: string): Observable<any> {
@@ -136,12 +206,20 @@ export class GatewayService {
     });
   }
 
-  private cleanupLocalState(): void {
+  private cleanupLocalState(navigateHome = true): void {
     this.isLoggedIn.set(false);
+    this.username.set('');
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('authToken');
+      localStorage.removeItem('loggedIn');
+      localStorage.removeItem('username');
+      localStorage.removeItem('backgroundColor');
+      localStorage.removeItem('accentColor');
     }
-    this.router.navigate(['/']);
+    this.customization.randomTheme();
+    if (navigateHome) {
+      this.router.navigate(['/']);
+    }
   }
 
   getProfile(): Observable<any> {

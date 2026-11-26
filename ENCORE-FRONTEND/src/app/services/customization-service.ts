@@ -1,4 +1,4 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 import { ToastService } from './toast-service';
@@ -10,6 +10,11 @@ export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "w
   providedIn: 'root'
 })
 export class CustomizationService {
+  private toast = inject(ToastService);
+  private platformId = inject(PLATFORM_ID);
+  private document = inject(DOCUMENT);
+  private onThemeChange?: (patch: { background_color?: BackgroundColor; accent_color?: AccentColor }) => void;
+
   backgroundColorsDark: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black"];
   backgroundColorsLight: BackgroundColor[] = ["cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
 
@@ -25,16 +30,21 @@ export class CustomizationService {
   currentBackgroundColor$ = this.currentBackgroundColorSubject.asObservable();
   currentAccentColor$ = this.currentAccentColorSubject.asObservable();
 
-  constructor(
-    private toast: ToastService,
-    @Inject(PLATFORM_ID) private platformId: Object,
-    @Inject(DOCUMENT) private document: Document
-  ) {
+  registerBackendSync(cb: (patch: { background_color?: BackgroundColor; accent_color?: AccentColor }) => void) {
+    this.onThemeChange = cb;
+  }
+
+  loadTheme() {
     if (isPlatformBrowser(this.platformId)) {
       const savedBackgroundColor = localStorage.getItem("backgroundColor");
-      this.setBackgroundColor(this.sanitizeBackgroundColor(savedBackgroundColor), true);
       const savedAccentColor = localStorage.getItem("accentColor");
-      this.setAccentColor(this.sanitizeAccentColor(savedAccentColor), true);
+
+      if (!savedBackgroundColor || !savedAccentColor) {
+        this.randomTheme();
+      } else {
+        this.setBackgroundColor(this.sanitizeBackgroundColor(savedBackgroundColor), true);
+        this.setAccentColor(this.sanitizeAccentColor(savedAccentColor), true);
+      }
     }
   }
 
@@ -52,7 +62,7 @@ export class CustomizationService {
     }
   }
 
-  setBackgroundColor(backgroundColor: BackgroundColor, random = false) {
+  setBackgroundColor(backgroundColor: BackgroundColor, random = false, saveToBackend = false) {
     let accentColor = this.getAccentColor();
 
     if (this.backgroundColorsDark.includes(backgroundColor) && this.accentColorsDark.includes(accentColor)) {
@@ -68,6 +78,10 @@ export class CustomizationService {
     }
 
     this.applyTheme(backgroundColor, accentColor, !random);
+
+    if (saveToBackend && this.onThemeChange) {
+      this.onThemeChange({ background_color: backgroundColor, accent_color: accentColor });
+    }
   }
 
   getBackgroundColor(): BackgroundColor {
@@ -81,7 +95,7 @@ export class CustomizationService {
     return "orchid-purple";
   }
 
-  setAccentColor(accentColor: AccentColor, random = false) {
+  setAccentColor(accentColor: AccentColor, random = false, saveToBackend = false) {
     let backgroundColor = this.getBackgroundColor();
 
     if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
@@ -97,6 +111,10 @@ export class CustomizationService {
     }
 
     this.applyTheme(backgroundColor, accentColor, !random);
+
+    if (saveToBackend && this.onThemeChange) {
+      this.onThemeChange({ background_color: backgroundColor, accent_color: accentColor });
+    }
   }
 
   getAccentColor(): AccentColor {
