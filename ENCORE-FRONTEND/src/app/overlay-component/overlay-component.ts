@@ -68,10 +68,6 @@ export class OverlayComponent implements OnInit {
     this.customization.setBackgroundColor(backgroundColor);
   }
 
-  randomTheme() {
-    this.customization.randomTheme();
-  }
-
   close() {
     if (this.overlayState.type === 'gateway') {
       this.clearForm();
@@ -261,5 +257,12 @@ export class OverlayComponent implements OnInit {
     ].join('\n');
 
     await navigator.clipboard.writeText(text);
+  }
+
+  clearData() {
+    //clear color data from localstorage
+    this.gateway.logout();
+    this.toast.showToast("success", "All data cleared");
+    this.overlay.hideOverlay();
   }
 }

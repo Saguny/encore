@@ -29,7 +29,14 @@ export class CustomizationService {
     private toast: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object,
     @Inject(DOCUMENT) private document: Document
-  ) { }
+  ) {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedBackgroundColor = localStorage.getItem("backgroundColor");
+      this.setBackgroundColor(this.sanitizeBackgroundColor(savedBackgroundColor), true);
+      const savedAccentColor = localStorage.getItem("accentColor");
+      this.setAccentColor(this.sanitizeAccentColor(savedAccentColor), true);
+    }
+  }
 
   randomTheme() {
     if (isPlatformBrowser(this.platformId)) {
@@ -41,56 +48,69 @@ export class CustomizationService {
       const newBackgroundColor = backgroundList[Math.floor(Math.random() * backgroundList.length)];
       const newAccentColor = accentList[Math.floor(Math.random() * accentList.length)];
 
-      this.setBackgroundColor(newBackgroundColor, true);
-      this.setAccentColor(newAccentColor, true);
+      this.applyTheme(newBackgroundColor, newAccentColor, false);
     }
   }
 
-  setBackgroundColor(backgroundColor: BackgroundColor, showToast = false) {
+  setBackgroundColor(backgroundColor: BackgroundColor, random = false) {
     let accentColor = this.getAccentColor();
 
     if (this.backgroundColorsDark.includes(backgroundColor) && this.accentColorsDark.includes(accentColor)) {
       accentColor = 'magenta';
-      if (showToast === false) {
+      if (!random) {
         this.toast.showToast("info", "Colors adjusted for readability");
       }
     } else if (this.backgroundColorsLight.includes(backgroundColor) && this.accentColorsLight.includes(accentColor)) {
       accentColor = 'wine';
-      if (showToast === false) {
+      if (!random) {
         this.toast.showToast("info", "Colors adjusted for readability");
       }
     }
 
-    this.applyTheme(backgroundColor, accentColor);
-  }
-
-  setAccentColor(accentColor: AccentColor, showToast = false) {
-    let backgroundColor = this.getBackgroundColor();
-
-    if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
-      backgroundColor = 'orchid-purple';
-      if (showToast === false) {
-        this.toast.showToast("info", "Colors adjusted for readability");
-      }
-    } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
-      backgroundColor = 'cyber-purple';
-      if (showToast === false) {
-        this.toast.showToast("info", "Colors adjusted for readability");
-      }
-    }
-
-    this.applyTheme(backgroundColor, accentColor);
+    this.applyTheme(backgroundColor, accentColor, !random);
   }
 
   getBackgroundColor(): BackgroundColor {
     return this.currentBackgroundColorSubject.value;
   }
 
+  sanitizeBackgroundColor(raw: any | null): BackgroundColor {
+    if (raw && (this.backgroundColorsDark.includes(raw) || this.backgroundColorsLight.includes(raw))) {
+      return raw;
+    }
+    return "orchid-purple";
+  }
+
+  setAccentColor(accentColor: AccentColor, random = false) {
+    let backgroundColor = this.getBackgroundColor();
+
+    if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
+      backgroundColor = 'orchid-purple';
+      if (!random) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
+    } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
+      backgroundColor = 'cyber-purple';
+      if (!random) {
+        this.toast.showToast("info", "Colors adjusted for readability");
+      }
+    }
+
+    this.applyTheme(backgroundColor, accentColor, !random);
+  }
+
   getAccentColor(): AccentColor {
     return this.currentAccentColorSubject.value;
   }
 
-  private applyTheme(backgroundColor: BackgroundColor, accentColor: AccentColor) {
+  sanitizeAccentColor(raw: any | null): AccentColor {
+    if (raw && (this.accentColorsDark.includes(raw) || this.accentColorsLight.includes(raw))) {
+      return raw;
+    }
+    return "magenta";
+  }
+
+  private applyTheme(backgroundColor: BackgroundColor, accentColor: AccentColor, save = true) {
     this.currentBackgroundColorSubject.next(backgroundColor);
     this.currentAccentColorSubject.next(accentColor);
 
@@ -103,6 +123,11 @@ export class CustomizationService {
         ...this.accentColorsLight,
         ...this.accentColorsDark
       );
+
+      if (save) {
+        localStorage.setItem("backgroundColor", backgroundColor);
+        localStorage.setItem("accentColor", accentColor);
+      }
 
       body.classList.add(backgroundColor, accentColor);
     }

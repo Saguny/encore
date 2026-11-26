@@ -104,10 +104,10 @@ export class GatewayService {
     this.getProfile().subscribe({
       next: (profile) => {
         if (profile && profile.background_color) {
-          this.customization.setBackgroundColor(profile.background_color, true);
+          this.customization.setBackgroundColor(profile.background_color, false);
         }
         if (profile && profile.accent_color) {
-          this.customization.setAccentColor(profile.accent_color, true);
+          this.customization.setAccentColor(profile.accent_color, false);
         }
       }
     });
