@@ -97,7 +97,7 @@ export class OverlayComponent implements OnInit {
 
           this.gateway.editProfile(newUpdate).subscribe({
             next: () => {
-              this.toast.showToast('success', 'Colors were successfully saved');
+              this.toast.showToast('success', 'Saved colors');
               this.overlay.hideOverlay();
             },
             error: () => {
@@ -119,7 +119,7 @@ export class OverlayComponent implements OnInit {
   login() {
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
       next: () => {
-        this.toast.showToast("success", "Successfully logged in");
+        this.toast.showToast("success", "Logged in");
         this.close();
       },
       error: () => {
@@ -136,7 +136,7 @@ export class OverlayComponent implements OnInit {
 
     this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
       next: () => {
-        this.toast.showToast("success", "Successfully registered");
+        this.toast.showToast("success", "Successfully created an account");
         this.gateway.isLoggedIn.set(true);
         this.gateway.loadProfile();
         this.close();
@@ -248,7 +248,7 @@ export class OverlayComponent implements OnInit {
   }
 
   async copyDebugInfo() {
-    this.toast.showToast("success", "Copied Debug Information");
+    this.toast.showToast("success", "Copied debug information");
     const info = this.getDebugInfo();
     const text = [
       `Browser: ${info.browser} ${info.version}`,
@@ -260,9 +260,8 @@ export class OverlayComponent implements OnInit {
   }
 
   clearData() {
-    //clear color data from localstorage
-    this.gateway.logout();
-    this.toast.showToast("success", "All data cleared");
+    this.gateway.cleanupLocalState();
+    this.toast.showToast("success", "Data cleared");
     this.overlay.hideOverlay();
   }
 }

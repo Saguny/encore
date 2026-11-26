@@ -101,7 +101,7 @@ export class GatewayService {
   private handleInvalidSession(hadLocalSession: boolean): void {
     this.cleanupLocalState(false);
     if (hadLocalSession) {
-      this.toast.showToast("error", 'Your session is invalid, please log in again');
+      this.toast.showToast("error", 'Session is invalid, please log in again');
       this.overlay.showOverlay('gateway');
     }
   }
@@ -206,7 +206,7 @@ export class GatewayService {
     });
   }
 
-  private cleanupLocalState(navigateHome = true): void {
+  cleanupLocalState(navigateHome = true): void {
     this.isLoggedIn.set(false);
     this.username.set('');
     if (isPlatformBrowser(this.platformId)) {

@@ -323,7 +323,7 @@ export class LogComponent implements OnInit {
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.toast.showToast('success', 'Show logged successfully!');
+          this.toast.showToast('success', 'Logged show');
           console.log('Logged successfully:', response);
 
           const createdId = this.extractCreatedLogId(response);

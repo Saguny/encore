@@ -64,7 +64,7 @@ export class App implements OnInit {
 
   logout() {
     this.gateway.logout();
-    this.toast.showToast("success", "Successfully logged out");
+    this.toast.showToast("success", "Logged out");
   }
 
   scrollToTop() {
