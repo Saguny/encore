@@ -1,3 +1,43 @@
+@if (isLoading) {
+<p>Loading log...</p>
+} @else if (errorMessage || !entry) {
+<p>Error: {{ errorMessage || 'Log unavailable'}}</p>
+} @else {
+<div id="artist">
+    <h1>
+        {{ entry.name }} ★ {{ entry.date_start }}
+        @if (entry.time_start) { · {{ entry.time_start }} }
+        @if (entry.date_end) { → {{ entry.date_end }} }
+        @if (entry.time_end) { · {{ entry.time_end }} }
+    </h1>
+    <p>Logged by <a [routerLink]="['/user', entry.user?.username]">
+            @{{ entry.user?.username }}</a>
+        @if (entry.created_at) {
+        at {{ entry.created_at }}
+        }
+    </p>
+</div>
+
+<div class="navbar">
+    <span class="navbar-item" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
+        <span>General Information</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'review-moments'" (click)="activeTab = 'review-moments'">
+        <span>Review & Moments</span>
+    </span>
+
+    <span class="navbar-item" [class.active]="activeTab === 'merch-costs'" (click)="activeTab = 'merch-costs'">
+        <span>Merch & Costs</span>
+    </span>
+</div>
+
+@if (activeTab === 'general') {
+
+}
+}
+
+<!--
 <section class="log-entry-page">
     @if (isLoading) {
     <div class="state-card">Loading show log...</div>
@@ -148,4 +188,4 @@
     }
     }
 </section>
-<h1>alles sehr work in progress, trust the process !</h1>
+-->

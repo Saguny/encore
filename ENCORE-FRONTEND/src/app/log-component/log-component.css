@@ -1,37 +1,3 @@
-.action-row {
-    display: flex;
-    justify-content: space-between;
-}
-
-.added-box {
-    margin-top: 1em;
-    padding: 0.5em;
-    min-height: 3rem;
-    border: var(--border-muted);
-    background-color: var(--background-color);
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5em;
-}
-
-.added-box legend {
-    padding: 0.5em;
-    color: var(--secondary-color);
-    font-size: 1rem;
-    background-color: var(--muted-color);
-}
-
-.added-item {
-    display: inline-flex;
-    align-items: center;
-    gap: 1em;
-    padding: 0.5em;
-    background-color: var(--muted-color);
-    color: var(--secondary-color);
-}
-
 .empty-text {
     color: var(--secondary-color);
     padding: 0.5em;

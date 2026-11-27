@@ -518,3 +518,37 @@ label.form-row>.select-container>select {
 .mandatory::before {
     content: "★ ";
 }
+
+fieldset {
+    margin-top: 1em;
+    padding: 0.5em;
+    min-height: 3rem;
+    border: var(--border-muted);
+    background-color: var(--background-color);
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+}
+
+fieldset legend {
+    padding: 0.5em;
+    color: var(--secondary-color);
+    font-size: 1rem;
+    background-color: var(--muted-color);
+}
+
+.capsule {
+    display: inline-flex;
+    align-items: center;
+    gap: 1em;
+    padding: 0.5em;
+    background-color: var(--muted-color);
+    color: var(--secondary-color);
+}
+
+.action-row {
+    display: flex;
+    justify-content: space-between;
+}

@@ -21,7 +21,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   resolvedSupports: string[] = [];
   isLoading = true;
   errorMessage: string | null = null;
-  activeSection: 'essentials' | 'review' | 'costs' = 'essentials';
+  activeTab = 'general';
 
   ngOnInit(): void {
     this.route.paramMap

@@ -25,10 +25,10 @@
         <span>Add</span></button>
         }
 </div>
-<fieldset class="added-box">
+<fieldset>
     <legend>Added Headlining Artists</legend>
     @for (artist of headliningArtists; track $index) {
-    <div class="added-item">
+    <div class="capsule">
         <span>{{ artist }}</span>
         <button type="button" (click)="removeArtist('headlining', $index)"
             class="secondary"><span>Remove</span></button>
@@ -50,10 +50,10 @@
         <span>Add</span></button>
         }
 </div>
-<fieldset class="added-box">
+<fieldset>
     <legend>Added Supporting Artists</legend>
     @for (artist of supportingArtists; track $index) {
-    <div class="added-item">
+    <div class="capsule">
         <span>{{ artist }}</span>
         <button type="button" (click)="removeArtist('supporting', $index)"
             class="secondary"><span>Remove</span></button>
@@ -129,10 +129,10 @@
     @if (merchItems.length < 10) { <button type="button" (click)="addMerchItem()"><span>Add</span></button>
         }
 </div>
-<fieldset class="added-box">
+<fieldset>
     <legend>Added Merch</legend>
     @for (entry of merchItems; track $index) {
-    <div class="added-item">
+    <div class="capsule">
         <span>{{ entry.item }} - {{ entry.price }}</span>
         <button type="button" (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
     </div>
