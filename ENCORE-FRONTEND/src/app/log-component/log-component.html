@@ -10,7 +10,7 @@
 
 @if (activeTab === 'show') {
 @if (activePageShow === 'essentials') {
-<h1>Log Show: Essentials</h1>
+<h1>Log Show (Essentials)</h1>
 <p>★ = mandatory</p>
 <h2>Artist(s)</h2>
 
@@ -18,8 +18,7 @@
     <label class="mandatory">
         Headlining Artist:
         <app-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
-            (textChange)="onArtistChange('headlining', $event)"
-            (optionSelected)="onArtistSelect('headlining', $event)" />
+            (textChange)="onArtistChange('headlining', $event)" (optionSelected)="onArtistSelect('headlining', $event)" />
     </label>
     @if (headliningArtists.length < 5) { <button type="button" (click)="addArtist('headlining')">
         <span>Add</span></button>
@@ -43,8 +42,7 @@
     <label>
         Supporting Artist:
         <app-dropdown-component [text]="supportingInput" [items]="supportingSuggestions"
-            (textChange)="onArtistChange('supporting', $event)"
-            (optionSelected)="onArtistSelect('supporting', $event)" />
+            (textChange)="onArtistChange('supporting', $event)" (optionSelected)="onArtistSelect('supporting', $event)" />
     </label>
     @if (supportingArtists.length < 10) { <button type="button" (click)="addArtist('supporting')">
         <span>Add</span></button>
@@ -93,7 +91,7 @@
     <label>Venue: <input type="text" [(ngModel)]="location.venue"></label>
 </div>
 } @else if (activePageShow === 'details') {
-<h1>Log Show: Details</h1>
+<h1>Log Show (Details)</h1>
 <h2>Personal Notes</h2>
 <div class="element-row">
     <label>Review:<input type="text" [(ngModel)]="review"></label>
@@ -160,12 +158,13 @@
 }
 <br>
 <div class="action-row">
-    @if (activePageShow === 'essentials') {
-    <button type="button" class="secondary" (click)="activePageShow = 'details'"><span>Edit Details</span></button>
-    } @else {
-    <button type="button" class="secondary" (click)="activePageShow = 'essentials'"><span>Edit
-            Essentials</span></button>
-    }
+    <button type="button" class="secondary" (click)="toggleActivePageShow()"><span>
+            @if (activePageShow === 'essentials') {
+            Edit Details
+            } @else {
+            Edit Essentials
+            }
+        </span></button>
     <button type="button" [disabled]="isSubmitting" (click)="logShow()"><span>Log Show</span></button>
 </div>
 } @else if (activeTab === 'festival') {

@@ -107,6 +107,14 @@ export class LogComponent implements OnInit {
     this.endDate = today;
   }
 
+  toggleActivePageShow() {
+    if (this.activePageShow === 'essentials') {
+      this.activePageShow = 'details';
+    } else {
+      this.activePageShow = 'essentials';
+    }
+  }
+
   private getTodayLocalDate(): string {
     const now = new Date();
     const year = now.getFullYear();

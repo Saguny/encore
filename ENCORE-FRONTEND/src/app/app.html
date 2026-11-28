@@ -3,16 +3,16 @@
     <div id="header-links">
       <a routerLink="/" class="encore">ENCORE</a>
       @if (gateway.isLoggedIn()) {
-      <a routerLink="/feed">Feed</a>
-      <a routerLink="/lists">Lists</a>
-      <a routerLink="/discover">Discover</a>
+      <a routerLink="/feed" class="header-nav">Feed</a>
+      <a routerLink="/lists" class="header-nav">Lists</a>
+      <a routerLink="/discover" class="header-nav">Discover</a>
       }
     </div>
     <div>
       @if (gateway.isLoggedIn()) {
       <div class="element-row">
-        <button class="secondary" (click)="openSearchOverlay()"><span>Search</span></button>
-        <button class="secondary" routerLink="/log"><span>Log</span></button>
+        <button class="secondary header-action" (click)="openSearchOverlay()"><span>Search</span></button>
+        <button class="secondary header-action" routerLink="/log"><span>Log</span></button>
         <button id="profile-button" (click)="showProfileSubmenu = !showProfileSubmenu"><span>{{ gateway.username()
             }}</span></button>
       </div>
@@ -21,6 +21,8 @@
       <div id="profile-submenu">
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Your
             Profile</span></button>
+        <button class="secondary header-submenu"
+          (click)="showProfileSubmenu = !showProfileSubmenu; openSearchOverlay();"><span>Search</span></button>
         <!--
         <button class="secondary"
           (click)="showProfileSubmenu = !showProfileSubmenu; openNotificationOverlay();"><span>Notifications</span></button>

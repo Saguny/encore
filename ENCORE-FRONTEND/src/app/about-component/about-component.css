@@ -1,0 +1,55 @@
+#contact {
+    display: block;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+    border: var(--border);
+    margin-top: 1.5em;
+    padding: 1em;
+    color: var(--background-color);
+    background-color: var(--accent-color);
+    transition: background-color 0.3s ease
+}
+
+#contact span {
+    font-size: 1.25em;
+}
+
+#contact::after {
+    content: none;
+}
+
+#contact:hover {
+    color: var(--accent-color);
+    background-color: var(--background-color);
+}
+
+#contact-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5em;
+}
+
+#contact-text {
+    flex: 1;
+}
+
+#contact-image {
+    width: 100px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    background-image: url('/obo.png');
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    border: var(--border);
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+@media (max-width: 48rem) {
+    #contact-image {
+        display: none;
+    }
+}
