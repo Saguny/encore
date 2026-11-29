@@ -3,6 +3,7 @@
     --muted-color: #000000;
     --accent-color: #ffffff;
     --secondary-color: #ffffff;
+    --link-color: var(--accent-color);
 }
 
 :root body.orchid-purple {
@@ -33,7 +34,6 @@
 :root body.void-black {
     --background-color: #000000;
     --muted-color: #4c4c4c;
-    --link-color: #1c00cf;
 }
 
 :root body.cyber-purple {
@@ -64,7 +64,6 @@
 :root body.snow-white {
     --background-color: #ffffff;
     --muted-color: #b8b8b8;
-    --link-color: #1c00cf;
 }
 
 :root body.magenta {
@@ -95,6 +94,7 @@
 :root body.white {
     --accent-color: #ffffff;
     --secondary-color: #ffffff;
+    --link-color: #1359fc;
 }
 
 :root body.wine {
@@ -125,9 +125,11 @@
 :root body.black {
     --accent-color: #000000;
     --secondary-color: #0e0e0e;
+    --link-color: #1359fc;
 }
 
 :root body {
+    --link-color: var(--accent-color);
     --border: 2px solid var(--accent-color);
     --border-muted: 2px solid var(--muted-color);
     --outline: 2px solid var(--secondary-color);
