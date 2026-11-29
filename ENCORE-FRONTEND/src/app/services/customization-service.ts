@@ -150,4 +150,32 @@ export class CustomizationService {
       body.classList.add(backgroundColor, accentColor);
     }
   }
+
+  applyCuratedTheme(name: string, save = true) {
+    if (name === "royal") {
+      this.applyTheme("midnight-blue", "gold", save);
+    } else if (name === "dragonfruit") {
+      this.applyTheme("forest-green", "magenta", save);
+    } else if (name === "phoenix") {
+      this.applyTheme("oxblood-red", "gold", save);
+    } else if (name === "vapor") {
+      this.applyTheme("orchid-purple", "cyan", save);
+    } else if (name === "cobalt") {
+      this.applyTheme("forest-green", "lavender", save);
+    } else if (name === "quartz") {
+      this.applyTheme("snow-white", "black", save);
+    } else if (name === "copper") {
+      this.applyTheme("mint-green", "rust", save);
+    } else if (name === "warpstar") {
+      this.applyTheme("digital-blue", "black", save);
+    } else if (name === "citrus") {
+      this.applyTheme("sunrise-yellow", "emerald", save);
+    } else if (name === "berry") {
+      this.applyTheme("carmine-red", "indigo", save);
+    } else if (name === "lagoon") {
+      this.applyTheme("mint-green", "navy", save);
+    } else {
+      this.applyTheme("void-black", "white", save);
+    }
+  }
 }

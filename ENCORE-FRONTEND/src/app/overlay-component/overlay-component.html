@@ -49,17 +49,76 @@
     <div id="customization-overlay" class="overlay">
         <h1>Customization</h1>
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTabCustomization === 'dark-bg'"
-                (click)="activeTabCustomization = 'dark-bg'">
-                <span>Dark Background</span>
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'dark-mode'"
+                (click)="activeTabCustomization = 'dark-mode'">
+                <span>Dark Mode</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTabCustomization === 'light-bg'"
-                (click)="activeTabCustomization = 'light-bg'">
-                <span>Light Background</span>
+            <span class="navbar-item" [class.active]="activeTabCustomization === 'light-mode'"
+                (click)="activeTabCustomization = 'light-mode'">
+                <span>Light Mode</span>
             </span>
         </div>
-        @if (activeTabCustomization === 'dark-bg') {
+        @if (selectedCustomization === 'themes') {
+        @if (activeTabCustomization === 'dark-mode') {
+        <h2>Curated Dark Themes</h2>
+        <div class="element-row customization">
+            <button (click)="changeTheme('royal')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'gold'">
+                <span>Royal</span>
+            </button>
+            <button (click)="changeTheme('dragonfruit')"
+                [class.secondary]="selectedBackgroundColor !== 'forest-green' || selectedAccentColor !== 'magenta'">
+                <span>Dragonfruit</span>
+            </button>
+            <button (click)="changeTheme('phoenix')"
+                [class.secondary]="selectedBackgroundColor !== 'oxblood-red' || selectedAccentColor !== 'gold'">
+                <span>Phoenix</span>
+            </button>
+            <button (click)="changeTheme('vapor')"
+                [class.secondary]="selectedBackgroundColor !== 'orchid-purple' || selectedAccentColor !== 'cyan'">
+                <span>Vapor</span>
+            </button>
+            <button (click)="changeTheme('cobalt')"
+                [class.secondary]="selectedBackgroundColor !== 'forest-green' || selectedAccentColor !== 'lavender'">
+                <span>Cobalt</span>
+            </button>
+            <button (click)="changeTheme('onyx')"
+                [class.secondary]="selectedBackgroundColor !== 'void-black' || selectedAccentColor !== 'white'">
+                <span>Onyx</span>
+            </button>
+        </div>
+        } @else {
+        <h2>Curated Light Themes</h2>
+        <div class="element-row customization">
+            <button (click)="changeTheme('copper')"
+                [class.secondary]="selectedBackgroundColor !== 'mint-green' || selectedAccentColor !== 'rust'">
+                <span>Copper</span>
+            </button>
+            <button (click)="changeTheme('warpstar')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'black'">
+                <span>Warpstar</span>
+            </button>
+            <button (click)="changeTheme('citrus')"
+                [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow' || selectedAccentColor !== 'emerald'">
+                <span>Citrus</span>
+            </button>
+            <button (click)="changeTheme('berry')"
+                [class.secondary]="selectedBackgroundColor !== 'carmine-red' || selectedAccentColor !== 'indigo'">
+                <span>Berry</span>
+            </button>
+            <button (click)="changeTheme('lagoon')"
+                [class.secondary]="selectedBackgroundColor !== 'mint-green' || selectedAccentColor !== 'navy'">
+                <span>Lagoon</span>
+            </button>
+            <button (click)="changeTheme('quartz')"
+                [class.secondary]="selectedBackgroundColor !== 'snow-white' || selectedAccentColor !== 'black'">
+                <span>Quartz</span>
+            </button>
+        </div>
+        }
+        } @else {
+        @if (activeTabCustomization === 'dark-mode') {
         <h2>Dark Background Colors</h2>
         <div class="element-row customization">
             <button (click)="changeBackgroundColor('orchid-purple')"
@@ -90,7 +149,7 @@
             <button (click)="changeAccentColor('white')"
                 [class.secondary]="selectedAccentColor !== 'white'"><span>White</span></button>
         </div>
-        } @else if (activeTabCustomization === 'light-bg') {
+        } @else if (activeTabCustomization === 'light-mode') {
         <h2>Light Background Colors</h2>
         <div class="element-row customization">
             <button (click)="changeBackgroundColor('cyber-purple')"
@@ -121,6 +180,7 @@
             <button (click)="changeAccentColor('black')"
                 [class.secondary]="selectedAccentColor !== 'black'"><span>Black</span></button>
         </div>
+        }
         }
         <hr>
         <h2>UI Examples</h2>
@@ -257,9 +317,34 @@
     } @else if (overlayState.type === "settings") {
     <div id="settings-overlay" class="overlay">
         <h1>Settings</h1>
+        <div class="setting-item">
+            <label>Customization Menu:
+                <button (click)="changeCustomization()">
+                    <span>
+                        @if (selectedCustomization === 'themes') {
+                        Themes
+                        } @else {
+                        Custom
+                        }
+                    </span>
+                </button>
+            </label>
+            <p class="explanation">Customize colors manually instead of using a premade theme.</p>
+        </div>
 
-        <div class="close-button">
+        <!--
+        <div class="setting-item">
+            <label>Another Setting:
+                <button (click)="toggleAnotherSetting()">
+                    <span>{{ anotherSetting ? 'ON' : 'OFF' }}</span>
+                </button>
+            </label>
+            <p class="explanation">Short explanation of what this setting does.</p>
+        </div>
+-->
+        <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
+            <button><span>Reset all</span></button>
         </div>
     </div>
     } @else if (overlayState.type === "debug") {

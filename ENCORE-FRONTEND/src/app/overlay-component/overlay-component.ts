@@ -6,6 +6,7 @@ import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
+import { SettingsService, Customization } from '../services/settings-service';
 
 @Component({
   imports: [CommonModule, FormsModule, DropdownComponent],
@@ -20,6 +21,7 @@ export class OverlayComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private customization: CustomizationService,
     private gateway: GatewayService,
+    private settings: SettingsService,
     private toast: ToastService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
@@ -27,12 +29,14 @@ export class OverlayComponent implements OnInit {
   overlayState: OverlayState = { show: false, type: 'idle' };
 
   activeTabGateway: string = 'login';
-  activeTabCustomization: string = 'dark-bg';
+  activeTabCustomization: string = 'dark-mode';
   activeTabSearch: string = 'all';
   activeTabNotification: string = 'recent';
 
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'void-black';
+
+  selectedCustomization = 'themes';
 
   usernameInput: string = '';
   emailInput: string = '';
@@ -59,6 +63,8 @@ export class OverlayComponent implements OnInit {
 
     this.customization.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
     this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
+
+    this.settings.currentCustomization$.subscribe(v => this.selectedCustomization = v);
   }
 
   changeAccentColor(accentColor: AccentColor) {
@@ -67,6 +73,18 @@ export class OverlayComponent implements OnInit {
 
   changeBackgroundColor(backgroundColor: BackgroundColor) {
     this.customization.setBackgroundColor(backgroundColor, false, true);
+  }
+
+  changeTheme(name: string) {
+    this.customization.applyCuratedTheme(name, true);
+  }
+
+  changeCustomization() {
+    if (this.selectedCustomization === 'themes') {
+      this.settings.setCustomization("custom");
+    } else {
+      this.settings.setCustomization("themes");
+    }
   }
 
   close() {

@@ -81,3 +81,11 @@
   border: var(--border);
   padding: 1em;
 }
+
+.explanation {
+  margin-top: 0.5em;
+}
+
+.setting-item:not(:last-of-type) .explanation {
+  margin-bottom: 0.5em;
+}

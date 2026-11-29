@@ -33,6 +33,7 @@
 :root body.void-black {
     --background-color: #000000;
     --muted-color: #4c4c4c;
+    --link-color: #1c00cf;
 }
 
 :root body.cyber-purple {
@@ -63,6 +64,7 @@
 :root body.snow-white {
     --background-color: #ffffff;
     --muted-color: #b8b8b8;
+    --link-color: #1c00cf;
 }
 
 :root body.magenta {
@@ -184,7 +186,7 @@ a {
     vertical-align: baseline;
     position: relative;
     text-decoration: none;
-    color: var(--accent-color);
+    color: var(--link-color);
     cursor: pointer;
     transition: color 0.3s ease;
 }
@@ -196,7 +198,7 @@ a::after {
     left: 0;
     width: 100%;
     height: 2px;
-    background-color: var(--accent-color);
+    background-color: var(--link-color);
     transform: scaleX(0);
     transform-origin: left;
     transition: transform 0.3s ease;
