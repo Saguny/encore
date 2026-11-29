@@ -277,15 +277,15 @@ export class LogComponent implements OnInit {
     const dateStart = this.startDate || this.getTodayLocalDate();
 
     if (headlinerNames.length === 0) {
-      this.toast.showToast('error', 'Please add at least one headlining artist');
+      this.toast.showToast('error', 'Add at least one headlining artist');
       return;
     }
     if (!/^[A-Za-z]{2}$/.test(countryCode)) {
-      this.toast.showToast('error', 'Please select a valid country (2-letter code)');
+      this.toast.showToast('error', 'Select a valid country (2-letter code)');
       return;
     }
     if (!city) {
-      this.toast.showToast('error', 'Please enter a city');
+      this.toast.showToast('error', 'Enter a city');
       return;
     }
 

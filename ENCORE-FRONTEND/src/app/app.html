@@ -21,6 +21,8 @@
       <div id="profile-submenu">
         <button class="secondary" (click)="showProfileSubmenu = !showProfileSubmenu" routerLink="/profile"><span>Your
             Profile</span></button>
+            <button class="secondary header-submenu"
+          (click)="showProfileSubmenu = !showProfileSubmenu;" routerLink="/log"><span>Log</span></button>
         <button class="secondary header-submenu"
           (click)="showProfileSubmenu = !showProfileSubmenu; openSearchOverlay();"><span>Search</span></button>
         <!--
@@ -37,7 +39,7 @@
       }
       } @else {
       <div class="element-row">
-        <button class="secondary" (click)="randomTheme()"><span>Random Theme</span></button>
+        <button class="secondary header-action" (click)="randomTheme()"><span>Random Theme</span></button>
         <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
       </div>
       }

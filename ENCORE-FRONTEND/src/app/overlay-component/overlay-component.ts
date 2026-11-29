@@ -5,9 +5,10 @@ import { CustomizationService, AccentColor, BackgroundColor } from '../services/
 import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
+import { DropdownComponent } from '../dropdown-component/dropdown-component';
 
 @Component({
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, DropdownComponent],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',

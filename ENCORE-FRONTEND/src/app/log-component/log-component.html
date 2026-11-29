@@ -12,13 +12,14 @@
 @if (activePageShow === 'essentials') {
 <h1>Log Show (Essentials)</h1>
 <p>★ = mandatory</p>
-<h2>Artist(s)</h2>
+<h2>Artists</h2>
 
 <div class="element-row">
     <label class="mandatory">
         Headlining Artist:
         <app-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
-            (textChange)="onArtistChange('headlining', $event)" (optionSelected)="onArtistSelect('headlining', $event)" />
+            (textChange)="onArtistChange('headlining', $event)"
+            (optionSelected)="onArtistSelect('headlining', $event)" />
     </label>
     @if (headliningArtists.length < 5) { <button type="button" (click)="addArtist('headlining')">
         <span>Add</span></button>
@@ -42,7 +43,8 @@
     <label>
         Supporting Artist:
         <app-dropdown-component [text]="supportingInput" [items]="supportingSuggestions"
-            (textChange)="onArtistChange('supporting', $event)" (optionSelected)="onArtistSelect('supporting', $event)" />
+            (textChange)="onArtistChange('supporting', $event)"
+            (optionSelected)="onArtistSelect('supporting', $event)" />
     </label>
     @if (supportingArtists.length < 10) { <button type="button" (click)="addArtist('supporting')">
         <span>Add</span></button>
@@ -93,8 +95,8 @@
 } @else if (activePageShow === 'details') {
 <h1>Log Show (Details)</h1>
 <h2>Personal Notes</h2>
+<label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
 <div class="element-row">
-    <label>Review:<input type="text" [(ngModel)]="review"></label>
     <label>Favorite Moment:<input type="text" [(ngModel)]="favoriteMoment"></label>
     <label>Rating:
         <div class="select-container">
@@ -113,6 +115,7 @@
             </select>
         </div>
     </label>
+    <button><span>Remove Rating</span></button>
 </div>
 <h2>Merch</h2>
 <div class="element-row">

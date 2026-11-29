@@ -10,7 +10,7 @@
         @if (entry.date_end) { → {{ entry.date_end }} }
         @if (entry.time_end) { · {{ entry.time_end }} }
     </h1>
-    <p>Logged by <a [routerLink]="['/user', entry.user?.username]">
+    <p id="meta-info">Logged by <a [routerLink]="['/user', entry.user?.username]">
             @{{ entry.user?.username }}</a>
         @if (entry.created_at) {
         at {{ entry.created_at }}
@@ -33,8 +33,31 @@
 </div>
 
 @if (activeTab === 'general') {
-
+<h2>Artists</h2>
+<fieldset>
+    <legend>Seen Headlining Artists</legend>
+    @for (artist of headlinersLabel; track artist) {
+    <!-- artist link hinterlegen sobald component funktioniert -->
+    <span class="capsule">{{ artist }}</span>
+    }
+</fieldset>
+<fieldset>
+    <legend>Seen Supporting Artists</legend>
+    @for (artist of supportsLabel; track artist) {
+    <span class="capsule">{{ artist }}</span>
+    } @empty {
+    <span class="empty-text">No supporting artists were added.</span>
+    }
+</fieldset>
 }
+<div class="action-row">
+    <button class="secondary"><span>Share</span></button>
+    <div class="element-row">
+        <!-- wenn eingeloggt, dann buttons anzeigen, wenn nicht dann share links als primary button anzeigen -->
+        <button class="secondary"><span>Delete</span></button>
+        <button><span>Edit</span></button>
+    </div>
+</div>
 }
 
 <!--

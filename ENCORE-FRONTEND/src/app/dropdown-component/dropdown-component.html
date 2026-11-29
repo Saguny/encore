@@ -2,9 +2,9 @@
     <input class="autocomplete-input" [type]="inputType" [value]="text" autocomplete="off" (input)="onInput($event)"
         (focus)="onFocus()" (keydown)="onKeyDown($event)" />
 
-    @if (isOpen && items.length > 0) {
+    @if (isOpen && visibleItems.length > 0) {
     <ul class="autocomplete-menu">
-        @for (item of items; track item.title + $index; let i = $index) {
+        @for (item of visibleItems; track item.title + $index; let i = $index) {
         <li class="autocomplete-option" [class.is-active]="i === activeIndex" (mousedown)="$event.preventDefault()"
             (click)="selectOption(item)">
             @if (item.imageUrl) {

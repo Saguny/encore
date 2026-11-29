@@ -12,6 +12,9 @@ import { ChangelogComponent } from './changelog-component/changelog-component';
 import { DocumentationComponent } from './documentation-component/documentation-component';
 import { AboutComponent } from './about-component/about-component';
 import { LogEntryComponent } from './log-entry-component/log-entry-component';
+import { ArtistComponent } from './artist-component/artist-component';
+import { ListComponent } from './list-component/list-component';
+import { ListEntryComponent } from './list-entry-component/list-entry-component';
 
 export const routes: Routes = [
     {
@@ -40,34 +43,14 @@ export const routes: Routes = [
         component: AboutComponent
     },
     {
-        path: 'profile',
-        title: 'Profile ★ ENCORE',
-        component: ProfileComponent,
-        canActivate: [AuthGuardService]
-    },
-    {
         path: 'user/:username',
         title: 'User ★ ENCORE',
-        component: ProfileComponent,
-        canActivate: [AuthGuardService]
+        component: ProfileComponent
     },
     {
-        path: 'feed',
-        title: 'Feed ★ ENCORE',
-        component: FeedComponent,
-        canActivate: [AuthGuardService]
-    },
-    {
-        path: 'lists',
-        title: 'Lists ★ ENCORE',
-        component: ListsComponent,
-        canActivate: [AuthGuardService]
-    },
-    {
-        path: 'discover',
-        title: 'Discover ★ ENCORE',
-        component: DiscoverComponent,
-        canActivate: [AuthGuardService]
+        path: 'artist/:artistname',
+        title: 'Artist ★ ENCORE',
+        component: ArtistComponent
     },
     {
         path: 'log',
@@ -79,6 +62,41 @@ export const routes: Routes = [
         path: 'log/:id',
         title: 'Show Log ★ ENCORE',
         component: LogEntryComponent,
+    },
+    {
+        path: 'lists',
+        title: 'Lists ★ ENCORE',
+        component: ListsComponent,
+        canActivate: [AuthGuardService]
+    },
+    {
+        path: 'list',
+        title: 'List ★ ENCORE',
+        component: ListComponent,
+        canActivate: [AuthGuardService]
+    },
+    {
+        path: 'list/:id',
+        title: 'Show List ★ ENCORE',
+        component: ListEntryComponent
+    },
+    {
+        path: 'profile',
+        title: 'Profile ★ ENCORE',
+        component: ProfileComponent,
+        canActivate: [AuthGuardService]
+    },
+    {
+        path: 'feed',
+        title: 'Feed ★ ENCORE',
+        component: FeedComponent,
+        canActivate: [AuthGuardService]
+    },
+    {
+        path: 'discover',
+        title: 'Discover ★ ENCORE',
+        component: DiscoverComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: '**',

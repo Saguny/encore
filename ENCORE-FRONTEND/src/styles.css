@@ -319,6 +319,7 @@ input[type="time"],
 input[type="number"],
 input[type="file"],
 input[type="datetime-local"],
+textarea,
 select {
     display: inline-block;
     min-height: 2.25rem;
@@ -340,8 +341,28 @@ input[type="time"]:focus,
 input[type="number"]:focus,
 input[type="file"]:focus,
 input[type="datetime-local"]:focus,
+textarea:focus,
 select:focus {
     border-color: var(--secondary-color);
+    outline: none;
+}
+
+textarea {
+    resize: none;
+}
+
+label:has(textarea) {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 0.5em;
+}
+
+label:has(textarea) textarea {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
 }
 
 .input-stretch {
@@ -433,7 +454,8 @@ label.form-row.label-wide>span:first-child {
 
 label.form-row>input,
 label.form-row>select,
-label.form-row>.select-container {
+label.form-row>.select-container,
+label.form-row>app-dropdown-component {
     flex: 1;
     min-width: 0;
 }

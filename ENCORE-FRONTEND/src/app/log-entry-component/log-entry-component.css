@@ -1,0 +1,8 @@
+#meta-info {
+    margin-bottom: 1em;
+}
+
+.empty-text {
+    color: var(--secondary-color);
+    padding: 0.5em;
+}
