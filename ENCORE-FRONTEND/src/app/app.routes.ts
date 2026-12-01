@@ -64,6 +64,12 @@ export const routes: Routes = [
         component: LogEntryComponent,
     },
     {
+        path: 'log/:id/edit',
+        title: 'Edit Log ★ ENCORE',
+        component: LogComponent,
+        canActivate: [AuthGuardService],
+    },
+    {
         path: 'lists',
         title: 'Lists ★ ENCORE',
         component: ListsComponent,
@@ -79,6 +85,12 @@ export const routes: Routes = [
         path: 'list/:id',
         title: 'Show List ★ ENCORE',
         component: ListEntryComponent
+    },
+    {
+        path: 'list/:id/edit',
+        title: 'Edit List ★ ENCORE',
+        component: ListComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'profile',
@@ -101,6 +113,5 @@ export const routes: Routes = [
     {
         path: '**',
         redirectTo: '',
-        component: HomeComponent,
     }
 ];

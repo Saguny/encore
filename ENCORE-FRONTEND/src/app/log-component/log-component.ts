@@ -1,9 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
-import { LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
+import { catchError, map, switchMap } from 'rxjs/operators';
+import { LogEntryArtist, LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 
@@ -16,14 +16,23 @@ type ArtistRole = 'headlining' | 'supporting';
   templateUrl: './log-component.html',
 })
 export class LogComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+
   constructor(
     private logs: LogService,
     private toast: ToastService,
     private router: Router
   ) { }
 
+  editLogId: number | null = null;
+  get isEditMode(): boolean {
+    return this.editLogId !== null;
+  }
+
   activePageShow = 'essentials';
   activeTab = 'show';
+
+  showName = '';
 
   headliningInput = '';
   headliningArtists: string[] = [];
@@ -105,6 +114,140 @@ export class LogComponent implements OnInit {
     const today = this.getTodayLocalDate();
     this.startDate = today;
     this.endDate = today;
+
+    const rawId = this.route.snapshot.paramMap.get('id')?.trim();
+    const parsedId = rawId ? Number(rawId) : NaN;
+    if (rawId && Number.isInteger(parsedId) && parsedId > 0) {
+      this.editLogId = parsedId;
+      this.loadLogForEdit(parsedId);
+    }
+  }
+
+  private loadLogForEdit(logId: number): void {
+    this.logs.getSpecificShow(logId).subscribe({
+      next: (raw) => {
+        const entry = (((raw as { log?: LogEntryDetail })?.log ?? raw) as LogEntryDetail);
+        if (!entry || entry.id == null) {
+          this.toast.showToast('error', 'Could not load log for editing');
+          return;
+        }
+
+        this.activeTab = entry.type === 'festival' ? 'festival' : 'show';
+        this.showName = entry.name ?? '';
+
+        this.startDate = entry.date_start || this.getTodayLocalDate();
+        this.startTime = entry.time_start ?? '';
+        this.endDate = entry.date_end || this.startDate;
+        this.endTime = entry.time_end ?? '';
+        this.addEndTime = Boolean(entry.date_end || entry.time_end);
+
+        const code = (entry.country ?? '').trim().toUpperCase();
+        this.location = {
+          country: code,
+          city: entry.city ?? '',
+          venue: entry.venue ?? null,
+        };
+        const matchedCountry = this.countries.find((c) => c.title.endsWith(`(${code})`));
+        this.countryInput = matchedCountry ? matchedCountry.title : code;
+
+        this.review = entry.notes ?? null;
+        this.favoriteMoment = entry.favorite_moment ?? null;
+        this.rating = entry.rating != null ? entry.rating : null;
+
+        this.ticket = {
+          cost: entry.price ?? null,
+          tier: entry.ticket_tier ?? null,
+        };
+        this.travellingCost = entry.travel_cost ?? null;
+        this.otherCosts = entry.other_cost ?? null;
+        this.merchItems = Array.isArray(entry.merch) ? entry.merch.map((m) => ({ ...m })) : [];
+
+        this.populateArtistsFromEntry(entry);
+      },
+      error: (err) => {
+        console.error('Failed to load log for edit:', err);
+        this.toast.showToast('error', 'Could not load log for editing');
+      },
+    });
+  }
+
+  private populateArtistsFromEntry(entry: LogEntryDetail): void {
+    const extractGroup = (group: 'headliner' | 'support'): Array<{ name?: string; id: number | null }> => {
+      if (Array.isArray(entry.artists) && entry.artists.length > 0) {
+        return entry.artists
+          .filter((a) => {
+            if (typeof a === 'string') return group === 'headliner';
+            const role = String(a?.role ?? '').toLowerCase();
+            const isSupport = role === 'support' || role === 'supporting';
+            return group === 'headliner' ? !isSupport : isSupport;
+          })
+          .map((a) => {
+            if (typeof a === 'string') return { name: a, id: null };
+            const id = Number(a?.id ?? a?.artist_id);
+            return {
+              name: typeof a?.name === 'string' ? a.name.trim() : undefined,
+              id: Number.isInteger(id) && id > 0 ? id : null,
+            };
+          });
+      }
+
+      const names = group === 'headliner' ? entry.headliner_names ?? [] : entry.support_names ?? [];
+      const rawIds = group === 'headliner' ? entry.headliners ?? [] : entry.supports ?? [];
+      const maxLen = Math.max(names.length, rawIds.length);
+      const out: Array<{ name?: string; id: number | null }> = [];
+
+      for (let i = 0; i < maxLen; i++) {
+        const raw = rawIds[i];
+        const objId = typeof raw === 'object' && raw !== null ? Number(raw.id ?? raw.artist_id) : NaN;
+        const primId = typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
+        const id = Number.isInteger(objId) && objId > 0 ? objId : Number.isInteger(primId) && primId > 0 ? primId : null;
+        const objName = typeof raw === 'object' && raw !== null && typeof raw.name === 'string' ? raw.name.trim() : '';
+        out.push({ name: names[i] || objName || undefined, id });
+      }
+      return out;
+    };
+
+    const resolveList = (
+      rawItems: Array<{ name?: string; id: number | null }>,
+      targetList: string[],
+      targetMap: Map<string, number>
+    ) => {
+      if (!rawItems.length) return;
+      const calls = rawItems.map((item) => {
+        if (item.name && item.name.trim()) {
+          return of({ name: item.name.trim(), id: item.id });
+        }
+        if (item.id !== null) {
+          return this.logs.getArtist(item.id).pipe(
+            map((res) => ({
+              name: String(res?.artist?.name ?? res?.name ?? `Artist #${item.id}`).trim(),
+              id: item.id,
+            })),
+            catchError(() => of({ name: `Artist #${item.id}`, id: item.id }))
+          );
+        }
+        return of(null);
+      });
+
+      forkJoin(calls).subscribe((resolved) => {
+        for (const r of resolved) {
+          if (!r?.name) continue;
+          if (!targetList.includes(r.name)) {
+            targetList.push(r.name);
+          }
+          if (typeof r.id === 'number') {
+            targetMap.set(r.name, r.id);
+          }
+        }
+      });
+    };
+
+    resolveList(extractGroup('headliner'), this.headliningArtists, this.headliningArtistMap);
+    resolveList(extractGroup('support'), this.supportingArtists, this.supportingArtistMap);
+  }
+
+  removeRating(): void {
+    this.rating = null;
   }
 
   toggleActivePageShow() {
@@ -303,7 +446,7 @@ export class LogComponent implements OnInit {
 
           const payload: Show = {
             type: this.activeTab === 'festival' ? 'festival' : 'show',
-            name: headlinerNames[0] ?? 'Untitled Show',
+            name: this.showName.trim() || headlinerNames[0] || 'Untitled Show',
             headliners,
             ...(supports.length > 0 ? { supports } : {}),
             date_start: dateStart,
@@ -325,18 +468,19 @@ export class LogComponent implements OnInit {
             ...(merch.length > 0 ? { merch } : {}),
           };
 
-          return this.logs.log(payload);
+          return this.isEditMode && this.editLogId !== null
+            ? this.logs.editLog(this.editLogId, payload)
+            : this.logs.log(payload);
         })
       )
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.toast.showToast('success', 'Logged show');
-          console.log('Logged successfully:', response);
+          this.toast.showToast('success', this.isEditMode ? 'Updated log' : 'Logged show');
 
-          const createdId = this.extractCreatedLogId(response);
-          if (createdId != null) {
-            this.router.navigate(['/log', createdId]);
+          const targetId = this.isEditMode ? this.editLogId : this.extractCreatedLogId(response);
+          if (targetId != null) {
+            this.router.navigate(['/log', targetId]);
           } else {
             this.router.navigate(['/feed']);
           }
@@ -352,10 +496,10 @@ export class LogComponent implements OnInit {
           const message =
             err?.message && !err?.status
               ? err.message
-              : backendDetail || 'Could not log show. Please try again.';
+              : backendDetail || (this.isEditMode ? 'Could not update log.' : 'Could not log show. Please try again.');
 
           this.toast.showToast('error', message);
-          console.error('Failed to log show:', err?.status, err?.error ?? err);
+          console.error('Failed to save log:', err?.status, err?.error ?? err);
         },
       });
   }

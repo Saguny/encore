@@ -1,8 +1,16 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { Subject, forkJoin, of } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable, Subject, forkJoin, of } from 'rxjs';
 import { catchError, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { LogEntryArtist, LogEntryDetail, LogService, MerchItem } from '../services/log-service';
+import { GatewayService } from '../services/gateway-service';
+import { ToastService } from '../services/toast-service';
+
+export type ResolvedArtist = {
+  id: number | null;
+  name: string;
+  imageUrl: string | null;
+};
 
 @Component({
   selector: 'app-log-entry-component',
@@ -12,18 +20,29 @@ import { LogEntryArtist, LogEntryDetail, LogService, MerchItem } from '../servic
 })
 export class LogEntryComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly logs = inject(LogService);
+  private readonly gateway = inject(GatewayService);
+  private readonly toast = inject(ToastService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   entry: LogEntryDetail | null = null;
-  resolvedHeadliners: string[] = [];
-  resolvedSupports: string[] = [];
+  resolvedHeadliners: ResolvedArtist[] = [];
+  resolvedSupports: ResolvedArtist[] = [];
+  artistImageUrl: string | null = null;
+
   isLoading = true;
   errorMessage: string | null = null;
-  activeTab = 'general';
+  activeTab = 'lineup';
+
+  copiedShare = false;
+  isDeleting = false;
+  private currentUserId: number | null = null;
 
   ngOnInit(): void {
+    this.syncCurrentUserProfile();
+
     this.route.paramMap
       .pipe(
         takeUntil(this.destroy$),
@@ -33,6 +52,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
           this.entry = null;
           this.resolvedHeadliners = [];
           this.resolvedSupports = [];
+          this.artistImageUrl = null;
           this.cdr.markForCheck();
         }),
         switchMap((params) => {
@@ -90,9 +110,15 @@ export class LogEntryComponent implements OnInit, OnDestroy {
           result.headliners.length > 0
             ? result.headliners
             : result.entry.name
-              ? [result.entry.name]
+              ? [{ id: null, name: result.entry.name, imageUrl: null }]
               : [];
         this.resolvedSupports = result.supports;
+
+        this.artistImageUrl =
+          result.headliners.find((a) => Boolean(a.imageUrl))?.imageUrl ??
+          result.supports.find((a) => Boolean(a.imageUrl))?.imageUrl ??
+          null;
+
         this.isLoading = false;
         this.cdr.detectChanges();
       });
@@ -101,6 +127,73 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private syncCurrentUserProfile(): void {
+    if (!this.gateway.isLoggedIn()) {
+      this.currentUserId = null;
+      return;
+    }
+
+    this.gateway
+      .getProfile()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(() => of(null))
+      )
+      .subscribe((profile) => {
+        const id = Number(profile?.id);
+        this.currentUserId = Number.isInteger(id) && id > 0 ? id : null;
+        this.cdr.markForCheck();
+      });
+  }
+
+  get canManageEntry(): boolean {
+    if (!this.entry || !this.gateway.isLoggedIn()) {
+      return false;
+    }
+
+    const activeUsername = this.gateway.username().trim().toLowerCase();
+    const authorUsername = this.entry.user?.username?.trim().toLowerCase();
+
+    if (activeUsername && authorUsername && activeUsername === authorUsername) {
+      return true;
+    }
+
+    const authorId = Number(this.entry.user?.id ?? this.entry.user_id);
+    if (
+      this.currentUserId !== null &&
+      Number.isInteger(authorId) &&
+      authorId > 0 &&
+      this.currentUserId === authorId
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  get displayTitle(): string {
+    if (!this.entry) return '';
+
+    const allArtists = [...this.resolvedHeadliners, ...this.resolvedSupports];
+    const primaryArtist = allArtists[0]?.name || this.entry.name?.trim() || 'Untitled Show';
+    const extraCount = Math.max(0, allArtists.length - 1);
+
+    const rawName = this.entry.name?.trim() || '';
+    const isDuplicateArtistName =
+      Boolean(rawName) &&
+      allArtists.some((artist) => artist.name.trim().toLowerCase() === rawName.toLowerCase());
+
+    if (rawName && !isDuplicateArtistName && rawName.toLowerCase() !== 'untitled show') {
+      return rawName;
+    }
+
+    if (extraCount > 0) {
+      return `${primaryArtist} & ${extraCount} more ${extraCount === 1 ? 'artist' : 'artists'}`;
+    }
+
+    return primaryArtist;
   }
 
   private normalizeEntry(raw: unknown): LogEntryDetail | null {
@@ -113,13 +206,6 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   }
 
   private resolveArtistGroup(entry: LogEntryDetail, group: 'headliner' | 'support') {
-    if (group === 'headliner' && entry.headliner_names?.length) {
-      return of(entry.headliner_names.filter(Boolean));
-    }
-    if (group === 'support' && entry.support_names?.length) {
-      return of(entry.support_names.filter(Boolean));
-    }
-
     if (Array.isArray(entry.artists) && entry.artists.length > 0) {
       const matching = entry.artists.filter((artist) => {
         if (typeof artist === 'string') return group === 'headliner';
@@ -127,57 +213,207 @@ export class LogEntryComponent implements OnInit, OnDestroy {
         const isSupport = role === 'support' || role === 'supporting';
         return group === 'headliner' ? !isSupport : isSupport;
       });
-      return this.resolveArtistItems(matching);
+      if (matching.length > 0) {
+        return this.resolveArtistItems(matching);
+      }
+    }
+
+    if (group === 'headliner' && entry.headliner_names?.length) {
+      return this.resolveArtistItems(entry.headliner_names.filter(Boolean));
+    }
+    if (group === 'support' && entry.support_names?.length) {
+      return this.resolveArtistItems(entry.support_names.filter(Boolean));
     }
 
     const rawList = group === 'headliner' ? entry.headliners ?? [] : entry.supports ?? [];
     return this.resolveArtistItems(Array.isArray(rawList) ? rawList : []);
   }
 
-  private resolveArtistItems(items: Array<number | string | LogEntryArtist>) {
-    if (!items.length) return of([] as string[]);
+  private resolveArtistItems(
+    items: Array<number | string | LogEntryArtist>
+  ): Observable<ResolvedArtist[]> {
+    if (!items.length) return of([]);
 
-    const requests = items.map((item) => {
+    const requests: Array<Observable<ResolvedArtist | null>> = items.map((item) => {
       if (typeof item === 'object' && item !== null) {
+        const inlineImage = this.extractArtistImage(item);
+        const rawId = Number(item.id ?? item.artist_id);
+        const validId = Number.isInteger(rawId) && rawId > 0 ? rawId : null;
+
         if (typeof item.name === 'string' && item.name.trim()) {
-          return of(item.name.trim());
+          const name = item.name.trim();
+          if (!inlineImage && validId !== null) {
+            return this.fetchArtistDetails(validId, name);
+          }
+          return of({ id: validId, name, imageUrl: inlineImage });
         }
-        const id = Number(item.id ?? item.artist_id);
-        if (Number.isInteger(id) && id > 0) {
-          return this.fetchArtistName(id);
+
+        if (validId !== null) {
+          return this.fetchArtistDetails(validId);
         }
-        return of('');
+        return of(null);
       }
 
       if (typeof item === 'number' && Number.isInteger(item) && item > 0) {
-        return this.fetchArtistName(item);
+        return this.fetchArtistDetails(item);
       }
 
       if (typeof item === 'string') {
         const trimmed = item.trim();
+        if (!trimmed) return of(null);
         const numericId = Number(trimmed);
         if (/^\d+$/.test(trimmed) && Number.isInteger(numericId) && numericId > 0) {
-          return this.fetchArtistName(numericId);
+          return this.fetchArtistDetails(numericId);
         }
-        return of(trimmed);
+        return of({ id: null, name: trimmed, imageUrl: null });
       }
 
-      return of('');
+      return of(null);
     });
 
     return forkJoin(requests).pipe(
-      map((names) => names.filter((name): name is string => Boolean(name))),
-      catchError(() => of([] as string[]))
+      map((results) => results.filter((a): a is ResolvedArtist => Boolean(a && a.name))),
+      catchError(() => of([]))
     );
   }
 
-  private fetchArtistName(artistId: number) {
+  private fetchArtistDetails(
+    artistId: number,
+    fallbackName?: string
+  ): Observable<ResolvedArtist | null> {
     return this.logs.getArtist(artistId).pipe(
-      map((artist) => {
-        const name = artist?.name ?? artist?.artist?.name;
-        return typeof name === 'string' && name.trim() ? name.trim() : `Artist #${artistId}`;
-      }), catchError(() => of(`Artist #${artistId}`))
+      map((artist): ResolvedArtist => {
+        const payload = artist?.artist ?? artist;
+        const resolvedId = Number(payload?.id ?? artistId);
+        const name =
+          typeof payload?.name === 'string' && payload.name.trim()
+            ? payload.name.trim()
+            : fallbackName || `Artist #${artistId}`;
+        return {
+          id: Number.isInteger(resolvedId) && resolvedId > 0 ? resolvedId : artistId,
+          name,
+          imageUrl: this.extractArtistImage(payload),
+        };
+      }),
+      catchError(() =>
+        of({
+          id: artistId,
+          name: fallbackName || `Artist #${artistId}`,
+          imageUrl: null,
+        })
+      )
     );
+  }
+
+  private extractArtistImage(source: any): string | null {
+    if (!source || typeof source !== 'object') return null;
+    const candidates = [
+      source.image_url,
+      source.imageUrl,
+      source.photo_url,
+      source.photoUrl,
+      source.avatar_url,
+      source.avatarUrl,
+      source.artwork_url,
+      source.picture_url,
+      source.image,
+    ];
+    for (const candidate of candidates) {
+      if (typeof candidate === 'string' && candidate.trim()) {
+        return candidate.trim();
+      }
+    }
+    return null;
+  }
+
+  formatDateDisplay(dateStr?: string | null): string {
+    if (!dateStr) return '';
+    const trimmed = dateStr.trim();
+
+    const isoDateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
+    const parsed = isoDateOnlyMatch
+      ? new Date(
+        Number(isoDateOnlyMatch[1]),
+        Number(isoDateOnlyMatch[2]) - 1,
+        Number(isoDateOnlyMatch[3])
+      )
+      : new Date(trimmed);
+
+    if (Number.isNaN(parsed.getTime())) {
+      return trimmed;
+    }
+
+    return parsed.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  formatDateTimeDisplay(dateTimeStr?: string | null): string {
+    if (!dateTimeStr) return '';
+    const parsed = new Date(dateTimeStr.trim());
+    if (Number.isNaN(parsed.getTime())) {
+      return dateTimeStr;
+    }
+
+    return parsed.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+
+  formatRatingStars(rating: number): string {
+    const clamped = Math.max(0, Math.min(5, rating));
+    const full = Math.floor(clamped);
+    const half = clamped - full >= 0.5 ? '⯨' : '';
+    return '★'.repeat(full) + half;
+  }
+
+  shareEntry(): void {
+    const url = window.location.href;
+    navigator.clipboard?.writeText(url).then(() => {
+      this.copiedShare = true;
+      this.toast.showToast('success', 'Link copied to clipboard');
+      this.cdr.detectChanges();
+      setTimeout(() => {
+        this.copiedShare = false;
+        this.cdr.detectChanges();
+      }, 2000);
+    });
+  }
+
+  editEntry(): void {
+    if (!this.entry || !this.canManageEntry) return;
+    this.router.navigate(['/log', this.entry.id, 'edit']);
+  }
+
+  deleteEntry(): void {
+    if (!this.entry || !this.canManageEntry || this.isDeleting) return;
+    this.isDeleting = true;
+    const logId = this.entry.id;
+
+    this.logs
+      .deleteLog(logId)
+      .pipe(
+        finalize(() => {
+          this.isDeleting = false;
+          this.cdr.detectChanges();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.toast.showToast('success', 'Log deleted');
+          this.router.navigate(['/feed']);
+        },
+        error: (err) => {
+          console.error('Failed to delete log:', err);
+          this.toast.showToast('error', 'Could not delete log');
+        },
+      });
   }
 
   get currencyLabel(): string {
@@ -193,11 +429,11 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   }
 
   get headlinersLabel(): string[] {
-    return this.resolvedHeadliners;
+    return this.resolvedHeadliners.map((a) => a.name);
   }
 
   get supportsLabel(): string[] {
-    return this.resolvedSupports;
+    return this.resolvedSupports.map((a) => a.name);
   }
 
   get merchList(): MerchItem[] {

@@ -1,30 +1,61 @@
 @if (isLoading) {
 <p>Loading log...</p>
 } @else if (errorMessage || !entry) {
-<p>Error: {{ errorMessage || 'Log unavailable'}}</p>
+<p>Error: {{ errorMessage || 'Log unavailable' }}</p>
 } @else {
-<div id="artist">
-    <h1>
-        {{ entry.name }} ★ {{ entry.date_start }}
-        @if (entry.time_start) { · {{ entry.time_start }} }
-        @if (entry.date_end) { → {{ entry.date_end }} }
-        @if (entry.time_end) { · {{ entry.time_end }} }
-    </h1>
-    <p id="meta-info">Logged by <a [routerLink]="['/user', entry.user?.username]">
-            @{{ entry.user?.username }}</a>
-        @if (entry.created_at) {
-        at {{ entry.created_at }}
-        }
-    </p>
+<div class="hero">
+    @if (artistImageUrl) {
+    <div class="artist-img">
+        <img [src]="artistImageUrl" [alt]="headlinersLabel[0] || entry.name">
+    </div>
+    }
+
+    <div class="hero-content">
+        <h1>{{ entry.type === 'festival' ? 'Festival' : 'Show' }}: {{ displayTitle }}</h1>
+
+        <div class="hero-highlights">
+            <fieldset>
+                <legend>Place</legend>
+                <span class="highlights-details">
+                    @if (entry.venue) { {{ entry.venue }}, }
+                    {{ entry.city }}, {{ entry.country }}
+                </span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Date</legend>
+                <span class="highlights-details">
+                    {{ formatDateDisplay(entry.date_start) }}
+                    @if (entry.time_start) { at {{ entry.time_start }} }
+                    @if (entry.date_end) { to {{ formatDateDisplay(entry.date_end) }} }
+                    @if (entry.time_end) { at {{ entry.time_end }} }
+                </span>
+            </fieldset>
+
+            <fieldset>
+                <legend>Metadata</legend>
+                <div class="highlights-details">
+                    @if (entry.user?.username) {
+                    <a [routerLink]="['/user', entry.user?.username]">@{{ entry.user?.username }}</a>
+                    } @else {
+                    <span>Unknown user</span>
+                    }
+                    @if (entry.created_at) {
+                    <span class="logged-date"> ★ {{ formatDateTimeDisplay(entry.created_at) }}</span>
+                    }
+                </div>
+            </fieldset>
+        </div>
+    </div>
 </div>
 
 <div class="navbar">
-    <span class="navbar-item" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
-        <span>General Information</span>
+    <span class="navbar-item" [class.active]="activeTab === 'lineup'" (click)="activeTab = 'lineup'">
+        <span>Lineup</span>
     </span>
 
-    <span class="navbar-item" [class.active]="activeTab === 'review-moments'" (click)="activeTab = 'review-moments'">
-        <span>Review & Moments</span>
+    <span class="navbar-item" [class.active]="activeTab === 'review-thoughts'" (click)="activeTab = 'review-thoughts'">
+        <span>Review & Thoughts</span>
     </span>
 
     <span class="navbar-item" [class.active]="activeTab === 'merch-costs'" (click)="activeTab = 'merch-costs'">
@@ -32,183 +63,161 @@
     </span>
 </div>
 
-@if (activeTab === 'general') {
+@if (activeTab === 'lineup') {
 <h2>Artists</h2>
 <fieldset>
-    <legend>Seen Headlining Artists</legend>
-    @for (artist of headlinersLabel; track artist) {
-    <!-- artist link hinterlegen sobald component funktioniert -->
-    <span class="capsule">{{ artist }}</span>
+    <legend>Headlining Artists</legend>
+    <div class="artist-grid">
+        @for (artist of resolvedHeadliners; track artist.name + $index) {
+        @if (artist.id !== null) {
+        <a class="artist-card"
+            [style.background-image]="artist.imageUrl ? 'url(&quot;' + artist.imageUrl + '&quot;)' : null"
+            [routerLink]="['/artist', artist.id]">
+            <span class="artist-card-name">{{ artist.name }}</span>
+        </a>
+        } @else {
+        <div class="artist-card"
+            [style.background-image]="artist.imageUrl ? 'url(&quot;' + artist.imageUrl + '&quot;)' : null">
+            <span class="artist-card-name">{{ artist.name }}</span>
+        </div>
+        }
+        } @empty {
+        <span class="empty-text">No headlining artists listed.</span>
+        }
+    </div>
+</fieldset>
+<fieldset>
+    <legend>Supporting Artists</legend>
+    <div class="artist-grid">
+        @for (artist of resolvedSupports; track artist.name + $index) {
+        @if (artist.id !== null) {
+        <a class="artist-card"
+            [style.background-image]="artist.imageUrl ? 'url(&quot;' + artist.imageUrl + '&quot;)' : null"
+            [routerLink]="['/artist', artist.id]">
+            <span class="artist-card-name">{{ artist.name }}</span>
+        </a>
+        } @else {
+        <div class="artist-card"
+            [style.background-image]="artist.imageUrl ? 'url(&quot;' + artist.imageUrl + '&quot;)' : null">
+            <span class="artist-card-name">{{ artist.name }}</span>
+        </div>
+        }
+        } @empty {
+        <span class="empty-text">No supporting artists were added.</span>
+        }
+    </div>
+</fieldset>
+} @else if (activeTab === 'review-thoughts') {
+<h2>Review</h2>
+<fieldset>
+    <legend>Review</legend>
+    @if (entry.notes) {
+    <span class="fieldset-text">{{ entry.notes }}</span>
+    } @else {
+    <span class="empty-text">No review written for this log.</span>
+    }
+</fieldset>
+<h2>Rating & Highlights</h2>
+<fieldset>
+    <legend>Rating</legend>
+    @if (entry.rating != null) {
+    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ entry.rating }} / 5)</span>
+    } @else {
+    <span class="empty-text">No rating given.</span>
     }
 </fieldset>
 <fieldset>
-    <legend>Seen Supporting Artists</legend>
-    @for (artist of supportsLabel; track artist) {
-    <span class="capsule">{{ artist }}</span>
-    } @empty {
-    <span class="empty-text">No supporting artists were added.</span>
+    <legend>Favorite Moment</legend>
+    @if (entry.favorite_moment) {
+    <span class="fieldset-text">{{ entry.favorite_moment }}</span>
+    } @else {
+    <span class="empty-text">No favorite moment recorded.</span>
+    }
+</fieldset>
+
+@if (entry.snapshot_url || (entry.photos && entry.photos.length > 0)) {
+<h2>Media</h2>
+<fieldset>
+    <legend>Snapshot & Photos</legend>
+    @if (entry.snapshot_url) {
+    <img class="media-img" [src]="entry.snapshot_url" [alt]="entry.name + ' snapshot'">
+    }
+    @if (entry.photos && entry.photos.length > 0) {
+    <div class="element-row">
+        @for (photo of entry.photos; track photo.url) {
+        <figure class="capsule">
+            <img class="media-thumb" [src]="photo.url" [alt]="photo.caption || entry.name">
+            @if (photo.caption) {
+            <figcaption>{{ photo.caption }}</figcaption>
+            }
+        </figure>
+        }
+    </div>
     }
 </fieldset>
 }
+} @else if (activeTab === 'merch-costs') {
+<h2>Merch</h2>
+<fieldset>
+    <legend>Added Merch</legend>
+    @for (item of merchList; track $index) {
+    <span class="capsule">{{ item.item }} ★ {{ item.price }} {{ currencyLabel }}</span>
+    } @empty {
+    <span class="empty-text">No merch added yet.</span>
+    }
+</fieldset>
+
+<h2>Costs</h2>
+@if (hasCosts) {
+@if (entry.price != null) {
+<fieldset>
+    <legend>Ticket Tier & Price</legend>
+    <span class="capsule">{{ entry.ticket_tier ? entry.ticket_tier : '' }} ★ {{ entry.price }} {{ currencyLabel
+        }}</span>
+</fieldset>
+}
+@if (entry.travel_cost != null) {
+<fieldset>
+    <legend>Travel</legend>
+    <span class="fieldset-text">{{ entry.travel_cost }} {{ currencyLabel }}</span>
+</fieldset>
+}
+@if (entry.other_cost != null) {
+<fieldset>
+    <legend>Other</legend>
+    <span class="fieldset-text">{{ entry.other_cost }} {{ currencyLabel }}</span>
+</fieldset>
+}
+<fieldset>
+    <legend>Total Cost</legend>
+    <span class="fieldset-text">{{ totalCost }} {{ currencyLabel }}</span>
+</fieldset>
+} @else {
+<fieldset>
+    <legend>Breakdown</legend>
+    <span class="empty-text">No cost details recorded for this log.</span>
+</fieldset>
+}
+}
+
 <div class="action-row">
-    <button class="secondary"><span>Share</span></button>
+    <button class="secondary" (click)="shareEntry()">
+        <span>Share</span>
+    </button>
+
     <div class="element-row">
-        <!-- wenn eingeloggt, dann buttons anzeigen, wenn nicht dann share links als primary button anzeigen -->
-        <button class="secondary"><span>Delete</span></button>
-        <button><span>Edit</span></button>
+        @if (canManageEntry) {
+        <button class="secondary" (click)="deleteEntry()">
+            <span>Delete</span>
+        </button>
+        <button (click)="editEntry()">
+            <span>Edit</span>
+        </button>
+        } @else {
+        <button (click)="shareEntry()">
+            <span>Share</span>
+        </button>
+        }
     </div>
 </div>
 }
-
-<!--
-<section class="log-entry-page">
-    @if (isLoading) {
-    <div class="state-card">Loading show log...</div>
-    } @else if (errorMessage || !entry) {
-    <div class="state-card error">
-        <p>{{ errorMessage || 'Log unavailable.' }}</p>
-        <a routerLink="/feed" class="back-link">Back to Feed</a>
-    </div>
-    } @else {
-    <header class="entry-header">
-        <div class="meta-top">
-            <span class="badge">{{ entry.type === 'festival' ? 'Festival' : 'Show' }}</span>
-            @if (entry.user?.username) {
-            <a [routerLink]="['/user', entry.user?.username]" class="author-link">
-                Logged by @{{ entry.user?.username }}
-            </a>
-            }
-        </div>
-
-        <h1>{{ entry.name }}</h1>
-
-        @if (entry.rating != null) {
-        <div class="rating">Rating: {{ entry.rating }} / 10</div>
-        }
-
-        <nav class="sub-tabs" aria-label="Entry sections">
-            <button type="button" [class.active]="activeSection === 'essentials'"
-                (click)="activeSection = 'essentials'">
-                Essentials
-            </button>
-            <button type="button" [class.active]="activeSection === 'review'" (click)="activeSection = 'review'">
-                Review &amp; Moments
-            </button>
-            @if (hasCosts) {
-            <button type="button" [class.active]="activeSection === 'costs'" (click)="activeSection = 'costs'">
-                Costs
-            </button>
-            }
-        </nav>
-    </header>
-
-    @if (activeSection === 'essentials') {
-    <div class="panel">
-        <dl class="details-grid">
-            <div>
-                <dt>Headliners</dt>
-                <dd>
-                    @for (artist of headlinersLabel; track artist) {
-                    <span class="chip">{{ artist }}</span>
-                    }
-                </dd>
-            </div>
-
-            @if (supportsLabel.length > 0) {
-            <div>
-                <dt>Supporting</dt>
-                <dd>
-                    @for (artist of supportsLabel; track artist) {
-                    <span class="chip secondary">{{ artist }}</span>
-                    }
-                </dd>
-            </div>
-            }
-
-            <div>
-                <dt>Date</dt>
-                <dd>
-                    {{ entry.date_start }}
-                    @if (entry.time_start) { · {{ entry.time_start }} }
-                    @if (entry.date_end) { → {{ entry.date_end }} }
-                    @if (entry.time_end) { · {{ entry.time_end }} }
-                </dd>
-            </div>
-
-            <div>
-                <dt>Location</dt>
-                <dd>
-                    @if (entry.venue) { {{ entry.venue }}, }
-                    {{ entry.city }}, {{ entry.country }}
-                </dd>
-            </div>
-        </dl>
-    </div>
-    }
-
-    @if (activeSection === 'review') {
-    <div class="panel">
-        @if (entry.favorite_moment) {
-        <div class="block">
-            <h2>Favorite Moment</h2>
-            <p>{{ entry.favorite_moment }}</p>
-        </div>
-        }
-
-        @if (entry.notes) {
-        <div class="block">
-            <h2>Review</h2>
-            <p>{{ entry.notes }}</p>
-        </div>
-        }
-
-        @if (!entry.favorite_moment && !entry.notes) {
-        <p class="muted">No review or favorite moment added for this log.</p>
-        }
-    </div>
-    }
-
-    @if (activeSection === 'costs' && hasCosts) {
-    <div class="panel">
-        <dl class="costs-list">
-            @if (entry.price != null) {
-            <div>
-                <dt>Ticket{{ entry.ticket_tier ? ' (' + entry.ticket_tier + ')' : '' }}</dt>
-                <dd>{{ entry.price }}</dd>
-            </div>
-            }
-            @if (entry.travel_cost != null) {
-            <div>
-                <dt>Travel</dt>
-                <dd>{{ entry.travel_cost }}</dd>
-            </div>
-            }
-            @if (entry.other_cost != null) {
-            <div>
-                <dt>Other</dt>
-                <dd>{{ entry.other_cost }}</dd>
-            </div>
-            }
-        </dl>
-
-        @if (merchList.length > 0) {
-        <h3>Merch</h3>
-        <ul class="merch-list">
-            @for (m of merchList; track $index) {
-            <li>
-                <span>{{ m.item }}</span>
-                <strong>{{ m.price }}</strong>
-            </li>
-            }
-        </ul>
-        }
-
-        <div class="total-row">
-            <span>Total</span>
-            <strong>{{ totalCost }}</strong>
-        </div>
-    </div>
-    }
-    }
-</section>
--->

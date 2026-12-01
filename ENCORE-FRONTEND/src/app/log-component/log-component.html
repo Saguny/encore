@@ -1,3 +1,4 @@
+@if (!isEditMode) {
 <div class="navbar">
     <span class="navbar-item" [class.active]="activeTab === 'show'" (click)="activeTab = 'show'">
         <span>Show</span>
@@ -7,10 +8,11 @@
         <span>Festival</span>
     </span>
 </div>
+}
 
 @if (activeTab === 'show') {
 @if (activePageShow === 'essentials') {
-<h1>Log Show (Essentials)</h1>
+<h1>{{ isEditMode ? 'Edit Show (Essentials)' : 'Log Show (Essentials)' }}</h1>
 <p>★ = mandatory</p>
 <h2>Artists</h2>
 
@@ -93,15 +95,14 @@
     <label>Venue: <input type="text" [(ngModel)]="location.venue"></label>
 </div>
 } @else if (activePageShow === 'details') {
-<h1>Log Show (Details)</h1>
+<h1>{{ isEditMode ? 'Edit Show (Details)' : 'Log Show (Details)' }}</h1>
 <h2>Personal Notes</h2>
-<label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
 <div class="element-row">
-    <label>Favorite Moment:<input type="text" [(ngModel)]="favoriteMoment"></label>
+    <label>Show Name:<input type="text" [(ngModel)]="showName"></label>
     <label>Rating:
         <div class="select-container">
             <select [(ngModel)]="rating">
-                <option value="" disabled selected>Select an option</option>
+                <option [ngValue]="null" disabled>Select an option</option>
                 <option [value]="0.5">⯨</option>
                 <option [value]="1.0">★</option>
                 <option [value]="1.5">★⯨</option>
@@ -115,7 +116,9 @@
             </select>
         </div>
     </label>
-    <button><span>Remove Rating</span></button>
+    <button type="button" (click)="removeRating()"><span>Remove Rating</span></button>
+<label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
+<label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
 </div>
 <h2>Merch</h2>
 <div class="element-row">
@@ -134,7 +137,7 @@
     <legend>Added Merch</legend>
     @for (entry of merchItems; track $index) {
     <div class="capsule">
-        <span>{{ entry.item }} - {{ entry.price }}</span>
+        <span>{{ entry.item }} ★ {{ entry.price }}</span>
         <button type="button" (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
     </div>
     } @empty {
@@ -168,7 +171,7 @@
             Edit Essentials
             }
         </span></button>
-    <button type="button" [disabled]="isSubmitting" (click)="logShow()"><span>Log Show</span></button>
+    <button type="button" (click)="logShow()"><span>{{ isEditMode ? 'Save Changes' : 'Log Show' }}</span></button>
 </div>
 } @else if (activeTab === 'festival') {
 <h1>Log Festival</h1>
