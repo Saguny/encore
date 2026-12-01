@@ -3,7 +3,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 import { ToastService } from './toast-service';
 
-export type BackgroundColor = "orchid-purple" | "midnight-blue" | "forest-green" | "olive-yellow" | "oxblood-red" | "void-black" | "cyber-purple" | "digital-blue" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
+export type BackgroundColor = "orchid-purple" | "midnight-blue" | "forest-green" | "velvet-plum" | "oxblood-red" | "void-black" | "cyber-purple" | "digital-blue" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
 export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white" | "wine" | "plum" | "emerald" | "indigo" | "navy" | "rust" | "black";
 
 @Injectable({
@@ -15,7 +15,7 @@ export class CustomizationService {
   private document = inject(DOCUMENT);
   private onThemeChange?: (patch: { background_color?: BackgroundColor; accent_color?: AccentColor }) => void;
 
-  backgroundColorsDark: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black"];
+  backgroundColorsDark: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "velvet-plum", "oxblood-red", "void-black"];
   backgroundColorsLight: BackgroundColor[] = ["cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
 
   accentColorsLight: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white"];

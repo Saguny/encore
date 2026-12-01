@@ -7,7 +7,7 @@
 }
 
 :root body.orchid-purple {
-    --background-color: #1d001d;
+    --background-color: #15001d;
     --muted-color: #a200cf;
 }
 
@@ -21,13 +21,13 @@
     --muted-color: #46be00;
 }
 
-:root body.olive-yellow {
-    --background-color: #1d1b00;
-    --muted-color: #988e00;
+:root body.velvet-plum {
+    --background-color: #160410;
+    --muted-color: #e40081;
 }
 
 :root body.oxblood-red {
-    --background-color: #0b0000;
+    --background-color: #100000;
     --muted-color: #be0000;
 }
 
