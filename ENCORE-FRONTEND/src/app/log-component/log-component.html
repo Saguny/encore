@@ -65,7 +65,8 @@
     }
 </fieldset>
 <br>
-
+<label>Show Name:<input type="text" [(ngModel)]="showName"></label>
+<br>
 <h2>Time & Place</h2>
 <div class="element-row">
     <label class="mandatory">
@@ -96,9 +97,10 @@
 </div>
 } @else if (activePageShow === 'details') {
 <h1>{{ isEditMode ? 'Edit Show (Details)' : 'Log Show (Details)' }}</h1>
-<h2>Personal Notes</h2>
+<h2>Review & Rating</h2>
 <div class="element-row">
-    <label>Show Name:<input type="text" [(ngModel)]="showName"></label>
+    <label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
+    <label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
     <label>Rating:
         <div class="select-container">
             <select [(ngModel)]="rating">
@@ -117,8 +119,6 @@
         </div>
     </label>
     <button type="button" (click)="removeRating()"><span>Remove Rating</span></button>
-<label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
-<label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
 </div>
 <h2>Merch</h2>
 <div class="element-row">
@@ -144,7 +144,6 @@
     <span class="empty-text">No merch added yet.</span>
     }
 </fieldset>
-<br>
 
 <h2>Costs</h2>
 <div class="element-row">
@@ -156,11 +155,13 @@
     <label>Travelling Cost:<input type="number" min="0" [(ngModel)]="travellingCost"></label>
     <label>Other Costs:<input type="number" min="0" [(ngModel)]="otherCosts"></label>
 </div>
+<!--
 <h2>Media</h2>
 <div class="element-row">
     <label>Images:<input type="file" multiple></label>
     <label>Snapshot:<input type="file"></label>
 </div>
+-->
 }
 <br>
 <div class="action-row">

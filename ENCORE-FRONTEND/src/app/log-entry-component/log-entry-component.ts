@@ -34,7 +34,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
 
   isLoading = true;
   errorMessage: string | null = null;
-  activeTab = 'lineup';
+  activeTab = 'overview';
 
   copiedShare = false;
   isDeleting = false;

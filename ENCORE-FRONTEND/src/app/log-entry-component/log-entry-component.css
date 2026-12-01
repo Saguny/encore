@@ -18,8 +18,8 @@
 }
 
 .artist-img {
-    flex: 0 0 10rem;
-    width: 10rem;
+    flex: 0 0 12.5rem;
+    width: 12.5rem;
     aspect-ratio: 1 / 1;
     border: var(--border);
     overflow: hidden;
@@ -66,9 +66,9 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-start;
-    flex: 0 0 10rem;
-    width: 10rem;
-    height: 12rem;
+    flex: 0 0 9rem;
+    width: 9rem;
+    height: 9rem;
     padding: 0.5em;
     border: var(--border);
     background-color: var(--muted-color);
@@ -98,7 +98,6 @@
     position: relative;
     display: block;
     max-width: 100%;
-    font-size: 1em;
     background-color: var(--accent-color);
     padding: 0.5em;
     transition: background-color 0.3s ease;

@@ -15,7 +15,7 @@
 
         <div class="hero-highlights">
             <fieldset>
-                <legend>Place</legend>
+                <legend>Where?</legend>
                 <span class="highlights-details">
                     @if (entry.venue) { {{ entry.venue }}, }
                     {{ entry.city }}, {{ entry.country }}
@@ -23,7 +23,7 @@
             </fieldset>
 
             <fieldset>
-                <legend>Date</legend>
+                <legend>When?</legend>
                 <span class="highlights-details">
                     {{ formatDateDisplay(entry.date_start) }}
                     @if (entry.time_start) { at {{ entry.time_start }} }
@@ -33,7 +33,7 @@
             </fieldset>
 
             <fieldset>
-                <legend>Metadata</legend>
+                <legend>Who?</legend>
                 <div class="highlights-details">
                     @if (entry.user?.username) {
                     <a [routerLink]="['/user', entry.user?.username]">@{{ entry.user?.username }}</a>
@@ -50,20 +50,21 @@
 </div>
 
 <div class="navbar">
-    <span class="navbar-item" [class.active]="activeTab === 'lineup'" (click)="activeTab = 'lineup'">
-        <span>Lineup</span>
-    </span>
-
-    <span class="navbar-item" [class.active]="activeTab === 'review-thoughts'" (click)="activeTab = 'review-thoughts'">
-        <span>Review & Thoughts</span>
+    <span class="navbar-item" [class.active]="activeTab === 'overview'" (click)="activeTab = 'overview'">
+        <span>Overview</span>
     </span>
 
     <span class="navbar-item" [class.active]="activeTab === 'merch-costs'" (click)="activeTab = 'merch-costs'">
         <span>Merch & Costs</span>
     </span>
+    <!--
+    <span class="navbar-item" [class.active]="activeTab === 'review-thoughts'" (click)="activeTab = 'review-thoughts'">
+        <span>Review & Thoughts</span>
+    </span>
+    -->
 </div>
 
-@if (activeTab === 'lineup') {
+@if (activeTab === 'overview') {
 <h2>Artists</h2>
 <fieldset>
     <legend>Headlining Artists</legend>
@@ -107,23 +108,14 @@
         }
     </div>
 </fieldset>
-} @else if (activeTab === 'review-thoughts') {
-<h2>Review</h2>
+
+<h2>Review & Thoughts</h2>
 <fieldset>
     <legend>Review</legend>
     @if (entry.notes) {
     <span class="fieldset-text">{{ entry.notes }}</span>
     } @else {
     <span class="empty-text">No review written for this log.</span>
-    }
-</fieldset>
-<h2>Rating & Highlights</h2>
-<fieldset>
-    <legend>Rating</legend>
-    @if (entry.rating != null) {
-    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ entry.rating }} / 5)</span>
-    } @else {
-    <span class="empty-text">No rating given.</span>
     }
 </fieldset>
 <fieldset>
@@ -134,7 +126,14 @@
     <span class="empty-text">No favorite moment recorded.</span>
     }
 </fieldset>
-
+<fieldset>
+    <legend>Rating</legend>
+    @if (entry.rating) {
+    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ entry.rating }} / 5)</span>
+    } @else {
+    <span class="empty-text">No rating recorded.</span>
+    }
+</fieldset>
 @if (entry.snapshot_url || (entry.photos && entry.photos.length > 0)) {
 <h2>Media</h2>
 <fieldset>

@@ -87,6 +87,20 @@
                 [class.secondary]="selectedBackgroundColor !== 'void-black' || selectedAccentColor !== 'white'">
                 <span>Onyx</span>
             </button>
+            <!--
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Dark #1</span>
+            </button>
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Dark #2</span>
+            </button>
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Dark #3</span>
+            </button>
+            -->
         </div>
         } @else {
         <h2>Curated Light Themes</h2>
@@ -96,7 +110,7 @@
                 <span>Copper</span>
             </button>
             <button (click)="changeTheme('warpstar')"
-                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'black'">
+                [class.secondary]="selectedBackgroundColor !== 'digital-blue' || selectedAccentColor !== 'black'">
                 <span>Warpstar</span>
             </button>
             <button (click)="changeTheme('citrus')"
@@ -115,6 +129,20 @@
                 [class.secondary]="selectedBackgroundColor !== 'snow-white' || selectedAccentColor !== 'black'">
                 <span>Quartz</span>
             </button>
+            <!--
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Light #1</span>
+            </button>
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Light #2</span>
+            </button>
+            <button (click)="changeTheme('')"
+                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
+                <span>New Light #3</span>
+            </button>
+            -->
         </div>
         }
         } @else {
@@ -267,7 +295,7 @@
             </div>
 
             <div id="search-results-container">
-                <p>No results found bc the fucking backend isnt connected yet u idiot</p>
+                <p>No results yet bc we didnt connect the backend yet</p>
             </div>
         </div>
         }
