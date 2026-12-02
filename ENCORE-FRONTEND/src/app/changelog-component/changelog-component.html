@@ -3,40 +3,63 @@
         <span>Alpha Stage</span>
     </span>
 
-    <!--
-    <span class="navbar-item" [class.active]="activeTab === 'beta'" (click)="activeTab = 'beta'">
-        <span>Beta Development Stage</span>
-    </span>
-
-    <span class="navbar-item" [class.active]="activeTab === 'full'" (click)="activeTab = 'full'">
-        <span>Public Releases</span>
-    </span>
-    -->
-
     <span class="navbar-item" [class.active]="activeTab === 'roadmap'" (click)="activeTab = 'roadmap'">
         <span>Roadmap</span>
     </span>
 </div>
 
 @if (activeTab === 'alpha') {
-    <h1>Alpha Stage</h1>
+<h1>Alpha Stage</h1>
+<h2>Table of Contents</h2>
 
-    <h2>Version 0.0.1 - 22.11.2026:</h2>
-    <p>We did this thingy here :3 lol</p>
-    <hr>
-    <h2>Version 0.0.1 - 22.11.2026:</h2>
-    <p>We did this thingy here :3 lol</p>
-    <hr>
-    <h2>Version 0.0.1 - 22.11.2026:</h2>
-    <p>We did this thingy here :3 lol</p>
-    <hr>
-    <h2>Version 0.0.1 - 22.11.2026:</h2>
-    <p>We did this thingy here :3 lol</p>
-    <hr>
-    <h2>Version 0.0.1 - 22.11.2026:</h2>
-    <p>We did this thingy here :3 lol</p>
+<table>
+    <thead>
+        <tr>
+            <th>Version Name</th>
+            <th>Release Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr (click)="scroll(v0_1_0_alpha)">
+            <td>v0.1.0-alpha ★ Current</td>
+            <td>02.12.2026</td>
+        </tr>
+    </tbody>
+</table>
+
+<h2>Release Notes</h2>
+<fieldset #v0_1_0_alpha>
+    <legend>v0.1.0-alpha ★ 02.12.2026: Initial Alpha Release</legend>
+    <span>
+        The first alpha milestone of ENCORE, establishing the core concert logging loop,
+        curated visual theming, and authentication workflows.
+    </span>
+    <h3>Added</h3>
+    <ul>
+        <li>
+            Show Logging & Full CRUD Loop: Create, view, edit, and delete concert entries
+            (/log, /log/:id, /log/:id/edit) with headlining and supporting
+            artists, show titles, dates, venues, reviews, ratings, favorite moments, merch items, and cost breakdowns.
+        </li>
+        <li>
+            Curated Theme Engine: Added 18 curated dark and light color themes with live UI
+            previews, instant theme caching via localStorage, and an optional manual color builder toggle
+            in
+            Settings.
+        </li>
+        <li>
+            Gateway Overlay & Sneak-Peek Access: Implemented unified login and registration
+            with email provider autocomplete, plus public read-only previews on detail pages for logged-out visitors.
+        </li>
+        <li>
+            Responsive Navigation & Studio Info: Added a mobile-friendly navigation menu,
+            an early structural preview of the social Feed, and the About page featuring
+            OFF-BY-ONE.
+        </li>
+    </ul>
+</fieldset>
 } @else if (activeTab === 'roadmap') {
-    <h1>Roadmap</h1>
+<h1>Roadmap</h1>
 
-    <p>wayyyyyyy more features are on the way !!!</p>
+<p>Planned features and improvements on the way toward Beta:</p>
 }

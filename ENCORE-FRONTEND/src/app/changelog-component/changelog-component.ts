@@ -8,4 +8,9 @@ import { Component } from '@angular/core';
 })
 export class ChangelogComponent {
   activeTab: string = 'alpha'
+
+  scroll(element: HTMLElement): void {
+    console.log('Clicked scroll with:', element);
+    element?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
 }

@@ -7,7 +7,4 @@ import { Component } from '@angular/core';
   templateUrl: './about-component.html',
 })
 export class AboutComponent {
-  scroll(element: HTMLElement): void {
-    element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }
 }

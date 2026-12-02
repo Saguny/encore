@@ -578,3 +578,24 @@ fieldset legend {
     display: flex;
     justify-content: space-between;
 }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1em 0;
+    background-color: var(--background-color);
+    color: var(--secondary-color);
+}
+
+th,
+td {
+    padding: 0.5em;
+    text-align: left;
+    border: var(--border);
+}
+
+th {
+    background-color: var(--accent-color);
+    color: var(--background-color);
+    border-bottom: var(--border);
+}

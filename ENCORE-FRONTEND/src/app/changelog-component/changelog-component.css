@@ -1,0 +1,13 @@
+fieldset {
+    scroll-margin-top: 4.5rem;
+}
+
+tr {
+    cursor: pointer;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+tr:hover {
+    background-color: var(--secondary-color);
+    color: var(--background-color);
+}
