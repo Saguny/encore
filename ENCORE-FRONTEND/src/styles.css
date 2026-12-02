@@ -550,7 +550,6 @@ fieldset {
     padding: 0.5em;
     min-height: 3rem;
     border: var(--border-muted);
-    background-color: var(--background-color);
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
@@ -560,9 +559,9 @@ fieldset {
 
 fieldset legend {
     padding: 0.5em;
-    color: var(--secondary-color);
-    font-size: 1rem;
-    background-color: var(--muted-color);
+    margin-bottom: -0.5em;
+    color: var(--muted-color);
+    font-size: 1.5em;
 }
 
 .capsule {

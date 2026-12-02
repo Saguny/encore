@@ -1,0 +1,21 @@
+<div id="menu-container" [class.visible]="showMenu">
+    <fieldset class="menu-box">
+        <legend>Navigation</legend>
+        <a routerLink="/feed" (click)="setMenu(false)">Feed</a>
+        <a routerLink="/lists" (click)="setMenu(false)">Curated Lists</a>
+        <a routerLink="/discover" (click)="setMenu(false)">Discover</a>
+    </fieldset>
+    <fieldset class="menu-box">
+        @if (gateway.isLoggedIn()) {
+        <legend>{{ gateway.username() }}</legend>
+        <button (click)="setMenu(false)" routerLink="/profile"><span>Your Profile</span></button>
+        <button (click)="openCustomizationOverlay()"><span>Customization</span></button>
+        <button (click)="openSettingsOverlay()"><span>Settings</span></button>
+        <button (click)="logout()"><span>Logout</span></button>
+        } @else {
+        <legend>Account</legend>
+        <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
+        <button (click)="randomTheme()"><span>Random Theme</span></button>
+        }
+    </fieldset>
+</div>

@@ -112,19 +112,6 @@ footer {
     transform: rotate(-90deg);
 }
 
-#profile-submenu {
-    position: fixed;
-    right: 0.5rem;
-    top: 4.5rem;
-    min-width: 200px;
-    max-height: 85vh;
-    background-color: var(--background-color);
-    border: var(--border);
-    padding: 0.5em;
-    display: flex;
-    flex-direction: column;
-}
-
 .header-submenu {
     display: none;
 }

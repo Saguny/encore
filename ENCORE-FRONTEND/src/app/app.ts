@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
 import { ToastComponent } from './toast-component/toast-component';
+import { MenuComponent } from './menu-component/menu-component';
 import { OverlayService } from './services/overlay-service';
 import { CustomizationService } from './services/customization-service';
 import { VersionService } from './services/version-service';
@@ -11,7 +12,7 @@ import { GatewayService } from './services/gateway-service';
 import { ToastService } from './services/toast-service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent],
+  imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent, MenuComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -36,7 +37,11 @@ export class App implements OnInit {
 
   isLoggedIn: boolean = true;
   showScrollButton: boolean = false;
-  showProfileSubmenu: boolean = false;
+  showMenu: boolean = false;
+
+  toggleMenu(show?: boolean) {
+    this.showMenu = show !== undefined ? show : !this.showMenu;
+  }
 
   openGatewayOverlay() {
     this.overlay.showOverlay("gateway");
@@ -73,18 +78,6 @@ export class App implements OnInit {
         top: 0,
         behavior: 'smooth'
       });
-    }
-  }
-
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent) {
-    if (isPlatformBrowser(this.platformId)) {
-      const target = event.target as HTMLElement;
-      const clickedInside = target.closest('#profile-button') || target.closest('#profile-submenu');
-
-      if (!clickedInside) {
-        this.showProfileSubmenu = false;
-      }
     }
   }
 
