@@ -4,10 +4,8 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    gap: 1rem;
+    gap: 4rem;
     padding: 1rem;
-    width: 100vw;
-    height: 100vh;
     box-sizing: border-box;
     background-color: var(--accent-color);
     z-index: 900;
@@ -20,19 +18,49 @@
 }
 
 .menu-box {
-    margin-top: -1em;
-    flex: 1;
-    max-width: 25em;
-    height: 50%;
-    max-height: calc(100vh - 2rem);
+    display: block;
+    margin-top: 0;
+    min-width: 0;
+    padding: 0.5em 1em 1em;
     box-sizing: border-box;
-    padding: 1em;
-    overflow-y: auto;
-}
-
-fieldset {
     border: var(--border);
     border-color: var(--background-color);
+}
+
+.menu-box.navigation {
+    width: 15em;
+    max-width: 100%;
+}
+
+.menu-box.account {
+    width: 20em;
+    max-width: 100%;
+}
+
+.menu-box-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5em;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    padding-top: 0.25em;
+}
+
+.menu-box-body > * {
+    flex-shrink: 0;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.menu-box-body button {
+    width: 100%;
+}
+
+.user-info {
+    margin-bottom: 0.25em;
+    font-size: 1em;
 }
 
 legend {
@@ -43,13 +71,74 @@ legend {
 h1,
 span,
 a {
+    font-size: 1.25em;
     color: var(--background-color);
 }
 
-/* recolor buttons for overlay */
+a {
+    color: var(--background-color);
+}
 
-@media (max-width: 48rem) {
+a::after {
+    background-color: var(--background-color);
+}
+
+#menu-container button {
+    border: var(--border);
+    border-color: var(--background-color);
+    background-color: var(--background-color);
+    color: var(--accent-color);
+}
+
+#menu-container button span {
+    color: var(--accent-color);
+    font-size: 1rem;
+    transition: color 0.3s ease;
+}
+
+#menu-container button::after {
+    background: var(--accent-color);
+}
+
+#menu-container button:hover span {
+    color: var(--background-color);
+}
+
+#menu-container button:hover::after {
+    width: 100%;
+}
+
+.menu-box hr {
+    align-self: stretch;
+    width: 100%;
+    height: 2px;
+    border: none;
+    background-color: var(--background-color);
+    margin: 0;
+    transform: translateZ(0);
+}
+
+@media (max-width: 65rem) {
     #menu-container {
         flex-direction: column;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 1em;
+        padding-top: 5rem;
+        padding-bottom: 3rem;
+        overflow-y: auto;
+    }
+
+    .menu-box.navigation,
+    .menu-box.account {
+        flex-shrink: 0;
+        width: 100%;
+        max-width: 20rem;
+    }
+
+    .menu-box-body {
+        min-height: 0;
+        max-height: none;
+        overflow: visible;
     }
 }

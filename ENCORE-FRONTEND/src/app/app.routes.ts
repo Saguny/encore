@@ -1,13 +1,12 @@
 import { Routes } from '@angular/router';
-
-import { HomeComponent } from './home-component/home-component';
+import { AuthGuardService } from './services/authguard-service';
 import { LegalComponent } from './legal-component/legal-component'
 import { ProfileComponent } from './profile-component/profile-component';
+import { ProfileEditComponent } from './profile-edit-component/profile-edit-component';
 import { FeedComponent } from './feed-component/feed-component';
 import { ListsComponent } from './lists-component/lists-component';
 import { DiscoverComponent } from './discover-component/discover-component';
 import { LogComponent } from './log-component/log-component';
-import { AuthGuardService } from './services/authguard-service';
 import { ChangelogComponent } from './changelog-component/changelog-component';
 import { DocumentationComponent } from './documentation-component/documentation-component';
 import { AboutComponent } from './about-component/about-component';
@@ -20,7 +19,7 @@ export const routes: Routes = [
     {
         path: '',
         title: 'Home ★ ENCORE',
-        component: HomeComponent
+        component: FeedComponent
     },
     {
         path: 'legal',
@@ -46,6 +45,12 @@ export const routes: Routes = [
         path: 'user/:username',
         title: 'User ★ ENCORE',
         component: ProfileComponent
+    },
+    {
+        path: 'user/:username/edit',
+        title: 'Edit User ★ ENCORE',
+        component: ProfileEditComponent,
+        canActivate: [AuthGuardService]
     },
     {
         path: 'artist/:artistname',
@@ -90,18 +95,6 @@ export const routes: Routes = [
         path: 'list/:id/edit',
         title: 'Edit List ★ ENCORE',
         component: ListComponent,
-        canActivate: [AuthGuardService]
-    },
-    {
-        path: 'profile',
-        title: 'Profile ★ ENCORE',
-        component: ProfileComponent,
-        canActivate: [AuthGuardService]
-    },
-    {
-        path: 'feed',
-        title: 'Feed ★ ENCORE',
-        component: FeedComponent,
         canActivate: [AuthGuardService]
     },
     {

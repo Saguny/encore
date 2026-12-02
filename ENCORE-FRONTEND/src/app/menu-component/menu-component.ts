@@ -1,5 +1,7 @@
-import { Component, EventEmitter, Input, Output, HostListener } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, EventEmitter, Input, Output, HostListener, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { filter, map, startWith } from 'rxjs';
 import { GatewayService } from '../services/gateway-service';
 import { CustomizationService } from '../services/customization-service';
 import { OverlayService } from '../services/overlay-service';
@@ -11,6 +13,8 @@ import { OverlayService } from '../services/overlay-service';
   templateUrl: './menu-component.html',
 })
 export class MenuComponent {
+  private router = inject(Router);
+
   constructor(
     private overlay: OverlayService,
     private customization: CustomizationService,
@@ -19,6 +23,23 @@ export class MenuComponent {
 
   @Input() showMenu: boolean = false;
   @Output() showMenuChange = new EventEmitter<boolean>();
+
+  currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+      startWith(this.router.url)
+    ),
+    { initialValue: this.router.url }
+  );
+
+  isRoute(path: string, exact = false): boolean {
+    const cleanUrl = (this.currentUrl() ?? '').split(/[?#]/)[0];
+    if (exact) {
+      return cleanUrl === path;
+    }
+    return cleanUrl === path || cleanUrl.startsWith(`${path}/`);
+  }
 
   setMenu(value: boolean) {
     this.showMenu = value;
@@ -48,7 +69,7 @@ export class MenuComponent {
 
   @HostListener('document:keydown.escape')
   onEscHandler() {
-    if (this.overlay.current.show) {
+    if (!this.overlay.current.show) {
       this.setMenu(false);
     }
   }

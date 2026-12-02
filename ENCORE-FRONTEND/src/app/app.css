@@ -72,7 +72,7 @@ footer {
     padding: 0.5em;
     margin: 1.5em 0.5em 0.5em 0.5em;
     background-color: var(--background-color);
-    z-index: 999;
+    z-index: 899;
     display: block;
 }
 
@@ -121,17 +121,5 @@ footer {
         flex-direction: column;
         align-items: center;
         gap: 1em;
-    }
-
-    .header-nav {
-        display: none;
-    }
-
-    .header-action {
-        display: none;
-    }
-
-    .header-submenu {
-        display: initial;
     }
 }
