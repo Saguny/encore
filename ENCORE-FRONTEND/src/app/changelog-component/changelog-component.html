@@ -15,16 +15,16 @@
 <table>
     <thead>
         <tr>
-            <th>Version Name</th>
+            <th>Version</th>
             <th>Release Date</th>
         </tr>
     </thead>
     <tbody>
-        <tr (click)="scroll(v0_2_0)">
+        <tr class="link" (click)="scroll(v0_2_0)">
             <td>v0.2.x ★ Current</td>
             <td>04.12.2026</td>
         </tr>
-        <tr (click)="scroll(v0_1_0)">
+        <tr class="link" (click)="scroll(v0_1_0)">
             <td>v0.1.x</td>
             <td>02.12.2026</td>
         </tr>
@@ -96,5 +96,26 @@
 } @else if (activeTab === 'roadmap') {
 <h1>Roadmap</h1>
 
-<p>Planned features and improvements on the way toward Beta:</p>
+<p>Our planned features and improvements on the way toward the beta-development stage:</p>
+
+<table>
+    <thead>
+        <tr>
+            <th>Version</th>
+            <th>Content</th>
+            <th>Est. Release Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr (click)="scroll(v0_2_0)">
+            <td>v0.3.x</td>
+            <td>Fully Functional Festival Log Logic</td>
+            <td>04.12.2026</td>
+        </tr>
+        <tr (click)="scroll(v0_1_0)">
+            <td>v0.1.x</td>
+            <td>02.12.2026</td>
+        </tr>
+    </tbody>
+</table>
 }

@@ -598,3 +598,29 @@ th {
     color: var(--background-color);
     border-bottom: var(--border);
 }
+
+.title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-bottom: 1em;
+}
+
+.title h1,
+.title h2 {
+    margin: 0;
+}
+
+.title h1 {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.title h2 {
+    flex: 0 1 auto;
+    min-width: 0;
+    text-align: right;
+    font-size: 1.25em;
+}
