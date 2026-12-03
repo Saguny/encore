@@ -170,7 +170,7 @@
 }
 <br>
 <div class="action-row">
-    <button type="button" class="secondary" (click)="toggleActivePageShow()"><span>
+    <button type="button" class="secondary" (click)="toggleActivePageShow()" [disabled]="isSubmitting"><span>
             @if (activePageShow === 'essentials') {
             Edit Details
             } @else {

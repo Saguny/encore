@@ -8,7 +8,7 @@ import { CurationsComponent } from './curations-component/curations-component';
 import { DiscoverComponent } from './discover-component/discover-component';
 import { LogComponent } from './log-component/log-component';
 import { ChangelogComponent } from './changelog-component/changelog-component';
-import { DocumentationComponent } from './documentation-component/documentation-component';
+import { DocsComponent } from './docs-component/docs-component';
 import { AboutComponent } from './about-component/about-component';
 import { LogEntryComponent } from './log-entry-component/log-entry-component';
 import { ArtistComponent } from './artist-component/artist-component';
@@ -33,8 +33,8 @@ export const routes: Routes = [
     },
     {
         path: 'docs',
-        title: 'Documentation ★ ENCORE',
-        component: DocumentationComponent
+        title: 'Docs ★ ENCORE',
+        component: DocsComponent
     },
     {
         path: 'about',

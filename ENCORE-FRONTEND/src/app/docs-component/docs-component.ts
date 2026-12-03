@@ -3,7 +3,7 @@ import { Component } from '@angular/core';
 @Component({
   imports: [],
   selector: 'app-documentation-component',
-  styleUrl: './documentation-component.css',
-  templateUrl: './documentation-component.html',
+  styleUrl: './docs-component.css',
+  templateUrl: './docs-component.html',
 })
-export class DocumentationComponent {}
+export class DocsComponent {}
