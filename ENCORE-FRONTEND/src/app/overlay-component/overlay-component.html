@@ -63,86 +63,82 @@
         @if (activeTabCustomization === 'dark-mode') {
         <h2>Curated Dark Themes</h2>
         <div class="element-row customization">
-            <button (click)="changeTheme('royal')"
+            <button (click)="changeTheme('royal', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'gold'">
                 <span>Royal</span>
             </button>
-            <button (click)="changeTheme('dragonfruit')"
+            <button (click)="changeTheme('dragonfruit', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'forest-green' || selectedAccentColor !== 'magenta'">
                 <span>Dragonfruit</span>
             </button>
-            <button (click)="changeTheme('phoenix')"
+            <button (click)="changeTheme('phoenix', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'oxblood-red' || selectedAccentColor !== 'gold'">
                 <span>Phoenix</span>
             </button>
-            <button (click)="changeTheme('vapor')"
+            <button (click)="changeTheme('arcade', 'dark')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'magenta'">
+                <span>Arcade</span>
+            </button>
+            <button (click)="changeTheme('orchid', 'dark')"
+                [class.secondary]="selectedBackgroundColor !== 'velvet-plum' || selectedAccentColor !== 'cyan'">
+                <span>Orchid</span>
+            </button>
+            <button (click)="changeTheme('volt', 'dark')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'lime'">
+                <span>Volt</span>
+            </button>
+            <button (click)="changeTheme('vapor', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'orchid-purple' || selectedAccentColor !== 'cyan'">
                 <span>Vapor</span>
             </button>
-            <button (click)="changeTheme('cobalt')"
+            <button (click)="changeTheme('cobalt', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'forest-green' || selectedAccentColor !== 'lavender'">
                 <span>Cobalt</span>
             </button>
-            <button (click)="changeTheme('onyx')"
+            <button (click)="changeTheme('onyx', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'void-black' || selectedAccentColor !== 'white'">
                 <span>Onyx</span>
             </button>
-            <!--
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Dark #1</span>
-            </button>
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Dark #2</span>
-            </button>
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Dark #3</span>
-            </button>
-            -->
         </div>
         } @else {
         <h2>Curated Light Themes</h2>
         <div class="element-row customization">
-            <button (click)="changeTheme('copper')"
+            <button (click)="changeTheme('copper', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'mint-green' || selectedAccentColor !== 'rust'">
                 <span>Copper</span>
             </button>
-            <button (click)="changeTheme('warpstar')"
+            <button (click)="changeTheme('warpstar', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'digital-blue' || selectedAccentColor !== 'black'">
                 <span>Warpstar</span>
             </button>
-            <button (click)="changeTheme('citrus')"
+            <button (click)="changeTheme('citrus', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow' || selectedAccentColor !== 'emerald'">
                 <span>Citrus</span>
             </button>
-            <button (click)="changeTheme('berry')"
+            <button (click)="changeTheme('pixie', 'light')"
+                [class.secondary]="selectedBackgroundColor !== 'cyber-purple' || selectedAccentColor !== 'emerald'">
+                <span>Pixie</span>
+            </button>
+            <button (click)="changeTheme('lanyard', 'light')"
+                [class.secondary]="selectedBackgroundColor !== 'carmine-red' || selectedAccentColor !== 'navy'">
+                <span>Lanyard</span>
+            </button>
+            <button (click)="changeTheme('sunburst', 'light')"
+                [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow' || selectedAccentColor !== 'rust'">
+                <span>Sunburst</span>
+            </button>
+            <button (click)="changeTheme('berry', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'carmine-red' || selectedAccentColor !== 'indigo'">
                 <span>Berry</span>
             </button>
-            <button (click)="changeTheme('lagoon')"
+            <button (click)="changeTheme('lagoon', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'mint-green' || selectedAccentColor !== 'navy'">
                 <span>Lagoon</span>
             </button>
-            <button (click)="changeTheme('quartz')"
-                [class.secondary]="selectedBackgroundColor !== 'snow-white' || selectedAccentColor !== 'black'">
+            <button (click)="changeTheme('quartz', 'light')"
+                [class.secondary]="selectedBackgroundColor !== 'snow-white' || selectedAccentColor !==   'black'">
                 <span>Quartz</span>
             </button>
-            <!--
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Light #1</span>
-            </button>
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Light #2</span>
-            </button>
-            <button (click)="changeTheme('')"
-                [class.secondary]="selectedBackgroundColor !== '' || selectedAccentColor !== ''">
-                <span>New Light #3</span>
-            </button>
-            -->
         </div>
         }
         } @else {

@@ -75,8 +75,8 @@ export class OverlayComponent implements OnInit {
     this.customization.setBackgroundColor(backgroundColor, false, true);
   }
 
-  changeTheme(name: string) {
-    this.customization.applyCuratedTheme(name, true);
+  changeTheme(name: string, mode: string) {
+    this.customization.applyCuratedTheme(name, mode);
   }
 
   changeCustomization() {

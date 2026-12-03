@@ -151,31 +151,67 @@ export class CustomizationService {
     }
   }
 
-  applyCuratedTheme(name: string, save = true) {
-    if (name === "royal") {
-      this.applyTheme("midnight-blue", "gold", save);
-    } else if (name === "dragonfruit") {
-      this.applyTheme("forest-green", "magenta", save);
-    } else if (name === "phoenix") {
-      this.applyTheme("oxblood-red", "gold", save);
-    } else if (name === "vapor") {
-      this.applyTheme("orchid-purple", "cyan", save);
-    } else if (name === "cobalt") {
-      this.applyTheme("forest-green", "lavender", save);
-    } else if (name === "quartz") {
-      this.applyTheme("snow-white", "black", save);
-    } else if (name === "copper") {
-      this.applyTheme("mint-green", "rust", save);
-    } else if (name === "warpstar") {
-      this.applyTheme("digital-blue", "black", save);
-    } else if (name === "citrus") {
-      this.applyTheme("sunrise-yellow", "emerald", save);
-    } else if (name === "berry") {
-      this.applyTheme("carmine-red", "indigo", save);
-    } else if (name === "lagoon") {
-      this.applyTheme("mint-green", "navy", save);
+  applyCuratedTheme(name: string, mode: string) {
+    if (mode === "dark") {
+      switch (name) {
+        case "royal":
+          this.applyTheme("midnight-blue", "gold");
+          break;
+        case "dragonfruit":
+          this.applyTheme("forest-green", "magenta");
+          break;
+        case "phoenix":
+          this.applyTheme("oxblood-red", "gold");
+          break;
+        case "arcade":
+          this.applyTheme("midnight-blue", "magenta");
+          break;
+        case "orchid":
+          this.applyTheme("velvet-plum", "cyan");
+          break;
+        case "volt":
+          this.applyTheme("midnight-blue", "lime");
+          break;
+        case "vapor":
+          this.applyTheme("orchid-purple", "cyan");
+          break;
+        case "cobalt":
+          this.applyTheme("forest-green", "lavender");
+          break;
+        case "onyx":
+          this.applyTheme("void-black", "white");
+          break;
+      }
     } else {
-      this.applyTheme("void-black", "white", save);
+      switch (name) {
+        case "copper":
+          this.applyTheme("mint-green", "rust");
+          break;
+        case "warpstar":
+          this.applyTheme("digital-blue", "black");
+          break;
+        case "citrus":
+          this.applyTheme("sunrise-yellow", "emerald");
+          break;
+        case "pixie":
+          this.applyTheme("cyber-purple", "emerald");
+          break;
+        case "lanyard":
+          this.applyTheme("carmine-red", "navy");
+          break;
+        case "sunburst":
+          this.applyTheme("sunrise-yellow", "rust");
+          break;
+        case "berry":
+          this.applyTheme("carmine-red", "indigo");
+          break;
+        case "lagoon":
+          this.applyTheme("mint-green", "navy");
+          break;
+        case "quartz":
+          this.applyTheme("snow-white", "black");
+          break;
+      }
     }
   }
 }
