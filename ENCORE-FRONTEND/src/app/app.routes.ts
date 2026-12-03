@@ -3,8 +3,8 @@ import { AuthGuardService } from './services/authguard-service';
 import { LegalComponent } from './legal-component/legal-component'
 import { ProfileComponent } from './profile-component/profile-component';
 import { ProfileEditComponent } from './profile-edit-component/profile-edit-component';
-import { FeedComponent } from './feed-component/feed-component';
-import { ListsComponent } from './lists-component/lists-component';
+import { HomeComponent } from './home-component/home-component';
+import { CurationsComponent } from './curations-component/curations-component';
 import { DiscoverComponent } from './discover-component/discover-component';
 import { LogComponent } from './log-component/log-component';
 import { ChangelogComponent } from './changelog-component/changelog-component';
@@ -19,7 +19,7 @@ export const routes: Routes = [
     {
         path: '',
         title: 'Home ★ ENCORE',
-        component: FeedComponent
+        component: HomeComponent
     },
     {
         path: 'legal',
@@ -58,7 +58,7 @@ export const routes: Routes = [
         component: ArtistComponent
     },
     {
-        path: 'log',
+        path: 'log/new',
         title: 'Log ★ ENCORE',
         component: LogComponent,
         canActivate: [AuthGuardService],
@@ -75,13 +75,13 @@ export const routes: Routes = [
         canActivate: [AuthGuardService],
     },
     {
-        path: 'lists',
-        title: 'Lists ★ ENCORE',
-        component: ListsComponent,
+        path: 'curations',
+        title: 'Curations ★ ENCORE',
+        component: CurationsComponent,
         canActivate: [AuthGuardService]
     },
     {
-        path: 'list',
+        path: 'list/new',
         title: 'List ★ ENCORE',
         component: ListComponent,
         canActivate: [AuthGuardService]

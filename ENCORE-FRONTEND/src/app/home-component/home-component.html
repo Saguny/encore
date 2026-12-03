@@ -1,4 +1,5 @@
-<h1>Welcome back, {{ username }}!</h1>
+@if (gateway.isLoggedIn()) {
+<h1>Welcome back, {{ gateway.username() }}!</h1>
 <fieldset>
     <legend>Recent activities from friends</legend>
     <div class="artist-grid">
@@ -68,3 +69,6 @@
         </a>
     </div>
 </fieldset>
+} @else {
+<h1>Welcome to Encore!</h1>
+}
