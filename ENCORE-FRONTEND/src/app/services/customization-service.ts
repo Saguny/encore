@@ -3,7 +3,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 import { ToastService } from './toast-service';
 
-export type BackgroundColor = "orchid-purple" | "midnight-blue" | "forest-green" | "velvet-plum" | "oxblood-red" | "void-black" | "cyber-purple" | "digital-blue" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
+export type BackgroundColor = "midnight-blue" | "orchid-purple" | "forest-green" | "velvet-plum" | "oxblood-red" | "void-black" | "digital-blue" | "cyber-purple" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
 export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white" | "wine" | "plum" | "emerald" | "indigo" | "navy" | "rust" | "black";
 
 @Injectable({
@@ -15,8 +15,8 @@ export class CustomizationService {
   private document = inject(DOCUMENT);
   private onThemeChange?: (patch: { background_color?: BackgroundColor; accent_color?: AccentColor }) => void;
 
-  backgroundColorsDark: BackgroundColor[] = ["orchid-purple", "midnight-blue", "forest-green", "velvet-plum", "oxblood-red", "void-black"];
-  backgroundColorsLight: BackgroundColor[] = ["cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
+  backgroundColorsDark: BackgroundColor[] = ["midnight-blue", "orchid-purple", "forest-green", "velvet-plum", "oxblood-red", "void-black"];
+  backgroundColorsLight: BackgroundColor[] = ["digital-blue", "cyber-purple", "mint-green", "sunrise-yellow", "carmine-red", "snow-white"];
 
   accentColorsLight: AccentColor[] = ["magenta", "lavender", "cyan", "gold", "lime", "white"];
   accentColorsDark: AccentColor[] = ["wine", "emerald", "indigo", "navy", "rust", "black"];
@@ -71,7 +71,7 @@ export class CustomizationService {
         this.toast.showToast("info", "Colors adjusted for readability");
       }
     } else if (this.backgroundColorsLight.includes(backgroundColor) && this.accentColorsLight.includes(accentColor)) {
-      accentColor = 'wine';
+      accentColor = 'rust';
       if (!random) {
         this.toast.showToast("info", "Colors adjusted for readability");
       }
@@ -92,19 +92,19 @@ export class CustomizationService {
     if (raw && (this.backgroundColorsDark.includes(raw) || this.backgroundColorsLight.includes(raw))) {
       return raw;
     }
-    return "orchid-purple";
+    return "midnight-blue";
   }
 
   setAccentColor(accentColor: AccentColor, random = false, saveToBackend = false) {
     let backgroundColor = this.getBackgroundColor();
 
     if (this.accentColorsLight.includes(accentColor) && this.backgroundColorsLight.includes(backgroundColor)) {
-      backgroundColor = 'orchid-purple';
+      backgroundColor = 'midnight-blue';
       if (!random) {
         this.toast.showToast("info", "Colors adjusted for readability");
       }
     } else if (this.accentColorsDark.includes(accentColor) && this.backgroundColorsDark.includes(backgroundColor)) {
-      backgroundColor = 'cyber-purple';
+      backgroundColor = 'digital-blue';
       if (!random) {
         this.toast.showToast("info", "Colors adjusted for readability");
       }

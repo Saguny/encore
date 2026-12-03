@@ -63,6 +63,10 @@
         @if (activeTabCustomization === 'dark-mode') {
         <h2>Curated Dark Themes</h2>
         <div class="element-row customization">
+            <button (click)="changeTheme('arcade', 'dark')"
+                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'magenta'">
+                <span>Arcade</span>
+            </button>
             <button (click)="changeTheme('royal', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'gold'">
                 <span>Royal</span>
@@ -74,10 +78,6 @@
             <button (click)="changeTheme('phoenix', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'oxblood-red' || selectedAccentColor !== 'gold'">
                 <span>Phoenix</span>
-            </button>
-            <button (click)="changeTheme('arcade', 'dark')"
-                [class.secondary]="selectedBackgroundColor !== 'midnight-blue' || selectedAccentColor !== 'magenta'">
-                <span>Arcade</span>
             </button>
             <button (click)="changeTheme('orchid', 'dark')"
                 [class.secondary]="selectedBackgroundColor !== 'velvet-plum' || selectedAccentColor !== 'cyan'">
@@ -145,10 +145,10 @@
         @if (activeTabCustomization === 'dark-mode') {
         <h2>Dark Background Colors</h2>
         <div class="element-row customization">
-            <button (click)="changeBackgroundColor('orchid-purple')"
-                [class.secondary]="selectedBackgroundColor !== 'orchid-purple'"><span>Orchid Purple</span></button>
             <button (click)="changeBackgroundColor('midnight-blue')"
                 [class.secondary]="selectedBackgroundColor !== 'midnight-blue'"><span>Midnight Blue</span></button>
+            <button (click)="changeBackgroundColor('orchid-purple')"
+                [class.secondary]="selectedBackgroundColor !== 'orchid-purple'"><span>Orchid Purple</span></button>
             <button (click)="changeBackgroundColor('forest-green')"
                 [class.secondary]="selectedBackgroundColor !== 'forest-green'"><span>Forest Green</span></button>
             <button (click)="changeBackgroundColor('velvet-plum')"
@@ -176,10 +176,10 @@
         } @else if (activeTabCustomization === 'light-mode') {
         <h2>Light Background Colors</h2>
         <div class="element-row customization">
-            <button (click)="changeBackgroundColor('cyber-purple')"
-                [class.secondary]="selectedBackgroundColor !== 'cyber-purple'"><span>Cyber Purple</span></button>
             <button (click)="changeBackgroundColor('digital-blue')"
                 [class.secondary]="selectedBackgroundColor !== 'digital-blue'"><span>Digital Blue</span></button>
+            <button (click)="changeBackgroundColor('cyber-purple')"
+                [class.secondary]="selectedBackgroundColor !== 'cyber-purple'"><span>Cyber Purple</span></button>
             <button (click)="changeBackgroundColor('mint-green')"
                 [class.secondary]="selectedBackgroundColor !== 'mint-green'"><span>Mint Green</span></button>
             <button (click)="changeBackgroundColor('sunrise-yellow')"
@@ -191,6 +191,8 @@
         </div>
         <h2>Dark Accent Colors</h2>
         <div class="element-row customization">
+            <button (click)="changeAccentColor('rust')"
+                [class.secondary]="selectedAccentColor !== 'rust'"><span>Rust</span></button>
             <button (click)="changeAccentColor('wine')"
                 [class.secondary]="selectedAccentColor !== 'wine'"><span>Wine</span></button>
             <button (click)="changeAccentColor('emerald')"
@@ -199,8 +201,6 @@
                 [class.secondary]="selectedAccentColor !== 'indigo'"><span>Indigo</span></button>
             <button (click)="changeAccentColor('navy')"
                 [class.secondary]="selectedAccentColor !== 'navy'"><span>Navy</span></button>
-            <button (click)="changeAccentColor('rust')"
-                [class.secondary]="selectedAccentColor !== 'rust'"><span>Rust</span></button>
             <button (click)="changeAccentColor('black')"
                 [class.secondary]="selectedAccentColor !== 'black'"><span>Black</span></button>
         </div>
