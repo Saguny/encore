@@ -10,6 +10,9 @@
             <a routerLink="/discover" [class.active]="isRoute('/discover')" (click)="setMenu(false)">
                 @if (isRoute('/discover')) { ★ }Discover</a>
             <hr>
+            } @else {
+                <a routerLink="/" [class.active]="isRoute('/')" (click)="setMenu(false)">
+                @if (isRoute('/')) { ★ }Home</a>
             }
             <a routerLink="/docs" [class.active]="isRoute('/docs')" (click)="setMenu(false)">
                 @if (isRoute('/docs')) { ★ }Docs</a>
