@@ -5,6 +5,7 @@ import { catchError, finalize, map, switchMap, takeUntil, tap } from 'rxjs/opera
 import { LogEntryArtist, LogEntryDetail, LogService, MerchItem } from '../services/log-service';
 import { GatewayService } from '../services/gateway-service';
 import { ToastService } from '../services/toast-service';
+import { OverlayService } from '../services/overlay-service';
 
 export type ResolvedArtist = {
   id: number | null;
@@ -19,13 +20,14 @@ export type ResolvedArtist = {
   styleUrl: './log-entry-component.css',
 })
 export class LogEntryComponent implements OnInit, OnDestroy {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly logs = inject(LogService);
-  private readonly gateway = inject(GatewayService);
-  private readonly toast = inject(ToastService);
-  private readonly cdr = inject(ChangeDetectorRef);
-  private readonly destroy$ = new Subject<void>();
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private logs = inject(LogService);
+  private gateway = inject(GatewayService);
+  private toast = inject(ToastService);
+  private overlay = inject(OverlayService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroy$ = new Subject<void>();
 
   entry: LogEntryDetail | null = null;
   resolvedHeadliners: ResolvedArtist[] = [];
@@ -391,7 +393,16 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     this.router.navigate(['/log', this.entry.id, 'edit']);
   }
 
-  deleteEntry(): void {
+  async deleteEntry() {
+    const confirmed = await this.overlay.confirm(
+      'Are you sure you want to delete this log entry? This action cannot be undone.',
+      { confirmText: 'Delete Log', cancelText: 'Cancel' }
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     if (!this.entry || !this.canManageEntry || this.isDeleting) return;
     this.isDeleting = true;
     const logId = this.entry.id;

@@ -12,7 +12,6 @@ export type OverlayType =
     | 'settings'
     | 'passwordReset'
     | 'emailVerification'
-    | 'failedLoad'
     | 'debug';
 
 export interface OverlayState {
@@ -20,6 +19,7 @@ export interface OverlayState {
     type: OverlayType;
     message?: string | null;
     link?: string | null;
+    profile?: string | null;
 }
 
 export interface ConfirmOptions {
@@ -40,6 +40,8 @@ export class OverlayService {
     private confirmSubject = new BehaviorSubject<ConfirmState>({
         open: false,
         message: '',
+        confirmText: 'Confirm',
+        cancelText: 'Cancel',
     });
     public confirm$ = this.confirmSubject.asObservable();
 
@@ -48,13 +50,15 @@ export class OverlayService {
     showOverlay(
         type: OverlayType,
         message?: string,
-        link?: string
+        link?: string,
+        profile?: string
     ) {
         this.stateSubject.next({
             show: true,
             type,
             message,
-            link
+            link,
+            profile
         });
     }
 

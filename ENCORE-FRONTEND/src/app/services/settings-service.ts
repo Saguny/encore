@@ -4,7 +4,7 @@ import { ToastService } from './toast-service';
 import { BehaviorSubject } from 'rxjs';
 
 export type CustomizationType = "themes" | "custom";
-export type DecimalSeperator = "comma" | "point";
+export type DecimalSeparator = "comma" | "point";
 export type CurrencyCode = "EUR" | "USD" | "GBP" | "CHF" | "SEK" | "NOK" | "PLN" | "CAD" | "AUD" | "BRL" | "JPY" | "CNY" | "KRW" | "SGD" | "INR";
 
 @Service()
@@ -13,28 +13,28 @@ export class SettingsService {
     private platformId = inject(PLATFORM_ID);
 
     customizationType: CustomizationType[] = ["themes", "custom"];
-    decimalSeperator: DecimalSeperator[] = ["comma", "point"];
+    decimalSeparator: DecimalSeparator[] = ["comma", "point"];
     currencyCode: CurrencyCode[] = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "PLN", "CAD", "AUD", "BRL", "JPY", "CNY", "KRW", "SGD", "INR"];
 
     currentCustomizationTypeSubject = new BehaviorSubject<CustomizationType>("themes");
-    currentDecimalSeperatorSubject = new BehaviorSubject<DecimalSeperator>("comma");
+    currentDecimalSeparatorSubject = new BehaviorSubject<DecimalSeparator>("comma");
     currentCurrencyCodeSubject = new BehaviorSubject<CurrencyCode>("EUR");
 
     currentCustomizationType$ = this.currentCustomizationTypeSubject.asObservable();
-    currentDecimalSeperator$ = this.currentDecimalSeperatorSubject.asObservable();
+    currentDecimalSeparator$ = this.currentDecimalSeparatorSubject.asObservable();
     currentCurrencyCode$ = this.currentCurrencyCodeSubject.asObservable();
 
     loadSettings() {
         if (isPlatformBrowser(this.platformId)) {
             const savedCustomizationType = localStorage.getItem("customization-type");
-            const savedDecimalSeperator = localStorage.getItem("decimal-seperator");
+            const savedDecimalSeparator = localStorage.getItem("decimal-separator");
             const savedCurrencyCode = localStorage.getItem("currency-code");
 
             if (savedCustomizationType) {
                 this.setCustomizationType(this.sanitizeCustomizationType(savedCustomizationType), false);
             }
-            if (savedDecimalSeperator) {
-                this.setDecimalSeperator(this.sanitizeDecimalSeperator(savedDecimalSeperator), false);
+            if (savedDecimalSeparator) {
+                this.setDecimalSeparator(this.sanitizeDecimalSeparator(savedDecimalSeparator), false);
             }
             if (savedCurrencyCode) {
                 this.setCurrencyCode(this.sanitizeCurrencyCode(savedCurrencyCode), false);
@@ -44,7 +44,7 @@ export class SettingsService {
 
     resetSettings() {
         this.setCustomizationType("themes", false);
-        this.setDecimalSeperator("comma", false);
+        this.setDecimalSeparator("comma", false);
         this.setCurrencyCode("EUR", false);
     }
 
@@ -72,24 +72,24 @@ export class SettingsService {
         }
     }
 
-    setDecimalSeperator(decimalSeperator: DecimalSeperator, showToast = true) {
-        this.currentDecimalSeperatorSubject.next(decimalSeperator);
+    setDecimalSeparator(decimalSeparator: DecimalSeparator, showToast = true) {
+        this.currentDecimalSeparatorSubject.next(decimalSeparator);
 
         if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem("decimal-seperator", decimalSeperator);
+            localStorage.setItem("decimal-separator", decimalSeparator);
         }
 
         if (showToast) {
-            this.toast.showToast("success", `Changed Decimal Seperator to '${decimalSeperator}'`);
+            this.toast.showToast("success", `Changed Decimal Separator to '${decimalSeparator}'`);
         }
     }
 
-    getDecimalSeperator(): DecimalSeperator {
-        return this.currentDecimalSeperatorSubject.value;
+    getDecimalSeparator(): DecimalSeparator {
+        return this.currentDecimalSeparatorSubject.value;
     }
 
-    sanitizeDecimalSeperator(raw: any | null): DecimalSeperator {
-        if (raw && this.decimalSeperator.includes(raw)) {
+    sanitizeDecimalSeparator(raw: any | null): DecimalSeparator {
+        if (raw && this.decimalSeparator.includes(raw)) {
             return raw;
         } else {
             return "comma";

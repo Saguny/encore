@@ -1,12 +1,12 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
-import { OverlayService, OverlayState } from '../services/overlay-service';
+import { OverlayService, OverlayState, ConfirmState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
 import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
-import { SettingsService, CustomizationType, CurrencyCode, DecimalSeperator } from '../services/settings-service';
+import { SettingsService, CustomizationType, CurrencyCode, DecimalSeparator } from '../services/settings-service';
 
 @Component({
   imports: [CommonModule, FormsModule, DropdownComponent],
@@ -16,7 +16,7 @@ import { SettingsService, CustomizationType, CurrencyCode, DecimalSeperator } fr
 })
 export class OverlayComponent implements OnInit {
   constructor(
-    private overlay: OverlayService,
+    public overlay: OverlayService,
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
     private customization: CustomizationService,
@@ -27,6 +27,7 @@ export class OverlayComponent implements OnInit {
   ) { }
 
   overlayState: OverlayState = { show: false, type: 'idle' };
+  confirmState: ConfirmState = { open: false, message: '', confirmText: 'Confirm', cancelText: 'Cancel' };
 
   activeTabGateway: string = 'login';
   activeTabCustomization: string = 'dark-mode';
@@ -37,9 +38,9 @@ export class OverlayComponent implements OnInit {
   selectedBackgroundColor: BackgroundColor = 'void-black';
 
   selectedCustomizationType: CustomizationType = 'themes';
-  selectedDecimalSeperator: DecimalSeperator = 'comma';
+  selectedDecimalSeparator: DecimalSeparator = 'comma';
   selectedCurrencyCode: CurrencyCode = 'EUR';
-  
+
   readonly currencyCodes: CurrencyCode[] = [
     'EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'PLN', 'CAD',
     'AUD', 'BRL', 'JPY', 'CNY', 'KRW', 'SGD', 'INR'
@@ -57,11 +58,13 @@ export class OverlayComponent implements OnInit {
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
       this.overlayState = state;
+      this.updateBodyScrollLock();
+      this.cdr.detectChanges();
+    });
 
-      if (isPlatformBrowser(this.platformId)) {
-        this.renderer.setStyle(document.body, 'overflow', state.show ? 'hidden' : '');
-      }
-
+    this.overlay.confirm$.subscribe(state => {
+      this.confirmState = state;
+      this.updateBodyScrollLock();
       this.cdr.detectChanges();
     });
 
@@ -72,8 +75,15 @@ export class OverlayComponent implements OnInit {
     this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
 
     this.settings.currentCustomizationType$.subscribe(v => this.selectedCustomizationType = v);
-    this.settings.currentDecimalSeperator$.subscribe(v => this.selectedDecimalSeperator = v);
+    this.settings.currentDecimalSeparator$.subscribe(v => this.selectedDecimalSeparator = v);
     this.settings.currentCurrencyCode$.subscribe(v => this.selectedCurrencyCode = v);
+  }
+
+  private updateBodyScrollLock() {
+    if (isPlatformBrowser(this.platformId)) {
+      const shouldLock = this.overlayState.show || this.confirmState.open;
+      this.renderer.setStyle(document.body, 'overflow', shouldLock ? 'hidden' : '');
+    }
   }
 
   changeAccentColor(accentColor: AccentColor) {
@@ -96,11 +106,11 @@ export class OverlayComponent implements OnInit {
     }
   }
 
-  changeDecimalSeperator() {
-    if (this.selectedDecimalSeperator === 'comma') {
-      this.settings.setDecimalSeperator('point');
+  changeDecimalSeparator() {
+    if (this.selectedDecimalSeparator === 'comma') {
+      this.settings.setDecimalSeparator('point');
     } else {
-      this.settings.setDecimalSeperator('comma');
+      this.settings.setDecimalSeparator('comma');
     }
   }
 
@@ -108,7 +118,15 @@ export class OverlayComponent implements OnInit {
     this.settings.setCurrencyCode(currencyCode);
   }
 
-  resetSettings() {
+  async resetSettings() {
+    const confirmed = await this.overlay.confirm(
+      'Reset all settings to their default values?',
+      { confirmText: 'Reset all', cancelText: 'Cancel' }
+    );
+    if (!confirmed) {
+      return;
+    }
+
     this.settings.resetSettings();
     this.toast.showToast('success', 'Settings reset to default');
   }
@@ -199,6 +217,10 @@ export class OverlayComponent implements OnInit {
 
   @HostListener('document:keydown', ['$event'])
   onGlobalKeydown(event: KeyboardEvent) {
+    if (this.confirmState.open) {
+      return;
+    }
+
     if (this.overlayState.show && this.overlayState.type === "search") {
       if (event.key === "/" && document.activeElement?.id !== 'search-input') {
         this.searchInput = "/";
@@ -210,6 +232,10 @@ export class OverlayComponent implements OnInit {
 
   @HostListener("document:keydown.enter", ["$event"])
   onEnterHandler(event: Event) {
+    if (this.confirmState.open) {
+      return;
+    }
+
     if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
       event.preventDefault();
       this.login();
@@ -242,6 +268,11 @@ export class OverlayComponent implements OnInit {
 
   @HostListener('document:keydown.escape')
   onEscHandler() {
+    if (this.confirmState.open) {
+      this.overlay.resolveConfirm(false);
+      return;
+    }
+
     if (this.overlayState.show) {
       this.close();
     }
@@ -309,7 +340,15 @@ export class OverlayComponent implements OnInit {
     await navigator.clipboard.writeText(text);
   }
 
-  clearData() {
+  async clearData() {
+    const confirmed = await this.overlay.confirm(
+      'This will log you out, reset settings, and clear local/session storage. Do you want to proceed?',
+      { confirmText: 'Clear Data', cancelText: 'Cancel' }
+    );
+    if (!confirmed) {
+      return;
+    }
+
     this.gateway.logout();
     this.settings.resetSettings();
 

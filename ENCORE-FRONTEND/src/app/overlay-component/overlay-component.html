@@ -405,3 +405,20 @@
     }
 </div>
 }
+
+@if (confirmState.open) {
+<div class="confirm-backdrop" (click)="overlay.resolveConfirm(false)">
+    <div id="confirm-overlay" class="overlay confirm-dialog" (click)="$event.stopPropagation()">
+        <h1>Confirm</h1>
+        <p>{{ confirmState.message }}</p>
+        <div class="action-row">
+            <button class="secondary" (click)="overlay.resolveConfirm(false)">
+                <span>{{ confirmState.cancelText || 'Cancel' }}</span>
+            </button>
+            <button (click)="overlay.resolveConfirm(true)">
+                <span>{{ confirmState.confirmText || 'Confirm' }}</span>
+            </button>
+        </div>
+    </div>
+</div>
+}

@@ -24,6 +24,25 @@
   box-sizing: border-box;
 }
 
+.confirm-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  z-index: 10010;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.confirm-dialog {
+  z-index: 10011;
+  max-width: 420px;
+  width: 85vw;
+}
+
 .action-row {
   padding-top: 1.5em;
   flex-direction: row;
