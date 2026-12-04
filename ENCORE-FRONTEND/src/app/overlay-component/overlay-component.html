@@ -385,7 +385,7 @@
         </div>
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
-            <button><span>Reset all</span></button>
+            <button (click)="resetSettings()"><span>Reset all</span></button>
         </div>
     </div>
     } @else if (overlayState.type === "debug") {

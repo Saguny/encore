@@ -11,8 +11,9 @@
                 @if (isRoute('/discover')) { ★ }Discover</a>
             <hr>
             } @else {
-                <a routerLink="/" [class.active]="isRoute('/')" (click)="setMenu(false)">
+            <a routerLink="/" [class.active]="isRoute('/')" (click)="setMenu(false)">
                 @if (isRoute('/')) { ★ }Home</a>
+                <hr>
             }
             <a routerLink="/docs" [class.active]="isRoute('/docs')" (click)="setMenu(false)">
                 @if (isRoute('/docs')) { ★ }Docs</a>
@@ -44,6 +45,7 @@
             } @else {
             <span class="info">To unlock all features, please login or register.</span>
             <button (click)="openGatewayOverlay()"><span>Login / Register</span></button>
+            <button (click)="openSettingsOverlay()"><span>Settings</span></button>
             <button (click)="randomTheme()"><span>Random Theme</span></button>
             }
         </div>

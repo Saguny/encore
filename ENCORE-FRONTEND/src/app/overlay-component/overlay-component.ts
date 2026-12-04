@@ -108,6 +108,11 @@ export class OverlayComponent implements OnInit {
     this.settings.setCurrencyCode(currencyCode);
   }
 
+  resetSettings() {
+    this.settings.resetSettings();
+    this.toast.showToast('success', 'Settings reset to default');
+  }
+
   close() {
     if (this.overlayState.type === 'gateway') {
       this.clearForm();
@@ -305,7 +310,14 @@ export class OverlayComponent implements OnInit {
   }
 
   clearData() {
-    this.gateway.cleanupLocalState();
+    this.gateway.logout();
+    this.settings.resetSettings();
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.clear();
+      sessionStorage.clear();
+    }
+
     this.toast.showToast("success", "Data cleared");
     this.overlay.hideOverlay();
   }

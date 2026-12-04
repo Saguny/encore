@@ -42,6 +42,12 @@ export class SettingsService {
         }
     }
 
+    resetSettings() {
+        this.setCustomizationType("themes", false);
+        this.setDecimalSeperator("comma", false);
+        this.setCurrencyCode("EUR", false);
+    }
+
     setCustomizationType(customizationType: CustomizationType, showToast = true) {
         this.currentCustomizationTypeSubject.next(customizationType);
 
