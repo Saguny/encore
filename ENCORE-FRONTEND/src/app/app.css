@@ -26,11 +26,8 @@ header {
     display: block;
 }
 
-#header-links {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 2em;
+header a {
+    color: var(--accent-color);
 }
 
 #header-content {
@@ -74,6 +71,14 @@ footer {
     background-color: var(--background-color);
     z-index: 899;
     display: block;
+}
+
+footer a {
+    color: var(--accent-color);
+}
+
+footer a::after {
+    background-color: var(--accent-color);
 }
 
 #footer-content {

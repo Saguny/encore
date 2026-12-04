@@ -1,14 +1,11 @@
 <header>
   <div id="header-content">
-    <div id="header-links">
-      <a routerLink="/" class="encore" (click)="toggleMenu(false)">ENCORE</a>
-    </div>
+    <a routerLink="/" class="encore" (click)="toggleMenu(false)">ENCORE</a>
     <div>
       <div class="element-row">
         @if (gateway.isLoggedIn()) {
         <button class="secondary" (click)="openSearchOverlay()"><span>Search</span></button>
-        <button class="secondary" routerLink="/log/new"
-          (click)="toggleMenu(false)"><span>Log</span></button>
+        <button class="secondary" routerLink="/log/new" (click)="toggleMenu(false)"><span>Log</span></button>
         } @else {
         <button class="secondary" (click)="openGatewayOverlay()"><span>Login / Register</span></button>
         }
