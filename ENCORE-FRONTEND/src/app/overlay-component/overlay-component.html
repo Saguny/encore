@@ -357,10 +357,10 @@
                 <p>Customize colors manually instead of using a premade theme.</p>
             </div>
             <div class="setting-item">
-                <label>Decimal Seperator:
-                    <button (click)="changeDecimalSeperator()">
+                <label>Decimal Separator:
+                    <button (click)="changeDecimalSeparator()">
                         <span>
-                            @if (selectedDecimalSeperator === 'point') {
+                            @if (selectedDecimalSeparator === 'point') {
                             Point (.)
                             } @else {
                             Comma (,)
@@ -400,6 +400,14 @@
                 <button (click)="copyDebugInfo()" class="secondary"><span>Copy Debug Info</span></button>
                 <button (click)="clearData()"><span>Clear Data</span></button>
             </div>
+        </div>
+    </div>
+    } @else if (overlayState.type === "error") {
+    <div id="error-overlay" class="overlay">
+        <h1>Error</h1>
+        <p>{{ overlayState.message }}</p>
+        <div class="close-button">
+            <button (click)="close(true)" class="secondary"><span>Close</span></button>
         </div>
     </div>
     }

@@ -1,7 +1,6 @@
 @if (isLoading) {
 <p>Loading log...</p>
 } @else if (errorMessage || !entry) {
-<p>Error: {{ errorMessage || 'Log unavailable' }}</p>
 } @else {
 <div class="hero">
     @if (artistImageUrl) {

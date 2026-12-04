@@ -12,6 +12,7 @@ export type OverlayType =
     | 'settings'
     | 'passwordReset'
     | 'emailVerification'
+    | 'error'
     | 'debug';
 
 export interface OverlayState {

@@ -1,4 +1,5 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
+import { Router } from '@angular/router';
 import { OverlayService, OverlayState, ConfirmState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
@@ -23,6 +24,7 @@ export class OverlayComponent implements OnInit {
     private gateway: GatewayService,
     private settings: SettingsService,
     private toast: ToastService,
+    private router: Router,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -131,7 +133,13 @@ export class OverlayComponent implements OnInit {
     this.toast.showToast('success', 'Settings reset to default');
   }
 
-  close() {
+  close(errorOverlay: boolean = false) {
+    if (errorOverlay) {
+      this.overlay.hideOverlay();
+      this.router.navigate(['/']);
+      return;
+    }
+
     if (this.overlayState.type === 'gateway') {
       this.clearForm();
     }

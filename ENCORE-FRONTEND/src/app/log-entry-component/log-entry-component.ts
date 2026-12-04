@@ -64,34 +64,40 @@ export class LogEntryComponent implements OnInit, OnDestroy {
           if (!rawId || !Number.isInteger(logId) || logId <= 0) {
             this.errorMessage = 'Invalid log ID.';
             this.isLoading = false;
+            this.overlay.showOverlay('error', this.errorMessage);
             this.cdr.detectChanges();
             return of(null);
           }
 
           return this.logs.getSpecificShow(logId).pipe(
-            switchMap((rawResponse) => {
+            map((rawResponse) => {
               const entry = this.normalizeEntry(rawResponse);
               if (!entry) {
-                throw new Error('Empty log payload');
+                throw { customMessage: 'Empty log payload received from server.' };
               }
-
-              return forkJoin({
+              return entry;
+            }),
+            switchMap((entry) =>
+              forkJoin({
                 entry: of(entry),
                 headliners: this.resolveArtistGroup(entry, 'headliner'),
                 supports: this.resolveArtistGroup(entry, 'support'),
-              });
-            }),
+              })
+            ),
             catchError((err) => {
               console.error('Failed to load log entry:', err);
               const detail = err?.error?.detail;
               this.errorMessage =
-                typeof detail === 'string' && detail.trim()
-                  ? detail
-                  : err?.status === 404
-                    ? `Log #${logId} was not found.`
-                    : err?.status === 401
-                      ? 'Please log in to view this log.'
-                      : 'Could not load this log.';
+                typeof err?.customMessage === 'string'
+                  ? err.customMessage
+                  : typeof detail === 'string' && detail.trim()
+                    ? detail
+                    : err?.status === 404
+                      ? `Log #${logId} was not found.`
+                      : err?.status === 401
+                        ? 'Please log in to view this log.'
+                        : 'Could not load this log.';
+              this.overlay.showOverlay('error', this.errorMessage ?? 'An unexpected error occurred.');
               return of(null);
             }),
             finalize(() => {
