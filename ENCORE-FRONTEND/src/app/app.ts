@@ -10,6 +10,7 @@ import { CustomizationService } from './services/customization-service';
 import { VersionService } from './services/version-service';
 import { GatewayService } from './services/gateway-service';
 import { ToastService } from './services/toast-service';
+import { SettingsService } from './services/settings-service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent, MenuComponent],
@@ -24,10 +25,12 @@ export class App implements OnInit {
     public version: VersionService,
     public gateway: GatewayService,
     private toast: ToastService,
+    private settings: SettingsService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
   ngOnInit() {
+    this.settings.loadSettings();
     this.gateway.loadTheme();
   }
 

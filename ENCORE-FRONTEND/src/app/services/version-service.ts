@@ -2,7 +2,7 @@ import { Service } from '@angular/core';
 
 @Service()
 export class VersionService {
-    version: string = '0.2.0';
+    version: string = '0.2.1';
 
     getVersion(): string {
         return this.version;

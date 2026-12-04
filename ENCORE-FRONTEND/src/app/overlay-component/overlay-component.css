@@ -82,10 +82,16 @@
   padding: 1em;
 }
 
-.explanation {
+.setting-item p {
   margin-top: 0.5em;
 }
 
 .setting-item:not(:last-of-type) .explanation {
   margin-bottom: 0.5em;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
 }

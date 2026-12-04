@@ -6,7 +6,7 @@ import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
-import { SettingsService, Customization } from '../services/settings-service';
+import { SettingsService, CustomizationType, CurrencyCode, DecimalSeperator } from '../services/settings-service';
 
 @Component({
   imports: [CommonModule, FormsModule, DropdownComponent],
@@ -36,7 +36,14 @@ export class OverlayComponent implements OnInit {
   selectedAccentColor: AccentColor = 'white';
   selectedBackgroundColor: BackgroundColor = 'void-black';
 
-  selectedCustomization = 'themes';
+  selectedCustomizationType: CustomizationType = 'themes';
+  selectedDecimalSeperator: DecimalSeperator = 'comma';
+  selectedCurrencyCode: CurrencyCode = 'EUR';
+  
+  readonly currencyCodes: CurrencyCode[] = [
+    'EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'PLN', 'CAD',
+    'AUD', 'BRL', 'JPY', 'CNY', 'KRW', 'SGD', 'INR'
+  ];
 
   usernameInput: string = '';
   emailInput: string = '';
@@ -64,7 +71,9 @@ export class OverlayComponent implements OnInit {
     this.customization.currentAccentColor$.subscribe(v => this.selectedAccentColor = v);
     this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
 
-    this.settings.currentCustomization$.subscribe(v => this.selectedCustomization = v);
+    this.settings.currentCustomizationType$.subscribe(v => this.selectedCustomizationType = v);
+    this.settings.currentDecimalSeperator$.subscribe(v => this.selectedDecimalSeperator = v);
+    this.settings.currentCurrencyCode$.subscribe(v => this.selectedCurrencyCode = v);
   }
 
   changeAccentColor(accentColor: AccentColor) {
@@ -79,12 +88,24 @@ export class OverlayComponent implements OnInit {
     this.customization.applyCuratedTheme(name, mode);
   }
 
-  changeCustomization() {
-    if (this.selectedCustomization === 'themes') {
-      this.settings.setCustomization("custom");
+  changeCustomizationType() {
+    if (this.selectedCustomizationType === 'themes') {
+      this.settings.setCustomizationType('custom');
     } else {
-      this.settings.setCustomization("themes");
+      this.settings.setCustomizationType('themes');
     }
+  }
+
+  changeDecimalSeperator() {
+    if (this.selectedDecimalSeperator === 'comma') {
+      this.settings.setDecimalSeperator('point');
+    } else {
+      this.settings.setDecimalSeperator('comma');
+    }
+  }
+
+  changeCurrencyCode(currencyCode: CurrencyCode) {
+    this.settings.setCurrencyCode(currencyCode);
   }
 
   close() {
@@ -142,7 +163,7 @@ export class OverlayComponent implements OnInit {
           next: (profile) => {
             this.toast.showToast("success", `Welcome back, ${profile.username}!`);
           }
-        })
+        });
 
         this.close();
       },

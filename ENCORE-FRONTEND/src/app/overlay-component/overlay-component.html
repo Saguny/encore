@@ -59,7 +59,7 @@
                 <span>Light Mode</span>
             </span>
         </div>
-        @if (selectedCustomization === 'themes') {
+        @if (selectedCustomizationType === 'themes') {
         @if (activeTabCustomization === 'dark-mode') {
         <h2>Curated Dark Themes</h2>
         <div class="element-row customization">
@@ -341,31 +341,48 @@
     } @else if (overlayState.type === "settings") {
     <div id="settings-overlay" class="overlay">
         <h1>Settings</h1>
-        <div class="setting-item">
-            <label>Customization Menu:
-                <button (click)="changeCustomization()">
-                    <span>
-                        @if (selectedCustomization === 'themes') {
-                        Themes
-                        } @else {
-                        Custom
-                        }
-                    </span>
-                </button>
-            </label>
-            <p class="explanation">Customize colors manually instead of using a premade theme.</p>
+        <div class="settings">
+            <div class="setting-item">
+                <label>Customization Menu:
+                    <button (click)="changeCustomizationType()">
+                        <span>
+                            @if (selectedCustomizationType === 'themes') {
+                            Themes
+                            } @else {
+                            Custom
+                            }
+                        </span>
+                    </button>
+                </label>
+                <p>Customize colors manually instead of using a premade theme.</p>
+            </div>
+            <div class="setting-item">
+                <label>Decimal Seperator:
+                    <button (click)="changeDecimalSeperator()">
+                        <span>
+                            @if (selectedDecimalSeperator === 'point') {
+                            Point (.)
+                            } @else {
+                            Comma (,)
+                            }
+                        </span>
+                    </button>
+                </label>
+                <p>Set the symbol used for decimal numbers.</p>
+            </div>
+            <div class="setting-item">
+                <label>Currency:
+                    <div class="select-container">
+                        <select [ngModel]="selectedCurrencyCode" (ngModelChange)="changeCurrencyCode($event)">
+                            @for (code of currencyCodes; track code) {
+                            <option [ngValue]="code">{{ code }}</option>
+                            }
+                        </select>
+                    </div>
+                </label>
+                <p>Select your preferred currency.</p>
+            </div>
         </div>
-
-        <!--
-        <div class="setting-item">
-            <label>Another Setting:
-                <button (click)="toggleAnotherSetting()">
-                    <span>{{ anotherSetting ? 'ON' : 'OFF' }}</span>
-                </button>
-            </label>
-            <p class="explanation">Short explanation of what this setting does.</p>
-        </div>
--->
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
             <button><span>Reset all</span></button>
