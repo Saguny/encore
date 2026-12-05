@@ -26,20 +26,17 @@ from app.mail import send_code_mail
 router = APIRouter(prefix="/api")
 
 
-# colors
-BackgroundColor = Literal[
-    "orchid-purple", "midnight-blue", "forest-green", "olive-yellow", "oxblood-red", "void-black",
-    "cyber-purple", "digital-blue", "mint-green", "sunrise-yellow", "carmine-red", "snow-white",
-]
-AccentColor = Literal[
-    "magenta", "lavender", "cyan", "gold", "lime", "white",
-    "wine", "plum", "emerald", "indigo", "navy", "rust", "black",
-]
+# colors are just names from the frontend, they get renamed all the time so we only check that it looks like a name
+# unknown or old names fall back to a default in the frontend anyway
+ColorName = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40, pattern=r"^[a-z]+(-[a-z]+)*$")]
+BackgroundColor = ColorName
+AccentColor = ColorName
 Currency = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{3}$")]  # checked against GET /api/currencies
-DecimalSeparator = Literal[",", "."]
+DecimalSeparator = Literal["comma", "point"]
 TimeFormat = Literal["12h", "24h"]
 Password = Annotated[str, Field(min_length=8, max_length=200)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")]
+Country = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2}$")]  # ISO like DE
 Username = Annotated[str, Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")]
 
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
@@ -84,6 +81,7 @@ class ProfileBody(BaseModel):
     avatar_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
     banner_url: str | None = Field(default=None, max_length=500, pattern=r"^https?://")
     bio: str | None = Field(default=None, max_length=150)
+    country: Country | None = None  # null removes it
     links: ProfileLinks = ProfileLinks()
     currency: Currency | None = None
     decimal_separator: DecimalSeparator | None = None
@@ -110,6 +108,7 @@ class UserMe(UserShort):
     background_color: BackgroundColor | None
     accent_color: AccentColor | None
     bio: str | None
+    country: str | None
     links: ProfileLinks
     email_verified: bool
     currency: str

@@ -139,7 +139,7 @@ async def require_login(request: Request, _cookie: str | None = Depends(_cookie_
         raise HTTPException(401, "Not logged in")
 
     user = await get_pool().fetchrow(
-        "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, u.bio, u.links, "
+        "SELECT u.id, u.username, u.email, u.role, u.avatar_url, u.banner_url, u.bio, u.links, u.country, "
         "       u.email_verified_at IS NOT NULL AS email_verified, "
         "       us.background_color, us.accent_color, us.currency, us.decimal_separator, us.time_format " 
         "FROM sessions s JOIN users u ON u.id = s.user_id "

@@ -17,6 +17,7 @@ from app.routes import artists as artist_routes
 from app.routes import user as user_routes
 from app.routes import uploads as upload_routes
 from app.routes import lists as list_routes
+from app.routes import follows as follow_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -47,6 +48,7 @@ app.include_router(log_routes.router)
 app.include_router(artist_routes.router)
 app.include_router(upload_routes.router)
 app.include_router(list_routes.router)
+app.include_router(follow_routes.router)
 
 app.mount(storage.MEDIA_PATH, StaticFiles(directory=storage.UPLOAD_DIR), name="media")
 

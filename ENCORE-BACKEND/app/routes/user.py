@@ -52,9 +52,13 @@ class UserProfile(BaseModel):
     avatar_url: str | None
     banner_url: str | None
     bio: str | None
+    country: str | None
     links: ProfileLinks
     background_color: BackgroundColor | None
     accent_color: AccentColor | None
+    follower_count: int
+    following_count: int
+    is_following: bool  # do you follow them, always false on your own profile obv
     admin: AdminInfo | None = None
 
 
@@ -106,15 +110,18 @@ async def confirm_email(body: CodeBody, background: BackgroundTasks, user: dict 
             responses=NOT_LOGGED_IN | {404: {"model": ErrorOut, "description": "User not found"}})
 async def get_profile(username: str, viewer: dict = Depends(require_user)):
     row = await get_pool().fetchrow(
-        "SELECT u.id, u.username, u.avatar_url, u.banner_url, u.bio, u.links, "
+        "SELECT u.id, u.username, u.avatar_url, u.banner_url, u.bio, u.links, u.country, "
         "       us.background_color, us.accent_color, "
+        "       (SELECT COUNT(*) FROM follows f JOIN users x ON x.id = f.user_id WHERE f.target_id = u.id AND x.role <> $3) AS follower_count, "
+        "       (SELECT COUNT(*) FROM follows f JOIN users x ON x.id = f.target_id WHERE f.user_id = u.id AND x.role <> $3) AS following_count, "
+        "       EXISTS (SELECT 1 FROM follows f WHERE f.user_id = $2 AND f.target_id = u.id) AS is_following, "
         "       u.email, u.role, u.email_verified_at IS NOT NULL AS email_verified, u.created_at, u.last_login_at, "
         "       inviter.username AS invited_by "
         "FROM users u JOIN user_settings us ON us.user_id = u.id "
         "LEFT JOIN invite_codes ic ON ic.used_by = u.id "
         "LEFT JOIN users inviter ON inviter.id = ic.created_by "
         "WHERE LOWER(u.username) = LOWER($1)",
-        username,
+        username, viewer["id"], ROLE_DISABLED,
     )
     is_admin = viewer["role"] == ROLE_ADMIN
     # disabled accounts are gone for everyone except admins
