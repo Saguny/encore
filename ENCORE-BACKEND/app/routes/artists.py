@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app import music_api
-from app.auth import require_user
+from app.auth import ROLE_DISABLED, require_user
 from app.db import get_pool
 from app.routes.auth import NOT_LOGGED_IN, ErrorOut
 
@@ -44,9 +44,11 @@ class ArtistOut(BaseModel):
     tags: list[str]
     links: dict[str, str]
     images: ArtistImages
-    lastfm_listeners: int | None  # last.fm, unique people who ever scrobbled them
-    lastfm_playcount: int | None  # last.fm, total scrobbles
+    listeners: int | None     # last.fm, unique people who ever scrobbled them
+    listen_count: int | None  # last.fm, total scrobbles
     album_count: int | None
+    encore_count: int  # how many encore users have them as a favorite
+    is_encored: bool   # did YOU encore them
 
 
 NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorOut, "description": "Artist not found"}}
@@ -80,6 +82,8 @@ async def _refresh_details(artist_id: int, mbid: str) -> None:
         artist_id, *data.values(),
     )
 
+_fetching: set[int] = set()  # artists that are being fetched right now, so two background tasks dont fetch the same one
+
 # runs after a log got saved (BackgroundTasks) so saving isnt slow, a festival with 40 new artists takes ~45s
 async def fetch_missing_details(artist_ids: list[int]) -> None:
     rows = await get_pool().fetch(
@@ -88,10 +92,20 @@ async def fetch_missing_details(artist_ids: list[int]) -> None:
         artist_ids, DETAILS_MAX_AGE_DAYS,
     )
     for r in rows:
+        if r["id"] in _fetching:
+            continue
+        _fetching.add(r["id"])
         try:
-            await _refresh_details(r["id"], r["mbid"])
+            # checked again because this task might have waited a while and someone else already did it
+            fresh = await get_pool().fetchval(
+                "SELECT details_at > NOW() - make_interval(days => $2) FROM artists WHERE id = $1", r["id"], DETAILS_MAX_AGE_DAYS,
+            )
+            if not fresh:
+                await _refresh_details(r["id"], r["mbid"])
         except httpx.HTTPError:
             pass  # musicbrainz down, we try again next time
+        finally:
+            _fetching.discard(r["id"])
 
 
 # routes, /artist/search has to be above /artist/{artist_id} or fastapi thinks "search" is an id
@@ -132,15 +146,15 @@ async def search_artists(
         "SELECT id, mbid, name, type, country, disambiguation, images->>'medium' AS image FROM artists "
         "WHERE name ILIKE $1 OR mbid = ANY($2::text[]) "
         "ORDER BY LOWER(name) = LOWER($3) DESC, array_position($2::text[], mbid) NULLS LAST, "
-        "         lastfm_listeners DESC NULLS LAST, similarity(name, $3) DESC "
+        "         listeners DESC NULLS LAST, similarity(name, $3) DESC "
         "LIMIT $4",
         pattern, mbids, q, limit,
     )
     return [dict(r) for r in rows]
 
 @router.get("/artist/{artist_id}", response_model=ArtistOut, summary="Everything we know about an artist",
-            dependencies=[Depends(require_user)], responses=NOT_LOGGED_IN | NOT_FOUND)
-async def get_artist(artist_id: int):
+            responses=NOT_LOGGED_IN | NOT_FOUND)
+async def get_artist(artist_id: int, user: dict = Depends(require_user)):
     pool = get_pool()
     row = await pool.fetchrow(
         "SELECT mbid, details_at > NOW() - make_interval(days => $2) AS fresh FROM artists WHERE id = $1",
@@ -153,4 +167,10 @@ async def get_artist(artist_id: int):
             await _refresh_details(artist_id, row["mbid"])
         except httpx.HTTPError:
             pass  # shows what we have
-    return dict(await pool.fetchrow("SELECT * FROM artists WHERE id = $1", artist_id))
+    return dict(await pool.fetchrow(
+        "SELECT a.*, "
+        "       (SELECT COUNT(*) FROM encores e JOIN users u ON u.id = e.user_id WHERE e.artist_id = a.id AND u.role <> $3) AS encore_count, "
+        "       EXISTS (SELECT 1 FROM encores e WHERE e.artist_id = a.id AND e.user_id = $2) AS is_encored "
+        "FROM artists a WHERE a.id = $1",
+        artist_id, user["id"], ROLE_DISABLED,
+    ))

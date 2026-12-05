@@ -130,6 +130,10 @@ class ErrorOut(BaseModel):
 
 NOT_LOGGED_IN: dict[int | str, dict[str, Any]] = {401: {"model": ErrorOut, "description": "Not logged in"}}
 WRONG_CODE: dict[int | str, dict[str, Any]] = {400: {"model": ErrorOut, "description": "Code is wrong, expired or was already used"}}
+# 10 wrong passwords for one username/email in 15 minutes and that login is blocked for a bit
+LOGIN_MAX_FAILURES = 10
+LOGIN_WINDOW_MINUTES = 15
+
 TOO_MANY_MAILS: dict[int | str, dict[str, Any]] = {429: {"model": ErrorOut, "description": "Already 3 codes in the last hour"}}
 
 
@@ -180,21 +184,33 @@ async def register(body: RegisterBody, response: Response, background: Backgroun
 @router.post("/auth/login", response_model=UserShort, summary="Log in with username or email", responses={
     401: {"model": ErrorOut, "description": "Wrong username/email or password"},
     403: {"model": ErrorOut, "description": "Account disabled"},
+    429: {"model": ErrorOut, "description": "Too many wrong passwords, try again in 15 minutes"},
 })
 async def login(body: LoginBody, response: Response):
+    pool = get_pool()
     # usernames cant contain "@" so an "@" means it's an email > sagun vs s@gun
     if "@" in body.login:
         query = "SELECT id, username, password_hash, role FROM users WHERE LOWER(email) = LOWER($1)"
     else:
         query = "SELECT id, username, password_hash, role FROM users WHERE LOWER(username) = LOWER($1)"
-    user = await get_pool().fetchrow(query, body.login)
+    user = await pool.fetchrow(query, body.login)
+
+    # wrong passwords are counted per account so username and email share one limit, and not per ip because behind docker
+    # every request comes from the same ip. logins that dont exist get counted too so a 429 doesnt tell you if an account is real
+    login_key = f"user:{user['id']}" if user else body.login.strip().lower()
+    await pool.execute("DELETE FROM login_failures WHERE at < NOW() - make_interval(mins => $1)", LOGIN_WINDOW_MINUTES)
+    failures = await pool.fetchval("SELECT COUNT(*) FROM login_failures WHERE login = $1", login_key)
+    if failures >= LOGIN_MAX_FAILURES:
+        raise HTTPException(429, "Too many wrong passwords, try again in 15 minutes")
 
     # same error for "no such user" and "wrong password" so nobody can probe which usernames exist because people like to hack rare account names
     if user is None or not verify_password(body.password, user["password_hash"]):
+        await pool.execute("INSERT INTO login_failures (login) VALUES ($1)", login_key)
         raise HTTPException(401, "Wrong username/email or password")
     if user["role"] == ROLE_DISABLED:
         raise HTTPException(403, "Account disabled")
 
+    await pool.execute("DELETE FROM login_failures WHERE login = $1", login_key)
     await create_session(response, user["id"])
     return {"id": user["id"], "username": user["username"]}
 
@@ -245,6 +261,8 @@ async def reset_password(body: ResetPasswordBody):
                 user_id, password_hash,
             )
             await conn.execute("DELETE FROM sessions WHERE user_id = $1", user_id)
+            # new password so the wrong guesses from before dont block you anymore
+            await conn.execute("DELETE FROM login_failures WHERE login = $1", f"user:{user_id}")
 
 @router.post("/auth/logout", status_code=204, summary="Log out on this device")
 async def logout(request: Request, response: Response):

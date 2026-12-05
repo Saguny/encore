@@ -200,7 +200,8 @@ SELECT l.id, l.type, l.name, l.venue, l.city, l.country,
            SELECT json_agg(json_build_object('item', m.item, 'price', m.price) ORDER BY m.position)
            FROM log_merch m WHERE m.log_id = l.id
        ), '[]') AS merch,
-       (SELECT COUNT(*) FROM log_comments c WHERE c.log_id = l.id) AS comment_count
+       (SELECT COUNT(*) FROM log_comments c JOIN users cu ON cu.id = c.user_id
+        WHERE c.log_id = l.id AND cu.role <> 0) AS comment_count  -- 0 = disabled, their comments are hidden
 FROM logs l
 JOIN users u ON u.id = l.user_id
 """

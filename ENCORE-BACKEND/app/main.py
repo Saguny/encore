@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.db import init_pool, close_pool, get_pool
-from app import music_api, storage
+from app import discover, music_api, storage
 from app.routes import auth as auth_routes
 from app.routes import log as log_routes
 from app.routes import artists as artist_routes
@@ -18,6 +18,10 @@ from app.routes import user as user_routes
 from app.routes import uploads as upload_routes
 from app.routes import lists as list_routes
 from app.routes import follows as follow_routes
+from app.routes import comments as comment_routes
+from app.routes import encores as encore_routes
+from app.routes import admin as admin_routes
+from app.routes import discover as discover_routes
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -25,8 +29,10 @@ async def lifespan(app: FastAPI):
     if code := os.environ.get("DEV_INVITE_CODE"):
         await get_pool().execute("INSERT INTO invite_codes (code) VALUES ($1) ON CONFLICT DO NOTHING", code) # for new dev dbs, a new invite code
     cleanup = asyncio.create_task(storage.cleanup_loop())
+    similar = asyncio.create_task(discover.similar_loop())
     yield # anything above ^ runs at startup, anything below (arrow down i dont have one) runs after at shutdown
     cleanup.cancel()
+    similar.cancel()
     await close_pool()
     await music_api.close()  # close the httpx client so we dont leak sockets
 
@@ -43,12 +49,16 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(follow_routes.router)  # before user_routes or /user/search gets caught by /user/{username}
 app.include_router(user_routes.router)
 app.include_router(log_routes.router)
 app.include_router(artist_routes.router)
 app.include_router(upload_routes.router)
 app.include_router(list_routes.router)
-app.include_router(follow_routes.router)
+app.include_router(comment_routes.router)
+app.include_router(encore_routes.router)
+app.include_router(admin_routes.router)
+app.include_router(discover_routes.router)
 
 app.mount(storage.MEDIA_PATH, StaticFiles(directory=storage.UPLOAD_DIR), name="media")
 
