@@ -307,6 +307,7 @@ async def list_logs(
     type_: Literal["show", "festival"] | None = Query(None, alias="type"),
     artist_id: int | None = Query(None, description="Only logs where this artist played"),
     tag: str | None = None,
+    country: str | None = Query(None, pattern=r"^([A-Za-z]{2})?$", description="Only logs in this country, ISO like DE"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ):
@@ -325,6 +326,9 @@ async def list_logs(
     if tag:
         params.append(tag.strip().lower())
         where.append(f"l.tags @> ARRAY[${len(params)}::text]")  # uses a GIN index (dont ask me)
+    if country:
+        params.append(country.upper())
+        where.append(f"l.country = ${len(params)}")
 
     params += [limit, offset]
     rows = await get_pool().fetch(
