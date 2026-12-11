@@ -7,6 +7,7 @@ import { GatewayService } from '../services/gateway-service';
 import { FollowUser, UserProfile, UserService } from '../services/user-service';
 import { ListService, ListSummary } from '../services/list-service';
 import { LogEntryDetail, LogService } from '../services/log-service';
+import { TitleService } from '../services/title-service';
 
 @Component({
   selector: 'app-profile',
@@ -20,6 +21,7 @@ export class ProfileComponent implements OnInit {
   private userService = inject(UserService);
   private listService = inject(ListService);
   private logService = inject(LogService);
+  private title = inject(TitleService);
   private cdr = inject(ChangeDetectorRef);
 
   me: UserProfile | null = null;
@@ -72,6 +74,7 @@ export class ProfileComponent implements OnInit {
       }
 
       this.targetUsername = username;
+      this.title.setTitle(this.targetUsername);
       this.isOwnProfile = !!meData && meData.username === username;
 
       if (this.isOwnProfile && meData) {
