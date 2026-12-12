@@ -6,6 +6,7 @@ import { LogEntryArtist, LogEntryDetail, LogService, MerchItem } from '../servic
 import { GatewayService } from '../services/gateway-service';
 import { ToastService } from '../services/toast-service';
 import { OverlayService } from '../services/overlay-service';
+import { TitleService } from '../services/title-service';
 
 export type ResolvedArtist = {
   id: number | null;
@@ -27,6 +28,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
   private overlay = inject(OverlayService);
   private cdr = inject(ChangeDetectorRef);
+  private title = inject(TitleService);
   private destroy$ = new Subject<void>();
 
   entry: LogEntryDetail | null = null;
@@ -194,13 +196,19 @@ export class LogEntryComponent implements OnInit, OnDestroy {
       allArtists.some((artist) => artist.name.trim().toLowerCase() === rawName.toLowerCase());
 
     if (rawName && !isDuplicateArtistName && rawName.toLowerCase() !== 'untitled show') {
+      //also add author here
+      this.title.setTitle(rawName);
       return rawName;
     }
 
     if (extraCount > 0) {
+       //also add author here
+      this.title.setTitle(`${primaryArtist} & ${extraCount} more ${extraCount === 1 ? 'artist' : 'artists'}`);
       return `${primaryArtist} & ${extraCount} more ${extraCount === 1 ? 'artist' : 'artists'}`;
     }
 
+     //also add author here
+    this.title.setTitle(primaryArtist)
     return primaryArtist;
   }
 
