@@ -157,3 +157,29 @@ async def feed(
          "list": lists.get(r["id"]) if r["kind"] == "list" else None}
         for r in rows
     ]
+
+
+@router.get("/feed/shows", response_model=list[LogOut], summary="PPPPPast or upcoming shows of people you follow #warper",
+            responses=NOT_LOGGED_IN)
+async def feed_shows(
+    user: dict = Depends(require_user),
+    when: Literal["past", "upcoming"] = Query("upcoming", description="past or upcoming"),
+    limit: int = Query(20, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+):
+    if when == "past":
+        date_filter = "COALESCE(l.date_end, l.date_start) < CURRENT_DATE"
+        order = "l.date_start DESC, l.id DESC"
+    else:
+        date_filter = "COALESCE(l.date_end, l.date_start) >= CURRENT_DATE"
+        order = "l.date_start, l.id"
+
+    rows = await get_pool().fetch(
+        LOG_SELECT
+        + " WHERE l.user_id IN (SELECT target_id FROM follows WHERE user_id = $1) AND u.role <> $2 AND "
+        + date_filter + " ORDER BY " + order + " LIMIT $3 OFFSET $4",
+        user["id"], ROLE_DISABLED, limit, offset,
+    )
+    rates = await get_rates()
+    cur = user_currency(user, rates)
+    return [convert_log(dict(r), cur, rates) for r in rows]
