@@ -1,4 +1,4 @@
-import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { Service, inject, PLATFORM_ID } from '@angular/core';
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 import { ToastService } from './toast-service';
@@ -6,9 +6,7 @@ import { ToastService } from './toast-service';
 export type BackgroundColor = "midnight-blue" | "orchid-purple" | "forest-green" | "velvet-plum" | "oxblood-red" | "void-black" | "digital-blue" | "cyber-purple" | "mint-green" | "sunrise-yellow" | "carmine-red" | "snow-white";
 export type AccentColor = "magenta" | "lavender" | "cyan" | "gold" | "lime" | "white" | "wine" | "plum" | "emerald" | "indigo" | "navy" | "rust" | "black";
 
-@Injectable({
-  providedIn: 'root'
-})
+@Service()
 export class CustomizationService {
   private toast = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
@@ -187,14 +185,14 @@ export class CustomizationService {
         case "copper":
           this.applyTheme("mint-green", "rust");
           break;
-        case "warpstar":
+        case "polestar":
           this.applyTheme("digital-blue", "black");
           break;
         case "citrus":
           this.applyTheme("sunrise-yellow", "emerald");
           break;
-        case "pixie":
-          this.applyTheme("cyber-purple", "emerald");
+        case "fizz":
+          this.applyTheme("cyber-purple", "rust");
           break;
         case "lanyard":
           this.applyTheme("carmine-red", "navy");

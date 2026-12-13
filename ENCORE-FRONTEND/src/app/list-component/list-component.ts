@@ -18,7 +18,7 @@ export type ListItemDraft = {
 type ItemOption = DropdownOption & { id: number };
 
 @Component({
-  imports: [FormsModule, DropdownComponent],
+  imports: [FormsModule],
   selector: 'app-list-component',
   styleUrl: './list-component.css',
   templateUrl: './list-component.html',

@@ -43,7 +43,7 @@
     </div>
     <div class="footer-links">
       <a routerLink="/about" (click)="toggleMenu(false)">About</a>
-      <a routerLink="/changelog" (click)="toggleMenu(false)">V{{ version.getVersion() }}</a>
+      <a (click)="toggleMenu(false); openUpdateOverlay()">V{{ version.getVersion() }}</a>
     </div>
   </div>
 </footer>

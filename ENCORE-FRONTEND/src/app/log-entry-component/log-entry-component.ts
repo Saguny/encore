@@ -36,7 +36,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   resolvedSupports: ResolvedArtist[] = [];
   artistImageUrl: string | null = null;
 
-  isLoading = true;
+  loading = true;
   errorMessage: string | null = null;
   activeTab = 'overview';
 
@@ -51,7 +51,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.destroy$),
         tap(() => {
-          this.isLoading = true;
+          this.loading = true;
           this.errorMessage = null;
           this.entry = null;
           this.resolvedHeadliners = [];
@@ -65,7 +65,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
 
           if (!rawId || !Number.isInteger(logId) || logId <= 0) {
             this.errorMessage = 'Invalid log ID.';
-            this.isLoading = false;
+            this.loading = false;
             this.overlay.showOverlay('error', this.errorMessage);
             this.cdr.detectChanges();
             return of(null);
@@ -103,7 +103,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
               return of(null);
             }),
             finalize(() => {
-              this.isLoading = false;
+              this.loading = false;
               this.cdr.detectChanges();
             })
           );
@@ -129,7 +129,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
           result.supports.find((a) => Boolean(a.imageUrl))?.imageUrl ??
           null;
 
-        this.isLoading = false;
+        this.loading = false;
         this.cdr.detectChanges();
       });
   }

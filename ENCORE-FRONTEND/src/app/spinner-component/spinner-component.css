@@ -1,0 +1,9 @@
+:host {
+  display: block;
+  width: fit-content;
+  margin: 2em auto;
+}
+
+.vinyl-body {
+  fill: var(--accent-color, #ffffff);
+}

@@ -8,12 +8,10 @@ export type OverlayType =
     | 'confirm'
     | 'profileInfo'
     | 'search'
-    | 'notification'
     | 'settings'
-    | 'passwordReset'
-    | 'emailVerification'
     | 'error'
-    | 'debug';
+    | 'debug'
+    | 'update';
 
 export interface OverlayState {
     show: boolean;

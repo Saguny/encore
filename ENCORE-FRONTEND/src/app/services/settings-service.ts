@@ -6,117 +6,207 @@ import { BehaviorSubject } from 'rxjs';
 export type CustomizationType = "themes" | "custom";
 export type DecimalSeparator = "comma" | "point";
 export type CurrencyCode = "EUR" | "USD" | "GBP" | "CHF" | "SEK" | "NOK" | "PLN" | "CAD" | "AUD" | "BRL" | "JPY" | "CNY" | "KRW" | "SGD" | "INR";
+export type TimeFormat = "24h" | "12h";
+
+export type UserSettingsPatch = {
+  currency?: CurrencyCode;
+  decimal_separator?: DecimalSeparator;
+  time_format?: TimeFormat;
+};
 
 @Service()
 export class SettingsService {
-    private toast = inject(ToastService);
-    private platformId = inject(PLATFORM_ID);
+  private toast = inject(ToastService);
+  private platformId = inject(PLATFORM_ID);
+  private onSettingsChange?: (patch: UserSettingsPatch) => void;
 
-    customizationType: CustomizationType[] = ["themes", "custom"];
-    decimalSeparator: DecimalSeparator[] = ["comma", "point"];
-    currencyCode: CurrencyCode[] = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "PLN", "CAD", "AUD", "BRL", "JPY", "CNY", "KRW", "SGD", "INR"];
+  customizationType: CustomizationType[] = ["themes", "custom"];
+  decimalSeparator: DecimalSeparator[] = ["comma", "point"];
+  currencyCode: CurrencyCode[] = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "PLN", "CAD", "AUD", "BRL", "JPY", "CNY", "KRW", "SGD", "INR"];
+  timeFormat: TimeFormat[] = ["24h", "12h"];
 
-    currentCustomizationTypeSubject = new BehaviorSubject<CustomizationType>("themes");
-    currentDecimalSeparatorSubject = new BehaviorSubject<DecimalSeparator>("comma");
-    currentCurrencyCodeSubject = new BehaviorSubject<CurrencyCode>("EUR");
+  currentCustomizationTypeSubject = new BehaviorSubject<CustomizationType>("themes");
+  currentDecimalSeparatorSubject = new BehaviorSubject<DecimalSeparator>("comma");
+  currentCurrencyCodeSubject = new BehaviorSubject<CurrencyCode>("EUR");
+  currentTimeFormatSubject = new BehaviorSubject<TimeFormat>("24h");
 
-    currentCustomizationType$ = this.currentCustomizationTypeSubject.asObservable();
-    currentDecimalSeparator$ = this.currentDecimalSeparatorSubject.asObservable();
-    currentCurrencyCode$ = this.currentCurrencyCodeSubject.asObservable();
+  currentCustomizationType$ = this.currentCustomizationTypeSubject.asObservable();
+  currentDecimalSeparator$ = this.currentDecimalSeparatorSubject.asObservable();
+  currentCurrencyCode$ = this.currentCurrencyCodeSubject.asObservable();
+  currentTimeFormat$ = this.currentTimeFormatSubject.asObservable();
 
-    loadSettings() {
-        if (isPlatformBrowser(this.platformId)) {
-            const savedCustomizationType = localStorage.getItem("customization-type");
-            const savedDecimalSeparator = localStorage.getItem("decimal-separator");
-            const savedCurrencyCode = localStorage.getItem("currency-code");
+  registerBackendSync(cb: (patch: UserSettingsPatch) => void) {
+    this.onSettingsChange = cb;
+  }
 
-            if (savedCustomizationType) {
-                this.setCustomizationType(this.sanitizeCustomizationType(savedCustomizationType), false);
-            }
-            if (savedDecimalSeparator) {
-                this.setDecimalSeparator(this.sanitizeDecimalSeparator(savedDecimalSeparator), false);
-            }
-            if (savedCurrencyCode) {
-                this.setCurrencyCode(this.sanitizeCurrencyCode(savedCurrencyCode), false);
-            }
-        }
+  loadSettings() {
+    if (isPlatformBrowser(this.platformId)) {
+      const savedCustomizationType = localStorage.getItem("customization-type");
+      const savedDecimalSeparator = localStorage.getItem("decimal-separator");
+      const savedCurrencyCode = localStorage.getItem("currency-code");
+      const savedTimeFormat = localStorage.getItem("time-format");
+
+      if (savedCustomizationType) {
+        this.setCustomizationType(this.sanitizeCustomizationType(savedCustomizationType), false);
+      }
+      if (savedDecimalSeparator) {
+        this.setDecimalSeparator(this.sanitizeDecimalSeparator(savedDecimalSeparator), false, false);
+      }
+      if (savedCurrencyCode) {
+        this.setCurrencyCode(this.sanitizeCurrencyCode(savedCurrencyCode), false, false);
+      }
+      if (savedTimeFormat) {
+        this.setTimeFormat(this.sanitizeTimeFormat(savedTimeFormat), false, false);
+      }
+    }
+  }
+
+  applyBackendSettings(profile: any, persistLocal = false) {
+    if (!profile) return;
+
+    if (profile.decimal_separator) {
+      const val = this.sanitizeDecimalSeparator(profile.decimal_separator);
+      this.currentDecimalSeparatorSubject.next(val);
+      if (persistLocal && isPlatformBrowser(this.platformId)) {
+        localStorage.setItem("decimal-separator", val);
+      }
     }
 
-    resetSettings() {
-        this.setCustomizationType("themes", false);
-        this.setDecimalSeparator("comma", false);
-        this.setCurrencyCode("EUR", false);
+    if (profile.currency) {
+      const val = this.sanitizeCurrencyCode(profile.currency);
+      this.currentCurrencyCodeSubject.next(val);
+      if (persistLocal && isPlatformBrowser(this.platformId)) {
+        localStorage.setItem("currency-code", val);
+      }
     }
 
-    setCustomizationType(customizationType: CustomizationType, showToast = true) {
-        this.currentCustomizationTypeSubject.next(customizationType);
+    if (profile.time_format) {
+      const val = this.sanitizeTimeFormat(profile.time_format);
+      this.currentTimeFormatSubject.next(val);
+      if (persistLocal && isPlatformBrowser(this.platformId)) {
+        localStorage.setItem("time-format", val);
+      }
+    }
+  }
 
-        if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem("customization-type", customizationType);
-        }
+  clearLocalSettings() {
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.removeItem("customization-type");
+      localStorage.removeItem("decimal-separator");
+      localStorage.removeItem("currency-code");
+      localStorage.removeItem("time-format");
+    }
+    this.resetSettings(false);
+  }
 
-        if (showToast) {
-            this.toast.showToast("success", `Changed Customization Menu to '${customizationType}'`);
-        }
+  resetSettings(syncToBackend = false) {
+    this.setCustomizationType("themes", false);
+    this.setDecimalSeparator("comma", false, syncToBackend);
+    this.setCurrencyCode("EUR", false, syncToBackend);
+    this.setTimeFormat("24h", false, syncToBackend);
+  }
+
+  private emitPatch(patch: UserSettingsPatch, saveToBackend: boolean) {
+    if (saveToBackend && this.onSettingsChange) {
+      this.onSettingsChange(patch);
+    }
+  }
+
+  setCustomizationType(customizationType: CustomizationType, showToast = true) {
+    this.currentCustomizationTypeSubject.next(customizationType);
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("customization-type", customizationType);
     }
 
-    getCustomizationType(): CustomizationType {
-        return this.currentCustomizationTypeSubject.value;
+    if (showToast) {
+      this.toast.showToast("success", `Changed Customization Menu to '${customizationType}'`);
+    }
+  }
+
+  getCustomizationType(): CustomizationType {
+    return this.currentCustomizationTypeSubject.value;
+  }
+
+  sanitizeCustomizationType(raw: any | null): CustomizationType {
+    if (raw && this.customizationType.includes(raw)) {
+      return raw;
+    }
+    return "themes";
+  }
+
+  setDecimalSeparator(decimalSeparator: DecimalSeparator, showToast = true, saveToBackend = false) {
+    this.currentDecimalSeparatorSubject.next(decimalSeparator);
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("decimal-separator", decimalSeparator);
     }
 
-    sanitizeCustomizationType(raw: any | null): CustomizationType {
-        if (raw && this.customizationType.includes(raw)) {
-            return raw;
-        } else {
-            return "themes";
-        }
+    if (showToast) {
+      this.toast.showToast("success", `Changed Decimal Separator to '${decimalSeparator}'`);
     }
 
-    setDecimalSeparator(decimalSeparator: DecimalSeparator, showToast = true) {
-        this.currentDecimalSeparatorSubject.next(decimalSeparator);
+    this.emitPatch({ decimal_separator: decimalSeparator }, saveToBackend);
+  }
 
-        if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem("decimal-separator", decimalSeparator);
-        }
+  getDecimalSeparator(): DecimalSeparator {
+    return this.currentDecimalSeparatorSubject.value;
+  }
 
-        if (showToast) {
-            this.toast.showToast("success", `Changed Decimal Separator to '${decimalSeparator}'`);
-        }
+  sanitizeDecimalSeparator(raw: any | null): DecimalSeparator {
+    if (raw && this.decimalSeparator.includes(raw)) {
+      return raw;
+    }
+    return "comma";
+  }
+
+  setTimeFormat(timeFormat: TimeFormat, showToast = true, saveToBackend = false) {
+    this.currentTimeFormatSubject.next(timeFormat);
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("time-format", timeFormat);
     }
 
-    getDecimalSeparator(): DecimalSeparator {
-        return this.currentDecimalSeparatorSubject.value;
+    if (showToast) {
+      this.toast.showToast("success", `Changed Time Format to '${timeFormat}'`);
     }
 
-    sanitizeDecimalSeparator(raw: any | null): DecimalSeparator {
-        if (raw && this.decimalSeparator.includes(raw)) {
-            return raw;
-        } else {
-            return "comma";
-        }
+    this.emitPatch({ time_format: timeFormat }, saveToBackend);
+  }
+
+  getTimeFormat(): TimeFormat {
+    return this.currentTimeFormatSubject.value;
+  }
+
+  sanitizeTimeFormat(raw: any | null): TimeFormat {
+    if (raw && this.timeFormat.includes(raw)) {
+      return raw;
+    }
+    return "24h";
+  }
+
+  setCurrencyCode(currencyCode: CurrencyCode, showToast = true, saveToBackend = false) {
+    this.currentCurrencyCodeSubject.next(currencyCode);
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("currency-code", currencyCode);
     }
 
-    setCurrencyCode(currencyCode: CurrencyCode, showToast = true) {
-        this.currentCurrencyCodeSubject.next(currencyCode);
-
-        if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem("currency-code", currencyCode);
-        }
-
-        if (showToast) {
-            this.toast.showToast("success", `Changed Currency to '${currencyCode}'`);
-        }
+    if (showToast) {
+      this.toast.showToast("success", `Changed Currency to '${currencyCode}'`);
     }
 
-    getCurrencyCode(): CurrencyCode {
-        return this.currentCurrencyCodeSubject.value;
-    }
+    this.emitPatch({ currency: currencyCode }, saveToBackend);
+  }
 
-    sanitizeCurrencyCode(raw: any | null): CurrencyCode {
-        if (raw && this.currencyCode.includes(raw)) {
-            return raw;
-        } else {
-            return "EUR";
-        }
+  getCurrencyCode(): CurrencyCode {
+    return this.currentCurrencyCodeSubject.value;
+  }
+
+  sanitizeCurrencyCode(raw: any | null): CurrencyCode {
+    if (raw && this.currencyCode.includes(raw)) {
+      return raw;
     }
+    return "EUR";
+  }
 }

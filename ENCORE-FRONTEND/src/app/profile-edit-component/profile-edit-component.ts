@@ -6,7 +6,6 @@ import { UserProfileUpdate, UserService } from '../services/user-service';
 
 @Component({
   selector: 'app-profile-edit',
-  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './profile-edit-component.html',
 })

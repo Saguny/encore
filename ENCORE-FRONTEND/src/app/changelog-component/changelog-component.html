@@ -16,86 +16,66 @@
     <thead>
         <tr>
             <th>Version</th>
+            <th>Summary</th>
             <th>Release Date</th>
         </tr>
     </thead>
     <tbody>
-        <tr class="link" (click)="scroll(v0_2_0)">
-            <td>v0.2.x ★ Current</td>
-            <td>04.12.2026</td>
+        @for (entry of entries; track entry.version) {
+        <tr class="link" (click)="scrollToVersion(entry.version)">
+            <td>
+                v{{ entry.version }}
+                @if (entry.version === displayVersion) {
+                ★ Current (v{{ currentVersion }})
+                }
+            </td>
+            <td>{{ entry.summary }}</td>
+            <td>{{ entry.date }}</td>
         </tr>
-        <tr class="link" (click)="scroll(v0_1_0)">
-            <td>v0.1.x</td>
-            <td>02.12.2026</td>
-        </tr>
+        }
     </tbody>
 </table>
 
 <h2>Release Notes</h2>
-<fieldset #v0_2_0>
-    <legend>v0.2.0 ★ 04.12.2026: Header Cleanup & Menu Improvements</legend>
-    <span>
-        The first alpha milestone of ENCORE, establishing the core concert logging loop,
-        curated visual theming, and authentication workflows.
-    </span>
-    <h3>Added</h3>
+@for (entry of entries; track entry.version) {
+<fieldset [id]="'release-' + entry.version">
+    <legend>v{{ entry.version }} ★ {{ entry.date }}: {{ entry.summary }}</legend>
+
+    @if (entry.added?.length) {
+    <h2>Added</h2>
     <ul>
-        <li>
-            Show Logging & Full CRUD Loop: Create, view, edit, and delete concert entries
-            (/log, /log/:id, /log/:id/edit) with headlining and supporting
-            artists, show titles, dates, venues, reviews, ratings, favorite moments, merch items, and cost breakdowns.
-        </li>
-        <li>
-            Curated Theme Engine: Added 18 curated dark and light color themes with live UI
-            previews, instant theme caching via localStorage, and an optional manual color builder toggle
-            in
-            Settings.
-        </li>
-        <li>
-            Gateway Overlay & Sneak-Peek Access: Implemented unified login and registration
-            with email provider autocomplete, plus public read-only previews on detail pages for logged-out visitors.
-        </li>
-        <li>
-            Responsive Navigation & Studio Info: Added a mobile-friendly navigation menu,
-            an early structural preview of the social Feed, and the About page featuring
-            OFF-BY-ONE.
-        </li>
+        @for (item of entry.added; track item) {
+        <li>{{ item }}</li>
+        }
     </ul>
+    }
+
+    @if (entry.changed?.length) {
+    <h2>Changed</h2>
+    <ul>
+        @for (item of entry.changed; track item) {
+        <li>{{ item }}</li>
+        }
+    </ul>
+    }
+
+    @if (entry.removed?.length) {
+    <h2>Removed</h2>
+    <ul>
+        @for (item of entry.removed; track item) {
+        <li>{{ item }}</li>
+        }
+    </ul>
+    }
 </fieldset>
+@if (!$last) {
 <hr>
-<fieldset #v0_1_0>
-    <legend>v0.1.0 ★ 02.12.2026: Initial Alpha Release</legend>
-    <span>
-        The first alpha milestone of ENCORE, establishing the core concert logging loop,
-        curated visual theming, and authentication workflows.
-    </span>
-    <h3>Added</h3>
-    <ul>
-        <li>
-            Show Logging & Full CRUD Loop: Create, view, edit, and delete concert entries
-            (/log, /log/:id, /log/:id/edit) with headlining and supporting
-            artists, show titles, dates, venues, reviews, ratings, favorite moments, merch items, and cost breakdowns.
-        </li>
-        <li>
-            Curated Theme Engine: Added 18 curated dark and light color themes with live UI
-            previews, instant theme caching via localStorage, and an optional manual color builder toggle
-            in
-            Settings.
-        </li>
-        <li>
-            Gateway Overlay & Sneak-Peek Access: Implemented unified login and registration
-            with email provider autocomplete, plus public read-only previews on detail pages for logged-out visitors.
-        </li>
-        <li>
-            Responsive Navigation & Studio Info: Added a mobile-friendly navigation menu,
-            an early structural preview of the social Feed, and the About page featuring
-            OFF-BY-ONE.
-        </li>
-    </ul>
-</fieldset>
+}
+}
 } @else if (activeTab === 'roadmap') {
 <h1>Roadmap</h1>
 
+<p>redo this shit</p>
 <p>Our planned features and improvements on the way toward the beta-development stage:</p>
 
 <table>

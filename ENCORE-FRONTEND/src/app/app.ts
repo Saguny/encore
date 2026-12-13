@@ -32,6 +32,10 @@ export class App implements OnInit {
   ngOnInit() {
     this.settings.loadSettings();
     this.gateway.loadTheme();
+
+    if (this.version.shouldShowUpdateOverlay()) {
+      this.overlay.showOverlay("update");
+    }
   }
 
   randomTheme() {
@@ -58,16 +62,16 @@ export class App implements OnInit {
     this.overlay.showOverlay("search");
   }
 
-  openNotificationOverlay() {
-    this.overlay.showOverlay("notification");
-  }
-
   openSettingsOverlay() {
     this.overlay.showOverlay("settings");
   }
 
   openDebugOverlay() {
     this.overlay.showOverlay("debug");
+  }
+
+  openUpdateOverlay() {
+    this.overlay.showOverlay("update");
   }
 
   logout() {

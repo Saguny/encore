@@ -1,9 +1,10 @@
-import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Service, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { CustomizationService } from './customization-service';
+import { SettingsService, CurrencyCode, DecimalSeparator, TimeFormat } from './settings-service';
 import { OverlayService } from './overlay-service';
 import { ToastService } from './toast-service';
 
@@ -27,7 +28,12 @@ export type User = {
   background_color?: string;
   accent_color?: string;
   bio?: string;
+  country?: string;
   links?: UserLinks;
+  email_verified?: boolean;
+  currency?: CurrencyCode;
+  decimal_separator?: DecimalSeparator;
+  time_format?: TimeFormat;
 };
 
 export type UserUpdate = {
@@ -36,17 +42,19 @@ export type UserUpdate = {
   avatar_url?: string;
   banner_url?: string;
   bio?: string;
+  country?: string;
   links?: UserLinks;
-  currency?: string;
+  currency?: CurrencyCode;
+  decimal_separator?: DecimalSeparator;
+  time_format?: TimeFormat;
 };
 
-@Injectable({
-  providedIn: 'root',
-})
+@Service()
 export class GatewayService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private customization = inject(CustomizationService);
+  private settings = inject(SettingsService);
   private overlay = inject(OverlayService);
   private toast = inject(ToastService);
   private platformId = inject(PLATFORM_ID);
@@ -64,6 +72,14 @@ export class GatewayService {
       }
     });
 
+    this.settings.registerBackendSync((patch) => {
+      if (this.isLoggedIn()) {
+        this.editProfile(patch).subscribe({
+          error: (err) => console.error('Failed to save settings to backend', err),
+        });
+      }
+    });
+
     if (isPlatformBrowser(this.platformId)) {
       const savedLoggedIn = localStorage.getItem('loggedIn') === '1';
       const savedUsername = localStorage.getItem('username') || '';
@@ -71,6 +87,7 @@ export class GatewayService {
         this.isLoggedIn.set(true);
         this.username.set(savedUsername);
       }
+      this.settings.loadSettings();
       this.checkSessionOnStartup();
     }
   }
@@ -80,14 +97,9 @@ export class GatewayService {
 
     this.getProfile().subscribe({
       next: (profile) => {
-        if (profile && profile.username) {
-          this.isLoggedIn.set(true);
-          this.username.set(profile.username);
-          if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem('loggedIn', '1');
-            localStorage.setItem('username', profile.username);
-          }
+        if (profile) {
           this.loadTheme();
+          this.settings.applyBackendSettings(profile, false);
         } else {
           this.handleInvalidSession(hadLocalSession);
         }
@@ -109,7 +121,7 @@ export class GatewayService {
   login(login: string, password: string): Observable<any> {
     const body = {
       login,
-      password,
+      password
     };
 
     return this.http.post<any>(`${this.apiUrl}/api/auth/login`, body, { withCredentials: true }).pipe(
@@ -120,6 +132,7 @@ export class GatewayService {
         }
         this.loadProfile();
         this.loadTheme(true);
+        this.loadUserSettings(true);
       })
     );
   }
@@ -136,6 +149,19 @@ export class GatewayService {
       },
       error: (err) => {
         console.error("Couldn't load profile", err);
+      },
+    });
+  }
+
+  loadUserSettings(persistLocal = false): void {
+    this.getProfile().subscribe({
+      next: (profile) => {
+        if (profile) {
+          this.settings.applyBackendSettings(profile, persistLocal);
+        }
+      },
+      error: (err) => {
+        console.error("Couldn't load user settings", err);
       },
     });
   }
@@ -216,6 +242,7 @@ export class GatewayService {
       localStorage.removeItem('backgroundColor');
       localStorage.removeItem('accentColor');
     }
+    this.settings.clearLocalSettings();
     this.customization.randomTheme();
     if (navigateHome) {
       this.router.navigate(['/']);

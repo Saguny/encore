@@ -107,17 +107,17 @@
                 [class.secondary]="selectedBackgroundColor !== 'mint-green' || selectedAccentColor !== 'rust'">
                 <span>Copper</span>
             </button>
-            <button (click)="changeTheme('warpstar', 'light')"
+            <button (click)="changeTheme('polestar', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'digital-blue' || selectedAccentColor !== 'black'">
-                <span>Warpstar</span>
+                <span>Polestar</span>
             </button>
             <button (click)="changeTheme('citrus', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'sunrise-yellow' || selectedAccentColor !== 'emerald'">
                 <span>Citrus</span>
             </button>
-            <button (click)="changeTheme('pixie', 'light')"
-                [class.secondary]="selectedBackgroundColor !== 'cyber-purple' || selectedAccentColor !== 'emerald'">
-                <span>Pixie</span>
+            <button (click)="changeTheme('fizz', 'light')"
+                [class.secondary]="selectedBackgroundColor !== 'cyber-purple' || selectedAccentColor !== 'rust'">
+                <span>Fizz</span>
             </button>
             <button (click)="changeTheme('lanyard', 'light')"
                 [class.secondary]="selectedBackgroundColor !== 'carmine-red' || selectedAccentColor !== 'navy'">
@@ -299,45 +299,6 @@
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>
-    } @else if (overlayState.type === "notification") {
-    <div id="notification-overlay" class="overlay">
-        <h1>Notifications</h1>
-        <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTabNotification === 'recent'"
-                (click)="activeTabNotification = 'recent'">
-                <span>Recent</span>
-            </span>
-
-            <span class="navbar-item" [class.active]="activeTabNotification === 'older'"
-                (click)="activeTabNotification = 'older'">
-                <span>Older</span>
-            </span>
-        </div>
-        @if (activeTabNotification === 'recent') {
-        <h2>Something happened!</h2>
-        <p>something interesting happened! something interesting happened! something interesting happened! something
-            interesting happened! something interesting happened! something interesting happened!</p>
-        <hr>
-        <h2>Something happened!</h2>
-        <p>something interesting happened! something interesting happened! something interesting happened! something
-            interesting happened! something interesting happened! something interesting happened!</p>
-        <hr>
-        <h2>Something happened!</h2>
-        <p>something interesting happened! something interesting happened! something interesting happened! something
-            interesting happened! something interesting happened! something interesting happened!</p>
-        } @else if (activeTabNotification === 'older'){
-        <h2>Something older happened!</h2>
-        <p>something interesting happened! something interesting happened! something interesting happened! something
-            interesting happened! something interesting happened! something interesting happened!</p>
-        <hr>
-        <h2>Something older happened!</h2>
-        <p>something interesting happened! something interesting happened! something interesting happened! something
-            interesting happened! something interesting happened! something interesting happened!</p>
-        }
-        <div class="close-button">
-            <button class="secondary" (click)="close()"><span>Close</span></button>
-        </div>
-    </div>
     } @else if (overlayState.type === "settings") {
     <div id="settings-overlay" class="overlay">
         <h1>Settings</h1>
@@ -369,6 +330,20 @@
                     </button>
                 </label>
                 <p>Set the symbol used for decimal numbers.</p>
+            </div>
+            <div class="setting-item">
+                <label>Time Format:
+                    <button (click)="changeTimeFormat()">
+                        <span>
+                            @if (selectedTimeFormat === '24h') {
+                            24-Hour System
+                            } @else {
+                            12-Hour System
+                            }
+                        </span>
+                    </button>
+                </label>
+                <p>Customize colors manually instead of using a premade theme.</p>
             </div>
             <div class="setting-item">
                 <label>Currency:
@@ -408,6 +383,17 @@
         <p>{{ overlayState.message }}</p>
         <div class="close-button">
             <button (click)="close(true)" class="secondary"><span>Close</span></button>
+        </div>
+    </div>
+    } @else if (overlayState.type === "update") {
+    <div id="update-overlay" class="overlay">
+        <h1>Update {{ getVersionInformation('number') }} is out!</h1>
+        <p>{{ getVersionInformation('') }}</p>
+        <hr>
+        <p>Check out the Changelog for all details about this update!</p>
+        <div class="action-row">
+            <button (click)="close()" class="secondary"><span>Close</span></button>
+            <button (click)="navigateChangelog()"><span>Go to Changelog</span></button>
         </div>
     </div>
     }

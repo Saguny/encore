@@ -8,11 +8,11 @@ import { FollowUser, UserProfile, UserService } from '../services/user-service';
 import { ListService, ListSummary } from '../services/list-service';
 import { LogEntryDetail, LogService } from '../services/log-service';
 import { TitleService } from '../services/title-service';
+import { SpinnerComponent } from '../spinner-component/spinner-component';
 
 @Component({
   selector: 'app-profile',
-  standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, SpinnerComponent],
   templateUrl: './profile-component.html',
 })
 export class ProfileComponent implements OnInit {

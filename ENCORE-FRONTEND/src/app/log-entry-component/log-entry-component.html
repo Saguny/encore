@@ -1,5 +1,5 @@
-@if (isLoading) {
-<p>Loading log...</p>
+@if (loading) {
+<app-spinner-component [loading]="loading"></app-spinner-component>
 } @else if (errorMessage || !entry) {
 } @else {
 <div class="hero">

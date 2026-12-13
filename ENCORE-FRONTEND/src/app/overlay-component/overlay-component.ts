@@ -7,7 +7,8 @@ import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
-import { SettingsService, CustomizationType, CurrencyCode, DecimalSeparator } from '../services/settings-service';
+import { SettingsService, CustomizationType, CurrencyCode, DecimalSeparator, TimeFormat } from '../services/settings-service';
+import { VersionService } from '../services/version-service';
 
 @Component({
   imports: [CommonModule, FormsModule, DropdownComponent],
@@ -25,6 +26,7 @@ export class OverlayComponent implements OnInit {
     private settings: SettingsService,
     private toast: ToastService,
     private router: Router,
+    private version: VersionService,
     @Inject(PLATFORM_ID) private platformId: Object
   ) { }
 
@@ -42,6 +44,7 @@ export class OverlayComponent implements OnInit {
   selectedCustomizationType: CustomizationType = 'themes';
   selectedDecimalSeparator: DecimalSeparator = 'comma';
   selectedCurrencyCode: CurrencyCode = 'EUR';
+  selectedTimeFormat: TimeFormat = '24h';
 
   readonly currencyCodes: CurrencyCode[] = [
     'EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'PLN', 'CAD',
@@ -56,6 +59,7 @@ export class OverlayComponent implements OnInit {
   searchInput: string = '';
 
   searchType: string = 'Search:';
+  displayVersion: string = "";
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -70,6 +74,8 @@ export class OverlayComponent implements OnInit {
       this.cdr.detectChanges();
     });
 
+    this.displayVersion = this.version.getDisplayVersion();
+
     this.selectedAccentColor = this.customization.getAccentColor();
     this.selectedBackgroundColor = this.customization.getBackgroundColor();
 
@@ -79,6 +85,7 @@ export class OverlayComponent implements OnInit {
     this.settings.currentCustomizationType$.subscribe(v => this.selectedCustomizationType = v);
     this.settings.currentDecimalSeparator$.subscribe(v => this.selectedDecimalSeparator = v);
     this.settings.currentCurrencyCode$.subscribe(v => this.selectedCurrencyCode = v);
+    this.settings.currentTimeFormat$.subscribe(v => this.selectedTimeFormat = v);
   }
 
   private updateBodyScrollLock() {
@@ -116,6 +123,14 @@ export class OverlayComponent implements OnInit {
     }
   }
 
+  changeTimeFormat() {
+    if (this.selectedTimeFormat === '24h') {
+      this.settings.setTimeFormat('12h');
+    } else {
+      this.settings.setTimeFormat('24h');
+    }
+  }
+
   changeCurrencyCode(currencyCode: CurrencyCode) {
     this.settings.setCurrencyCode(currencyCode);
   }
@@ -140,8 +155,54 @@ export class OverlayComponent implements OnInit {
       return;
     }
 
+    if (this.overlayState.type === 'update') {
+      this.version.acknowledgeCurrentVersion();
+    }
+
     if (this.overlayState.type === 'gateway') {
       this.clearForm();
+    }
+
+    if (this.overlayState.type === 'settings') {
+      this.gateway.getProfile().subscribe({
+        next: (profile) => {
+          if (!profile) {
+            this.overlay.hideOverlay();
+            return;
+          }
+
+          const hasSettingsChanged =
+            profile.currency !== this.selectedCurrencyCode ||
+            profile.decimal_separator !== this.selectedDecimalSeparator ||
+            profile.time_format !== this.selectedTimeFormat;
+
+          if (!hasSettingsChanged) {
+            this.overlay.hideOverlay();
+            return;
+          }
+
+          const newUpdate: UserUpdate = {
+            currency: this.selectedCurrencyCode,
+            decimal_separator: this.selectedDecimalSeparator,
+            time_format: this.selectedTimeFormat
+          };
+
+          this.gateway.editProfile(newUpdate).subscribe({
+            next: () => {
+              this.toast.showToast('success', 'Saved settings');
+              this.overlay.hideOverlay();
+            },
+            error: () => {
+              this.toast.showToast('error', 'Failed to save settings');
+              this.overlay.hideOverlay();
+            },
+          });
+        },
+        error: () => {
+          this.overlay.hideOverlay();
+        },
+      });
+      return;
     }
 
     if (this.overlayState.type === 'customization') {
@@ -223,36 +284,6 @@ export class OverlayComponent implements OnInit {
     });
   }
 
-  @HostListener('document:keydown', ['$event'])
-  onGlobalKeydown(event: KeyboardEvent) {
-    if (this.confirmState.open) {
-      return;
-    }
-
-    if (this.overlayState.show && this.overlayState.type === "search") {
-      if (event.key === "/" && document.activeElement?.id !== 'search-input') {
-        this.searchInput = "/";
-        this.searchType = "Command:";
-        event.preventDefault();
-      }
-    }
-  }
-
-  @HostListener("document:keydown.enter", ["$event"])
-  onEnterHandler(event: Event) {
-    if (this.confirmState.open) {
-      return;
-    }
-
-    if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
-      event.preventDefault();
-      this.login();
-    } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
-      event.preventDefault();
-      this.register();
-    }
-  }
-
   clearForm() {
     this.usernameInput = '';
     this.emailInput = '';
@@ -272,18 +303,6 @@ export class OverlayComponent implements OnInit {
       this.searchType = "Search:";
     }
     this.search();
-  }
-
-  @HostListener('document:keydown.escape')
-  onEscHandler() {
-    if (this.confirmState.open) {
-      this.overlay.resolveConfirm(false);
-      return;
-    }
-
-    if (this.overlayState.show) {
-      this.close();
-    }
   }
 
   getDebugInfo() {
@@ -367,5 +386,60 @@ export class OverlayComponent implements OnInit {
 
     this.toast.showToast("success", "Data cleared");
     this.overlay.hideOverlay();
+  }
+
+  getVersionInformation(type: string) {
+    if (type === "number") {
+      return this.version.getDisplayVersion();
+    } else {
+      return this.version.getUpdateSummary();
+    }
+  }
+
+  navigateChangelog() {
+    this.close();
+    this.router.navigate(["/changelog"]);
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscHandler() {
+    if (this.confirmState.open) {
+      this.overlay.resolveConfirm(false);
+      return;
+    }
+
+    if (this.overlayState.show) {
+      this.close();
+    }
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  onGlobalKeydown(event: KeyboardEvent) {
+    if (this.confirmState.open) {
+      return;
+    }
+
+    if (this.overlayState.show && this.overlayState.type === "search") {
+      if (event.key === "/" && document.activeElement?.id !== 'search-input') {
+        this.searchInput = "/";
+        this.searchType = "Command:";
+        event.preventDefault();
+      }
+    }
+  }
+
+  @HostListener("document:keydown.enter", ["$event"])
+  onEnterHandler(event: Event) {
+    if (this.confirmState.open) {
+      return;
+    }
+
+    if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'login') {
+      event.preventDefault();
+      this.login();
+    } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
+      event.preventDefault();
+      this.register();
+    }
   }
 }
