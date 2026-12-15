@@ -1,7 +1,7 @@
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel
 
 from app import music_api
@@ -49,6 +49,9 @@ class ArtistOut(BaseModel):
     album_count: int | None
     encore_count: int  # how many encore users have them as a favorite
     is_encored: bool   # did YOU encore them
+    seen_count: int
+    seen_by_count: int
+    my_seen_count: int
 
 
 NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorOut, "description": "Artist not found"}}
@@ -113,6 +116,7 @@ async def fetch_missing_details(artist_ids: list[int]) -> None:
 @router.get("/artist/search", response_model=list[ArtistShort], summary="Search artists for the log form",
             dependencies=[Depends(require_user)], responses=NOT_LOGGED_IN)
 async def search_artists(
+    request: Request,
     q: str = Query(min_length=2, max_length=100),
     limit: int = Query(10, ge=1, le=25),
     remote: bool = Query(False, description="Always ask MusicBrainz, for a 'not the right one? search more' button"),
@@ -128,7 +132,9 @@ async def search_artists(
         mbids = cached
     else:
         try:
-            found = await music_api.search_artists(q, limit)
+            found = await music_api.search_artists(q, limit, request.is_disconnected)
+        except music_api.Gone:
+            return []
         except httpx.HTTPError:
             found = None  # musicbrainz down, local results still work
         mbids = [a["mbid"] for a in found or []]
@@ -170,7 +176,13 @@ async def get_artist(artist_id: int, user: dict = Depends(require_user)):
     return dict(await pool.fetchrow(
         "SELECT a.*, "
         "       (SELECT COUNT(*) FROM encores e JOIN users u ON u.id = e.user_id WHERE e.artist_id = a.id AND u.role <> $3) AS encore_count, "
-        "       EXISTS (SELECT 1 FROM encores e WHERE e.artist_id = a.id AND e.user_id = $2) AS is_encored "
-        "FROM artists a WHERE a.id = $1",
+        "       EXISTS (SELECT 1 FROM encores e WHERE e.artist_id = a.id AND e.user_id = $2) AS is_encored, "
+        "       s.seen_count, s.seen_by_count, s.my_seen_count "
+        "FROM artists a "
+        "CROSS JOIN LATERAL (SELECT COUNT(*) AS seen_count, COUNT(DISTINCT l.user_id) AS seen_by_count, "
+        "                           COUNT(*) FILTER (WHERE l.user_id = $2) AS my_seen_count "
+        "                    FROM log_artists la JOIN logs l ON l.id = la.log_id JOIN users u ON u.id = l.user_id "
+        "                    WHERE la.artist_id = a.id AND u.role <> $3 AND l.date_start <= CURRENT_DATE) s "
+        "WHERE a.id = $1",
         artist_id, user["id"], ROLE_DISABLED,
     ))

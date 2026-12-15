@@ -28,13 +28,15 @@ async def close() -> None:
 _mb_lock = asyncio.Lock()
 _mb_next = 0.0
 
-async def _mb_get(path: str, params: dict) -> dict | None:
+async def _mb_get(path: str, params: dict, gone=None) -> dict | None:
     global _mb_next
     for attempt in range(3):
         async with _mb_lock:
             wait = _mb_next - time.monotonic()
             if wait > 0:
                 await asyncio.sleep(wait)
+            if gone and await gone():
+                raise Gone
             _mb_next = time.monotonic() + 1.1
             r = await _client.get(MB_URL + path, params={**params, "fmt":"json"})
             if r.status_code != 503:
@@ -44,6 +46,9 @@ async def _mb_get(path: str, params: dict) -> dict | None:
         return None
     r.raise_for_status()
     return r.json()
+
+class Gone(Exception):
+    pass
 
 _LUCENE_SPECIAL = set('+-&|!(){}[]^"~*?:\\/')
 
@@ -67,8 +72,8 @@ def _basic(a: dict) -> dict:
         "ended": bool(life.get("ended")),
     }
 
-async def search_artists(q: str, limit: int = 10) -> list[dict]:
-    data = await _mb_get("/artist", {"query": _escape(q), "limit": limit}) or {}
+async def search_artists(q: str, limit: int = 10, gone=None) -> list[dict]:
+    data = await _mb_get("/artist", {"query": _escape(q), "limit": limit}, gone) or {}
     # score is how sure musicbrainz is, below 50 its mostly garbage
     return [_basic(a) for a in data.get("artists", []) if a.get("score", 0) >= 50]
 
