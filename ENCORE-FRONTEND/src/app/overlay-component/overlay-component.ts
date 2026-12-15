@@ -34,10 +34,10 @@ export class OverlayComponent implements OnInit {
 
   overlayState: OverlayState = { show: false, type: 'idle' };
   confirmState: ConfirmState = { open: false, message: '', confirmText: 'Confirm', cancelText: 'Cancel' };
+  displayVersion: string = "";
 
   activeTabGateway: string = 'login';
   activeTabCustomization: string = 'dark-mode';
-  activeTabSearch: string = 'all';
   activeTabNotification: string = 'recent';
 
   selectedAccentColor: AccentColor = 'white';
@@ -56,10 +56,6 @@ export class OverlayComponent implements OnInit {
   passwordInput: string = '';
   passwordRepeatInput: string = '';
   inviteCodeInput: string = '';
-  searchInput: string = '';
-
-  searchType: string = 'Search:';
-  displayVersion: string = "";
 
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
@@ -157,19 +153,23 @@ export class OverlayComponent implements OnInit {
     this.toast.showToast('success', 'Settings reset to default');
   }
 
-  close(errorOverlay: boolean = false) {
-    if (errorOverlay) {
+  close() {
+    if (this.overlayState.type === 'error') {
       this.overlay.hideOverlay();
       this.router.navigate(['/']);
       return;
     }
 
     if (this.overlayState.type === 'update') {
+      this.overlay.hideOverlay();
       this.version.acknowledgeCurrentVersion();
+      return;
     }
 
     if (this.overlayState.type === 'gateway') {
+      this.overlay.hideOverlay();
       this.clearForm();
+      return;
     }
 
     if (this.overlayState.type === 'settings') {
@@ -305,19 +305,6 @@ export class OverlayComponent implements OnInit {
     this.inviteCodeInput = '';
   }
 
-  search(): void {
-    //implement search here
-  }
-
-  onInputChange() {
-    if (this.searchInput.length > 0 && this.searchInput.startsWith('/')) {
-      this.searchType = "Command:";
-    } else {
-      this.searchType = "Search:";
-    }
-    this.search();
-  }
-
   getDebugInfo() {
     const ua = navigator.userAgent;
 
@@ -423,21 +410,6 @@ export class OverlayComponent implements OnInit {
 
     if (this.overlayState.show) {
       this.close();
-    }
-  }
-
-  @HostListener('document:keydown', ['$event'])
-  onGlobalKeydown(event: KeyboardEvent) {
-    if (this.confirmState.open) {
-      return;
-    }
-
-    if (this.overlayState.show && this.overlayState.type === "search") {
-      if (event.key === "/" && document.activeElement?.id !== 'search-input') {
-        this.searchInput = "/";
-        this.searchType = "Command:";
-        event.preventDefault();
-      }
     }
   }
 

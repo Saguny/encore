@@ -1,5 +1,5 @@
 @if (overlayState.show === true) {
-<div class="overlay-backdrop">
+<div id="overlay-backdrop">
     @if (overlayState.type === "gateway") {
     <div id="gateway-overlay" class="overlay">
         <div class="navbar">
@@ -257,51 +257,6 @@
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
     </div>
-    } @else if (overlayState.type === "search") {
-    <div id="search">
-        <div class="element-row">
-            <label class="form-row" id="search-label">
-                <span>{{ searchType }}</span>
-                <input id="search-input" type="text" [(ngModel)]="searchInput" (input)="onInputChange()">
-            </label>
-        </div>
-        @if (this.searchInput.length > 2 && this.searchType !== "Command:") {
-        <div id="search-results">
-            <div class="navbar">
-                <span class="navbar-item" [class.active]="activeTabSearch === 'all'" (click)="activeTabSearch = 'all'">
-                    <span>All</span>
-                </span>
-
-                <span class="navbar-item" [class.active]="activeTabSearch === 'shows'"
-                    (click)="activeTabSearch = 'shows'">
-                    <span>Shows</span>
-                </span>
-
-                <span class="navbar-item" [class.active]="activeTabSearch === 'lists'"
-                    (click)="activeTabSearch = 'lists'">
-                    <span>Lists</span>
-                </span>
-
-                <span class="navbar-item" [class.active]="activeTabSearch === 'users'"
-                    (click)="activeTabSearch = 'users'">
-                    <span>Users</span>
-                </span>
-
-                <span class="navbar-item" [class.active]="activeTabSearch === 'artists'"
-                    (click)="activeTabSearch = 'artists'">
-                    <span>Artists</span>
-                </span>
-            </div>
-
-            <div id="search-results-container">
-                <p>No results yet bc we didnt connect the backend yet</p>
-            </div>
-        </div>
-        }
-        <div class="close-button">
-            <button class="secondary" (click)="close()"><span>Close</span></button>
-        </div>
-    </div>
     } @else if (overlayState.type === "settings") {
     <div id="settings-overlay" class="overlay">
         <h1>Settings</h1>
@@ -399,7 +354,7 @@
         <h1>Error</h1>
         <p>{{ overlayState.message }}</p>
         <div class="close-button">
-            <button (click)="close(true)" class="secondary"><span>Close</span></button>
+            <button (click)="close()" class="secondary"><span>Close</span></button>
         </div>
     </div>
     } @else if (overlayState.type === "update") {
@@ -419,7 +374,7 @@
 }
 
 @if (confirmState.open) {
-<div class="confirm-backdrop" (click)="overlay.resolveConfirm(false)">
+<div id="confirm-backdrop" (click)="overlay.resolveConfirm(false)">
     <div id="confirm-overlay" class="overlay confirm-dialog" (click)="$event.stopPropagation()">
         <h1>Confirm</h1>
         <p>{{ confirmState.message }}</p>

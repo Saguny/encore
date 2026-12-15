@@ -1,4 +1,4 @@
-.overlay-backdrop {
+#overlay-backdrop {
   position: fixed;
   top: 0;
   left: 0;
@@ -24,13 +24,13 @@
   box-sizing: border-box;
 }
 
-.confirm-backdrop {
+#confirm-backdrop {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.55);
+  background-color: rgba(0, 0, 0, 0.5);
   z-index: 10010;
   display: flex;
   justify-content: center;
@@ -63,42 +63,6 @@
 .customization button {
   flex: 0 0 30%;
   box-sizing: border-box;
-}
-
-#search {
-  border: var(--border);
-  background-color: var(--background-color);
-  padding: 1em;
-  max-width: 100vw;
-  min-width: 300px;
-  max-height: 85vh;
-  position: absolute;
-  top: 5em;
-}
-
-#search-button {
-  font-size: 1.5rem;
-}
-
-#search-input {
-  font-size: 1.5rem;
-  width: 100%;
-  min-width: 300px;
-}
-
-/* FIX ISSUE WITH SCALING HERE !! */
-
-#search-label {
-  font-size: 1.5rem;
-}
-
-#search-results {
-  margin-top: 1em;
-}
-
-#search-results-container {
-  border: var(--border);
-  padding: 1em;
 }
 
 .setting-item p {

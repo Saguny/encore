@@ -1,4 +1,4 @@
-import { Component, Inject, PLATFORM_ID, HostListener, OnInit, inject } from '@angular/core';
+import { Component, PLATFORM_ID, HostListener, OnInit, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet, RouterLink } from '@angular/router';
@@ -12,9 +12,11 @@ import { GatewayService } from './services/gateway-service';
 import { ToastService } from './services/toast-service';
 import { SettingsService } from './services/settings-service';
 import { MenuService } from './services/menu-service';
+import { SearchComponent } from './search-component/search-component';
+import { SearchService } from './services/search-service';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent, MenuComponent],
+  imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent, MenuComponent, SearchComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -26,6 +28,7 @@ export class App implements OnInit {
   public gateway = inject(GatewayService);
   private toast = inject(ToastService);
   private settings = inject(SettingsService);
+  private search = inject(SearchService);
   public menu = inject(MenuService);
   private platformId = inject(PLATFORM_ID);
 
@@ -65,8 +68,8 @@ export class App implements OnInit {
     this.overlay.showOverlay("customization");
   }
 
-  openSearchOverlay() {
-    this.overlay.showOverlay("search");
+  openSearch() {
+    this.search.showSearch();
   }
 
   openSettingsOverlay() {
@@ -95,7 +98,6 @@ export class App implements OnInit {
   onCtrlKHandler(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
-      this.toggleSearchOverlay();
     }
   }
 
@@ -104,16 +106,6 @@ export class App implements OnInit {
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'd') {
       event.preventDefault();
       this.openDebugOverlay();
-    }
-  }
-
-  toggleSearchOverlay() {
-    const currentState = this.overlay.current;
-
-    if (currentState.show && currentState.type === 'search') {
-      this.overlay.hideOverlay();
-    } else {
-      this.openSearchOverlay()
     }
   }
 }

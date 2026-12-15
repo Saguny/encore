@@ -1,0 +1,39 @@
+#search-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#search {
+    padding: 1em;
+    width: 80vw;
+    max-width: 1000px;
+    min-width: 300px;
+    max-height: 85vh;
+    z-index: 10000;
+    background: var(--background-color);
+    border: var(--border);
+    overflow-y: auto;
+    box-sizing: border-box;
+}
+
+.close-button {
+    padding-top: 1.5em;
+    display: flex;
+    justify-content: left;
+}
+
+.navbar {
+    padding: 1em 0;
+}
+
+#results {
+    border: var(--border);
+}

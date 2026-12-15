@@ -1,0 +1,49 @@
+@if (searchState) {
+<div id="search-backdrop">
+    <div id="search">
+        <label class="form-row">
+            <span>
+                @if (activeType === "search") {
+                Search:
+                } @else {
+                QuickCommand:
+                }
+            </span>
+            <input id="search-input" [(ngModel)]="searchInput" (ngModelChange)="handleInput()" type="text">
+        </label>
+        @if (activeType === "search") {
+        <div class="navbar">
+            <span class="navbar-item" [class.active]="activeTab === 'all'" (click)="activeTab = 'all'">
+                <span>All</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="activeTab = 'shows'">
+                <span>Shows</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="activeTab = 'lists'">
+                <span>Lists</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTab === 'artists'" (click)="activeTab = 'artists'">
+                <span>Artists</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+                <span>Users</span>
+            </span>
+        </div>
+        }
+        @if (true) {
+        <spinner />
+        } @else {
+        <div id="results">
+
+        </div>
+        }
+        <div class="close-button">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+        </div>
+    </div>
+</div>
+}

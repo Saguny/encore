@@ -4,7 +4,7 @@
     <div>
       <div class="element-row">
         @if (gateway.isLoggedIn()) {
-        <button class="secondary" (click)="openSearchOverlay()"><span>Search</span></button>
+        <button class="secondary" (click)="openSearch()"><span>Search</span></button>
         <button class="secondary" routerLink="/log/new" (click)="menu.hideMenu()"><span>Log</span></button>
         } @else {
         <button class="secondary" (click)="openGatewayOverlay()"><span>Login / Register</span></button>
@@ -23,6 +23,7 @@
 
 <app-overlay-component></app-overlay-component>
 <app-toast-component></app-toast-component>
+<app-search-component></app-search-component>
 <app-menu-component></app-menu-component>
 <div id="content-container">
   <div id="content">

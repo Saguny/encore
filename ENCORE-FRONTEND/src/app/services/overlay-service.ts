@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Service } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 export type OverlayType =
@@ -7,7 +7,6 @@ export type OverlayType =
     | 'customization'
     | 'confirm'
     | 'profileInfo'
-    | 'search'
     | 'settings'
     | 'error'
     | 'debug'
@@ -31,7 +30,7 @@ export interface ConfirmState extends ConfirmOptions {
     open: boolean;
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 export class OverlayService {
     private stateSubject = new BehaviorSubject<OverlayState>({ show: false, type: 'idle' });
     public overlay$ = this.stateSubject.asObservable();
