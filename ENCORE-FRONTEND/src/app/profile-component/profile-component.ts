@@ -131,7 +131,12 @@ private loadUserCollections(username: string): void {
       next: ({ followers, following, lists, logs }) => {
         this.followers = Array.isArray(followers) ? followers : [];
         this.following = Array.isArray(following) ? following : [];
-        this.lists = Array.isArray(lists) ? lists : [];
+        const loadedLists = Array.isArray(lists) ? lists : [];
+        const deletedListId = (history.state as { deletedListId?: number } | null)?.deletedListId;
+        this.lists =
+          typeof deletedListId === 'number'
+            ? loadedLists.filter((l) => l.id !== deletedListId)
+            : loadedLists;
         this.logs = Array.isArray(logs) ? logs : [];
 
         if (this.me) {
@@ -142,9 +147,12 @@ private loadUserCollections(username: string): void {
             matchInFollowers?.is_following ??
             this.followers.some((u) => u.username === this.me!.username || u.id === this.me!.id);
         }
+
+        this.cdr.detectChanges();
       },
       error: () => {
         this.errorMsg = 'Fehler beim Laden der Profildaten.';
+        this.cdr.detectChanges();
       },
     });
 }
@@ -204,9 +212,11 @@ private loadUserCollections(username: string): void {
     this.logService.deleteLog(logId).subscribe({
       next: () => {
         this.logs = this.logs.filter((l) => l.id !== logId);
+        this.cdr.detectChanges();
       },
       error: () => {
         this.errorMsg = 'Log konnte nicht gelöscht werden.';
+        this.cdr.detectChanges();
       },
     });
   }

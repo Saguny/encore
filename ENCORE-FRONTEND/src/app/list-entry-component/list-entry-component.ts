@@ -196,10 +196,13 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     if (!confirmed) return;
 
     this.isDeleting = true;
+    this.cdr.markForCheck();
+
+    const deletedId = this.list.id;
     const owner = this.list.user.username;
 
     this.lists
-      .deleteList(this.list.id)
+      .deleteList(deletedId)
       .pipe(
         finalize(() => {
           this.isDeleting = false;
@@ -208,8 +211,12 @@ export class ListEntryComponent implements OnInit, OnDestroy {
       )
       .subscribe({
         next: () => {
+          this.list = null;
+          this.cdr.detectChanges();
           this.toast.showToast('success', 'List deleted');
-          this.router.navigate(['/user', owner]);
+          this.router.navigate(['/user', owner], {
+            state: { deletedListId: deletedId },
+          });
         },
         error: (err) => {
           console.error('Failed to delete list:', err);

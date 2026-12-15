@@ -216,6 +216,7 @@ export class LogComponent implements OnInit, OnDestroy {
         const entry = (((raw as { log?: LogEntryDetail })?.log ?? raw) as LogEntryDetail);
         if (!entry || entry.id == null) {
           this.toast.showToast('error', 'Could not load log for editing');
+          this.cdr.detectChanges();
           return;
         }
 
@@ -250,10 +251,12 @@ export class LogComponent implements OnInit, OnDestroy {
         this.merchItems = Array.isArray(entry.merch) ? entry.merch.map((m) => ({ ...m })) : [];
 
         this.populateArtistsFromEntry(entry);
+        this.cdr.detectChanges();
       },
       error: (err) => {
         console.error('Failed to load log for edit:', err);
         this.toast.showToast('error', 'Could not load log for editing');
+        this.cdr.detectChanges();
       },
     });
   }
@@ -332,6 +335,7 @@ export class LogComponent implements OnInit, OnDestroy {
             targetMap.set(r.name, r.id);
           }
         }
+        this.cdr.detectChanges();
       });
     };
 
