@@ -1,7 +1,7 @@
-import { Component, Inject, PLATFORM_ID, HostListener, OnInit } from '@angular/core';
+import { Component, Inject, PLATFORM_ID, HostListener, OnInit, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterOutlet } from '@angular/router';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterOutlet, RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
 import { ToastComponent } from './toast-component/toast-component';
 import { MenuComponent } from './menu-component/menu-component';
@@ -11,6 +11,7 @@ import { VersionService } from './services/version-service';
 import { GatewayService } from './services/gateway-service';
 import { ToastService } from './services/toast-service';
 import { SettingsService } from './services/settings-service';
+import { MenuService } from './services/menu-service';
 
 @Component({
   imports: [RouterOutlet, RouterLink, OverlayComponent, ToastComponent, MenuComponent],
@@ -19,21 +20,24 @@ import { SettingsService } from './services/settings-service';
   templateUrl: './app.html',
 })
 export class App implements OnInit {
-  constructor(
-    private overlay: OverlayService,
-    private customization: CustomizationService,
-    public version: VersionService,
-    public gateway: GatewayService,
-    private toast: ToastService,
-    private settings: SettingsService,
-    @Inject(PLATFORM_ID) private platformId: Object
-  ) { }
+  private overlay = inject(OverlayService);
+  private customization = inject(CustomizationService);
+  public version = inject(VersionService);
+  public gateway = inject(GatewayService);
+  private toast = inject(ToastService);
+  private settings = inject(SettingsService);
+  public menu = inject(MenuService);
+  private platformId = inject(PLATFORM_ID);
+
+  isMenuOpen = toSignal(this.menu.menu$, {
+    initialValue: this.menu.menuSubject.value,
+  });
 
   ngOnInit() {
     this.settings.loadSettings();
     this.gateway.loadTheme();
 
-    if (this.version.shouldShowUpdateOverlay()) {
+    if (this.version.shouldShowUpdateOverlay() && this.settings.getUpdateNotifications() === "show") {
       this.overlay.showOverlay("update");
     }
   }
@@ -44,10 +48,13 @@ export class App implements OnInit {
 
   isLoggedIn: boolean = true;
   showScrollButton: boolean = false;
-  showMenu: boolean = false;
 
-  toggleMenu(show?: boolean) {
-    this.showMenu = show !== undefined ? show : !this.showMenu;
+  toggleMenu() {
+    if (this.menu.menuSubject.value) {
+      this.menu.hideMenu();
+    } else {
+      this.menu.showMenu();
+    }
   }
 
   openGatewayOverlay() {
@@ -68,10 +75,6 @@ export class App implements OnInit {
 
   openDebugOverlay() {
     this.overlay.showOverlay("debug");
-  }
-
-  openUpdateOverlay() {
-    this.overlay.showOverlay("update");
   }
 
   logout() {

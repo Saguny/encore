@@ -4,6 +4,7 @@ import { ToastService } from './toast-service';
 import { BehaviorSubject } from 'rxjs';
 
 export type CustomizationType = "themes" | "custom";
+export type UpdateNotifications = "show" | "hide";
 export type DecimalSeparator = "comma" | "point";
 export type CurrencyCode = "EUR" | "USD" | "GBP" | "CHF" | "SEK" | "NOK" | "PLN" | "CAD" | "AUD" | "BRL" | "JPY" | "CNY" | "KRW" | "SGD" | "INR";
 export type TimeFormat = "24h" | "12h";
@@ -21,16 +22,19 @@ export class SettingsService {
   private onSettingsChange?: (patch: UserSettingsPatch) => void;
 
   customizationType: CustomizationType[] = ["themes", "custom"];
+  updateNotifications: UpdateNotifications[] = ['show', 'hide'];
   decimalSeparator: DecimalSeparator[] = ["comma", "point"];
   currencyCode: CurrencyCode[] = ["EUR", "USD", "GBP", "CHF", "SEK", "NOK", "PLN", "CAD", "AUD", "BRL", "JPY", "CNY", "KRW", "SGD", "INR"];
   timeFormat: TimeFormat[] = ["24h", "12h"];
 
   currentCustomizationTypeSubject = new BehaviorSubject<CustomizationType>("themes");
+  currentUpdateNotificationsSubject = new BehaviorSubject<UpdateNotifications>("show");
   currentDecimalSeparatorSubject = new BehaviorSubject<DecimalSeparator>("comma");
   currentCurrencyCodeSubject = new BehaviorSubject<CurrencyCode>("EUR");
   currentTimeFormatSubject = new BehaviorSubject<TimeFormat>("24h");
 
   currentCustomizationType$ = this.currentCustomizationTypeSubject.asObservable();
+  currentUpdateNotifications$ =this.currentUpdateNotificationsSubject.asObservable();
   currentDecimalSeparator$ = this.currentDecimalSeparatorSubject.asObservable();
   currentCurrencyCode$ = this.currentCurrencyCodeSubject.asObservable();
   currentTimeFormat$ = this.currentTimeFormatSubject.asObservable();
@@ -42,12 +46,16 @@ export class SettingsService {
   loadSettings() {
     if (isPlatformBrowser(this.platformId)) {
       const savedCustomizationType = localStorage.getItem("customization-type");
+      const savedUpdateNotifications = localStorage.getItem("update-notifications");
       const savedDecimalSeparator = localStorage.getItem("decimal-separator");
       const savedCurrencyCode = localStorage.getItem("currency-code");
       const savedTimeFormat = localStorage.getItem("time-format");
 
       if (savedCustomizationType) {
         this.setCustomizationType(this.sanitizeCustomizationType(savedCustomizationType), false);
+      }
+      if (savedUpdateNotifications) {
+        this.setUpdateNotifications(this.sanitizeUpdateNotifications(savedUpdateNotifications), false);
       }
       if (savedDecimalSeparator) {
         this.setDecimalSeparator(this.sanitizeDecimalSeparator(savedDecimalSeparator), false, false);
@@ -92,6 +100,7 @@ export class SettingsService {
   clearLocalSettings() {
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem("customization-type");
+      localStorage.removeItem("update-notifications");
       localStorage.removeItem("decimal-separator");
       localStorage.removeItem("currency-code");
       localStorage.removeItem("time-format");
@@ -101,6 +110,7 @@ export class SettingsService {
 
   resetSettings(syncToBackend = false) {
     this.setCustomizationType("themes", false);
+    this.setUpdateNotifications("show", false);
     this.setDecimalSeparator("comma", false, syncToBackend);
     this.setCurrencyCode("EUR", false, syncToBackend);
     this.setTimeFormat("24h", false, syncToBackend);
@@ -120,7 +130,7 @@ export class SettingsService {
     }
 
     if (showToast) {
-      this.toast.showToast("success", `Changed Customization Menu to '${customizationType}'`);
+      this.toast.showToast("success", `Set Customization Menu to '${customizationType}'`);
     }
   }
 
@@ -135,6 +145,29 @@ export class SettingsService {
     return "themes";
   }
 
+  setUpdateNotifications(updateNotifications: UpdateNotifications, showToast = true) {
+    this.currentUpdateNotificationsSubject.next(updateNotifications);
+
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem("update-notifications", updateNotifications);
+    }
+
+    if (showToast) {
+      this.toast.showToast("success", `Set Update Notifications to '${updateNotifications}'`);
+    }
+  }
+
+  getUpdateNotifications(): UpdateNotifications {
+    return this.currentUpdateNotificationsSubject.value;
+  }
+
+  sanitizeUpdateNotifications(raw: any | null): UpdateNotifications {
+    if (raw && this.updateNotifications.includes(raw)) {
+      return raw;
+    }
+    return "show";
+  }
+
   setDecimalSeparator(decimalSeparator: DecimalSeparator, showToast = true, saveToBackend = false) {
     this.currentDecimalSeparatorSubject.next(decimalSeparator);
 
@@ -143,7 +176,7 @@ export class SettingsService {
     }
 
     if (showToast) {
-      this.toast.showToast("success", `Changed Decimal Separator to '${decimalSeparator}'`);
+      this.toast.showToast("success", `Set Decimal Separator to '${decimalSeparator}'`);
     }
 
     this.emitPatch({ decimal_separator: decimalSeparator }, saveToBackend);
@@ -168,7 +201,7 @@ export class SettingsService {
     }
 
     if (showToast) {
-      this.toast.showToast("success", `Changed Time Format to '${timeFormat}'`);
+      this.toast.showToast("success", `Set Time Format to '${timeFormat}'`);
     }
 
     this.emitPatch({ time_format: timeFormat }, saveToBackend);
@@ -193,7 +226,7 @@ export class SettingsService {
     }
 
     if (showToast) {
-      this.toast.showToast("success", `Changed Currency to '${currencyCode}'`);
+      this.toast.showToast("success", `Set Currency to '${currencyCode}'`);
     }
 
     this.emitPatch({ currency: currencyCode }, saveToBackend);

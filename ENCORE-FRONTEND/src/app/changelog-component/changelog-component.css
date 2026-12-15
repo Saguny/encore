@@ -1,5 +1,24 @@
 fieldset {
     scroll-margin-top: 4.5rem;
+    display: block;
+    padding: 1rem;
+}
+
+fieldset h2 {
+    font-size: 1.5rem;
+    margin: 1rem 0;
+}
+
+fieldset h2:first-of-type {
+    margin-top: 0rem;
+}
+
+fieldset ul {
+    padding-left: 2rem;
+}
+
+fieldset li+li {
+    margin-top: 0.5rem;
 }
 
 tr {

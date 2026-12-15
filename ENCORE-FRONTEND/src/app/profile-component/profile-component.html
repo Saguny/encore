@@ -1,11 +1,10 @@
 @if (loading) {
-<app-spinner-component [loading]="loading"></app-spinner-component>
+<spinner />
 }
 
 @if (errorMsg) {
 <p>{{ errorMsg }}</p>
 }
-
 @if (!loading && profile) {
 <div>
   @if (profile.banner_url) {

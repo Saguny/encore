@@ -16,8 +16,8 @@
     <thead>
         <tr>
             <th>Version</th>
-            <th>Summary</th>
             <th>Release Date</th>
+            <th>Update Info</th>
         </tr>
     </thead>
     <tbody>
@@ -29,13 +29,13 @@
                 ★ Current (v{{ currentVersion }})
                 }
             </td>
-            <td>{{ entry.summary }}</td>
             <td>{{ entry.date }}</td>
+            <td>{{ entry.summary }}</td>
         </tr>
         }
     </tbody>
 </table>
-
+<hr>
 <h2>Release Notes</h2>
 @for (entry of entries; track entry.version) {
 <fieldset [id]="'release-' + entry.version">
@@ -51,6 +51,7 @@
     }
 
     @if (entry.changed?.length) {
+    <hr>
     <h2>Changed</h2>
     <ul>
         @for (item of entry.changed; track item) {
@@ -60,6 +61,7 @@
     }
 
     @if (entry.removed?.length) {
+    <hr>
     <h2>Removed</h2>
     <ul>
         @for (item of entry.removed; track item) {
@@ -68,9 +70,6 @@
     </ul>
     }
 </fieldset>
-@if (!$last) {
-<hr>
-}
 }
 } @else if (activeTab === 'roadmap') {
 <h1>Roadmap</h1>

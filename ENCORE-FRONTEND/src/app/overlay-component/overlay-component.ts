@@ -1,5 +1,5 @@
 import { Component, OnInit, Renderer2, HostListener, ChangeDetectorRef, Inject, PLATFORM_ID } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { OverlayService, OverlayState, ConfirmState } from '../services/overlay-service';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
@@ -7,11 +7,12 @@ import { GatewayService, UserUpdate } from '../services/gateway-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
-import { SettingsService, CustomizationType, CurrencyCode, DecimalSeparator, TimeFormat } from '../services/settings-service';
+import { SettingsService, CustomizationType, UpdateNotifications, CurrencyCode, DecimalSeparator, TimeFormat } from '../services/settings-service';
 import { VersionService } from '../services/version-service';
+import { MenuService } from '../services/menu-service';
 
 @Component({
-  imports: [CommonModule, FormsModule, DropdownComponent],
+  imports: [CommonModule, FormsModule, DropdownComponent, RouterLink],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
@@ -25,6 +26,7 @@ export class OverlayComponent implements OnInit {
     private gateway: GatewayService,
     private settings: SettingsService,
     private toast: ToastService,
+    public menu: MenuService,
     private router: Router,
     private version: VersionService,
     @Inject(PLATFORM_ID) private platformId: Object
@@ -42,14 +44,12 @@ export class OverlayComponent implements OnInit {
   selectedBackgroundColor: BackgroundColor = 'void-black';
 
   selectedCustomizationType: CustomizationType = 'themes';
+  selectedUpdateNotifications: UpdateNotifications = "show";
   selectedDecimalSeparator: DecimalSeparator = 'comma';
   selectedCurrencyCode: CurrencyCode = 'EUR';
   selectedTimeFormat: TimeFormat = '24h';
 
-  readonly currencyCodes: CurrencyCode[] = [
-    'EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'PLN', 'CAD',
-    'AUD', 'BRL', 'JPY', 'CNY', 'KRW', 'SGD', 'INR'
-  ];
+  readonly currencyCodes: CurrencyCode[] = ['EUR', 'USD', 'GBP', 'CHF', 'SEK', 'NOK', 'PLN', 'CAD', 'AUD', 'BRL', 'JPY', 'CNY', 'KRW', 'SGD', 'INR'];
 
   usernameInput: string = '';
   emailInput: string = '';
@@ -65,13 +65,13 @@ export class OverlayComponent implements OnInit {
     this.overlay.overlay$.subscribe(state => {
       this.overlayState = state;
       this.updateBodyScrollLock();
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
 
     this.overlay.confirm$.subscribe(state => {
       this.confirmState = state;
       this.updateBodyScrollLock();
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
 
     this.displayVersion = this.version.getDisplayVersion();
@@ -83,6 +83,7 @@ export class OverlayComponent implements OnInit {
     this.customization.currentBackgroundColor$.subscribe(v => this.selectedBackgroundColor = v);
 
     this.settings.currentCustomizationType$.subscribe(v => this.selectedCustomizationType = v);
+    this.settings.currentUpdateNotifications$.subscribe(v => this.selectedUpdateNotifications = v);
     this.settings.currentDecimalSeparator$.subscribe(v => this.selectedDecimalSeparator = v);
     this.settings.currentCurrencyCode$.subscribe(v => this.selectedCurrencyCode = v);
     this.settings.currentTimeFormat$.subscribe(v => this.selectedTimeFormat = v);
@@ -112,6 +113,14 @@ export class OverlayComponent implements OnInit {
       this.settings.setCustomizationType('custom');
     } else {
       this.settings.setCustomizationType('themes');
+    }
+  }
+
+  changeUpdateNotifications() {
+    if (this.selectedUpdateNotifications === "show") {
+      this.settings.setUpdateNotifications('hide');
+    } else {
+      this.settings.setUpdateNotifications('show');
     }
   }
 
@@ -284,6 +293,10 @@ export class OverlayComponent implements OnInit {
     });
   }
 
+  resetPassword() {
+    this.toast.showToast("info", "this does not work yet");
+  }
+
   clearForm() {
     this.usernameInput = '';
     this.emailInput = '';
@@ -431,6 +444,12 @@ export class OverlayComponent implements OnInit {
   @HostListener("document:keydown.enter", ["$event"])
   onEnterHandler(event: Event) {
     if (this.confirmState.open) {
+      return;
+    }
+
+    const target = event.target as HTMLElement | null;
+    const isInput = target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.tagName === 'SELECT';
+    if (!isInput) {
       return;
     }
 

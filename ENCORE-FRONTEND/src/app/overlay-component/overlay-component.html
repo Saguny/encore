@@ -22,7 +22,7 @@
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
             <div class="element-row">
-                <button class="secondary"><span>Forgot Password?</span></button>
+                <button (click)="resetPassword()" class="secondary"><span>Forgot Password?</span></button>
                 <button (click)="login()"><span>Login</span></button>
             </div>
         </div>
@@ -39,6 +39,9 @@
                     [(ngModel)]="passwordRepeatInput"></label>
             <label class="form-row"><span>Invite Code:</span><input type="text" [(ngModel)]="inviteCodeInput"></label>
         </div>
+        <br>
+        <p>By registering, you agree to our <a (click)="close(); menu.hideMenu()" routerLink="/legal">Legal Terms &
+                Privacy Policy</a>.</p>
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
             <button (click)="register()"><span>Register</span></button>
@@ -318,6 +321,20 @@
                 <p>Customize colors manually instead of using a premade theme.</p>
             </div>
             <div class="setting-item">
+                <label>Update Notifications:
+                    <button (click)="changeUpdateNotifications()">
+                        <span>
+                            @if (selectedUpdateNotifications === 'show') {
+                            Enabled
+                            } @else {
+                            Disabled
+                            }
+                        </span>
+                    </button>
+                </label>
+                <p>Get a notification whenever a new update gets released.</p>
+            </div>
+            <div class="setting-item">
                 <label>Decimal Separator:
                     <button (click)="changeDecimalSeparator()">
                         <span>
@@ -390,7 +407,8 @@
         <h1>Update {{ getVersionInformation('number') }} is out!</h1>
         <p>{{ getVersionInformation('') }}</p>
         <hr>
-        <p>Check out the Changelog for all details about this update!</p>
+        <p>Check out the Changelog for all details about this update! You can also disable these notifications in the
+            settings.</p>
         <div class="action-row">
             <button (click)="close()" class="secondary"><span>Close</span></button>
             <button (click)="navigateChangelog()"><span>Go to Changelog</span></button>

@@ -1,10 +1,11 @@
-import { Component, EventEmitter, Input, Output, HostListener, inject } from '@angular/core';
+import { Component, HostListener, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 import { GatewayService } from '../services/gateway-service';
 import { CustomizationService } from '../services/customization-service';
 import { OverlayService } from '../services/overlay-service';
+import { MenuService } from '../services/menu-service';
 
 @Component({
   imports: [RouterLink],
@@ -14,15 +15,14 @@ import { OverlayService } from '../services/overlay-service';
 })
 export class MenuComponent {
   private router = inject(Router);
+  private overlay = inject(OverlayService);
+  private customization = inject(CustomizationService);
+  private gateway = inject(GatewayService);
+  readonly menu = inject(MenuService);
 
-  constructor(
-    private overlay: OverlayService,
-    private customization: CustomizationService,
-    private gateway: GatewayService
-  ) { }
-
-  @Input() showMenu: boolean = false;
-  @Output() showMenuChange = new EventEmitter<boolean>();
+  isMenuOpen = toSignal(this.menu.menu$, {
+    initialValue: this.menu.menuSubject.value,
+  });
 
   currentUrl = toSignal(
     this.router.events.pipe(
@@ -42,8 +42,11 @@ export class MenuComponent {
   }
 
   setMenu(value: boolean) {
-    this.showMenu = value;
-    this.showMenuChange.emit(this.showMenu);
+    if (value) {
+      this.menu.showMenu();
+    } else {
+      this.menu.hideMenu();
+    }
   }
 
   openCustomizationOverlay() {
@@ -64,13 +67,13 @@ export class MenuComponent {
 
   logout() {
     this.gateway.logout();
-    this.setMenu(false);
+    this.menu.hideMenu();
   }
 
   @HostListener('document:keydown.escape')
   onEscHandler() {
-    if (!this.overlay.current.show) {
-      this.setMenu(false);
+    if (!this.overlay.current.show && this.menu.menuSubject.value) {
+      this.menu.hideMenu();
     }
   }
 }

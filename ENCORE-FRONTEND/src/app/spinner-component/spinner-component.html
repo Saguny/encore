@@ -1,29 +1,31 @@
-@if (loading()) {
-  <svg class="vinyl" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="loading">
-    <defs>
-      <mask id="vinyl-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64" style="mask-type:luminance">
-        <circle cx="32" cy="32" r="28" fill="#fff" />
+<svg class="vinyl" viewBox="0 0 64 64" width="64" height="64" fill="none" role="img" aria-label="loading">
+  <defs>
+    <mask id="vinyl-cutout" maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64" style="mask-type:luminance">
+      <circle cx="32" cy="32" r="28" fill="#fff" />
 
-        <g>
-          <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="2.4s" repeatCount="indefinite" />
-          <circle cx="32" cy="32" r="8.5" fill="none" stroke="#000" stroke-width="1.5" />
-          <circle cx="32" cy="32" r="2" fill="#000" />
-        </g>
+      <g>
+        <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="2.4s"
+          repeatCount="indefinite" />
+        <circle cx="32" cy="32" r="8.5" fill="none" stroke="#000" stroke-width="1.5" />
+        <circle cx="32" cy="32" r="2" fill="#000" />
+      </g>
 
-        <circle cx="32" cy="32" r="23" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="20 124.5">
-          <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="2.2s" repeatCount="indefinite" />
-        </circle>
+      <circle cx="32" cy="32" r="23" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="20 124.5">
+        <animateTransform attributeName="transform" type="rotate" from="0 32 32" to="360 32 32" dur="2.2s"
+          repeatCount="indefinite" />
+      </circle>
 
-        <circle cx="32" cy="32" r="18" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="16 97">
-          <animateTransform attributeName="transform" type="rotate" from="120 32 32" to="480 32 32" dur="1.3s" repeatCount="indefinite" />
-        </circle>
+      <circle cx="32" cy="32" r="18" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="16 97">
+        <animateTransform attributeName="transform" type="rotate" from="120 32 32" to="480 32 32" dur="1.3s"
+          repeatCount="indefinite" />
+      </circle>
 
-        <circle cx="32" cy="32" r="13" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="12 69.7">
-          <animateTransform attributeName="transform" type="rotate" from="240 32 32" to="600 32 32" dur="0.8s" repeatCount="indefinite" />
-        </circle>
-      </mask>
-    </defs>
+      <circle cx="32" cy="32" r="13" fill="none" stroke="#000" stroke-width="1.75" stroke-dasharray="12 69.7">
+        <animateTransform attributeName="transform" type="rotate" from="240 32 32" to="600 32 32" dur="0.8s"
+          repeatCount="indefinite" />
+      </circle>
+    </mask>
+  </defs>
 
-    <circle class="vinyl-body" cx="32" cy="32" r="28" mask="url(#vinyl-cutout)" />
-  </svg>
-}
+  <circle class="vinyl-body" cx="32" cy="32" r="28" mask="url(#vinyl-cutout)" />
+</svg>

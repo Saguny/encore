@@ -6,12 +6,13 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { LogEntryArtist, LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
+import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 
 type ArtistRole = 'headlining' | 'supporting';
 
 @Component({
   selector: 'app-log-component',
-  imports: [FormsModule, DropdownComponent],
+  imports: [FormsModule, DropdownComponent, SpinnerMiniComponent],
   styleUrl: './log-component.css',
   templateUrl: './log-component.html',
 })

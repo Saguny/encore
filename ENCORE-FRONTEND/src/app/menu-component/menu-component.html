@@ -1,28 +1,28 @@
-<div id="menu-container" [class.visible]="showMenu">
+<div id="menu-container" [class.visible]="isMenuOpen()">
     <fieldset class="menu-box navigation">
         <legend>Navigation</legend>
         <div class="menu-box-body">
             @if (gateway.isLoggedIn()) {
-            <a routerLink="/" [class.active]="isRoute('/')" (click)="setMenu(false)">
+            <a routerLink="/" [class.active]="isRoute('/')" (click)="menu.hideMenu()">
                 @if (isRoute('/')) { ★ }Home</a>
-            <a routerLink="/curations" [class.active]="isRoute('/curations')" (click)="setMenu(false)">
+            <a routerLink="/curations" [class.active]="isRoute('/curations')" (click)="menu.hideMenu()">
                 @if (isRoute('/curations')) { ★ }Curations</a>
-            <a routerLink="/discover" [class.active]="isRoute('/discover')" (click)="setMenu(false)">
+            <a routerLink="/discover" [class.active]="isRoute('/discover')" (click)="menu.hideMenu()">
                 @if (isRoute('/discover')) { ★ }Discover</a>
             <hr>
             } @else {
-            <a routerLink="/" [class.active]="isRoute('/')" (click)="setMenu(false)">
+            <a routerLink="/" [class.active]="isRoute('/')" (click)="menu.hideMenu()">
                 @if (isRoute('/')) { ★ }Home</a>
-                <hr>
+            <hr>
             }
-            <a routerLink="/docs" [class.active]="isRoute('/docs')" (click)="setMenu(false)">
+            <a routerLink="/docs" [class.active]="isRoute('/docs')" (click)="menu.hideMenu()">
                 @if (isRoute('/docs')) { ★ }Docs</a>
-            <a routerLink="/legal" [class.active]="isRoute('/legal')" (click)="setMenu(false)">
+            <a routerLink="/legal" [class.active]="isRoute('/legal')" (click)="menu.hideMenu()">
                 @if (isRoute('/legal')) { ★ }Legal</a>
             <hr>
-            <a routerLink="/about" [class.active]="isRoute('/about')" (click)="setMenu(false)">
+            <a routerLink="/about" [class.active]="isRoute('/about')" (click)="menu.hideMenu()">
                 @if (isRoute('/about')) { ★ }About</a>
-            <a routerLink="/changelog" [class.active]="isRoute('/changelog')" (click)="setMenu(false)">
+            <a routerLink="/changelog" [class.active]="isRoute('/changelog')" (click)="menu.hideMenu()">
                 @if (isRoute('/changelog')) { ★ }Changelog</a>
         </div>
     </fieldset>
@@ -31,13 +31,13 @@
         <div class="menu-box-body">
             @if (gateway.isLoggedIn()) {
             <span class="info">Logged in as @{{ gateway.username() }}</span>
-            <button (click)="setMenu(false)" [routerLink]="['/user', gateway.username()]"
+            <button (click)="menu.hideMenu()" [routerLink]="['/user', gateway.username()]"
                 [class.active]="isRoute('/profile')">
                 <span>@if (isRoute('/profile')) { ★ }Your Profile</span>
             </button>
             <div class="menu-box double-buttons">
-                <button (click)="setMenu(false)" routerLink="/log/new"><span>Create Log</span></button>
-                <button (click)="setMenu(false)" routerLink="/list/new"><span>Create List</span></button>
+                <button (click)="menu.hideMenu()" routerLink="/log/new"><span>Create Log</span></button>
+                <button (click)="menu.hideMenu()" routerLink="/list/new"><span>Create List</span></button>
             </div>
             <button (click)="openCustomizationOverlay()"><span>Customization</span></button>
             <button (click)="openSettingsOverlay()"><span>Settings</span></button>

@@ -3,10 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserProfileUpdate, UserService } from '../services/user-service';
+import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 
 @Component({
   selector: 'app-profile-edit',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, SpinnerMiniComponent],
   templateUrl: './profile-edit-component.html',
 })
 export class ProfileEditComponent implements OnInit {

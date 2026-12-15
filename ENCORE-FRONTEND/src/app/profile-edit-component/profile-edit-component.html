@@ -2,121 +2,126 @@
 <a [routerLink]="['/user', form.getRawValue().username || routeUsername()]">Zurück zum Profil</a>
 
 @if (loading()) {
-  <p>Lade Formulardaten...</p>
+<p>Lade Formulardaten...</p>
 }
 
 @if (errorMsg()) {
-  <p>{{ errorMsg() }}</p>
+<p>{{ errorMsg() }}</p>
 }
 
 @if (successMsg()) {
-  <p>{{ successMsg() }}</p>
+<p>{{ successMsg() }}</p>
 }
 
 @if (!loading()) {
-  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+<form [formGroup]="form" (ngSubmit)="onSubmit()">
+  <div>
+    <label for="username">Username</label>
+    <input id="username" type="text" formControlName="username" />
+  </div>
+
+  <div>
+    <label for="email">E-Mail</label>
+    <input id="email" type="email" formControlName="email" />
+  </div>
+
+  <div>
+    <label for="bio">Bio</label>
+    <textarea id="bio" formControlName="bio"></textarea>
+  </div>
+
+  <div>
+    <label for="country">Land</label>
+    <input id="country" type="text" formControlName="country" />
+  </div>
+
+  <div>
+    <label for="avatar_url">Avatar URL</label>
+    <input id="avatar_url" type="text" formControlName="avatar_url" />
+  </div>
+
+  <div>
+    <label for="banner_url">Banner URL</label>
+    <input id="banner_url" type="text" formControlName="banner_url" />
+  </div>
+
+  <div>
+    <label for="background_color">Background Color</label>
+    <input id="background_color" type="text" formControlName="background_color" />
+  </div>
+
+  <div>
+    <label for="accent_color">Accent Color</label>
+    <input id="accent_color" type="text" formControlName="accent_color" />
+  </div>
+
+  <div>
+    <label for="currency">Währung</label>
+    <input id="currency" type="text" formControlName="currency" />
+  </div>
+
+  <div>
+    <label for="decimal_separator">Dezimaltrennzeichen</label>
+    <select id="decimal_separator" formControlName="decimal_separator">
+      <option value="comma">Komma (comma)</option>
+      <option value="dot">Punkt (dot)</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="time_format">Zeitformat</label>
+    <select id="time_format" formControlName="time_format">
+      <option value="12h">12h</option>
+      <option value="24h">24h</option>
+    </select>
+  </div>
+
+  <fieldset formGroupName="links">
+    <legend>Links</legend>
+
     <div>
-      <label for="username">Username</label>
-      <input id="username" type="text" formControlName="username" />
+      <label for="spotify">Spotify</label>
+      <input id="spotify" type="text" formControlName="spotify" />
     </div>
 
     <div>
-      <label for="email">E-Mail</label>
-      <input id="email" type="email" formControlName="email" />
+      <label for="appleMusic">Apple Music</label>
+      <input id="appleMusic" type="text" formControlName="appleMusic" />
     </div>
 
     <div>
-      <label for="bio">Bio</label>
-      <textarea id="bio" formControlName="bio"></textarea>
+      <label for="rateYourMusic">RateYourMusic</label>
+      <input id="rateYourMusic" type="text" formControlName="rateYourMusic" />
     </div>
 
     <div>
-      <label for="country">Land</label>
-      <input id="country" type="text" formControlName="country" />
+      <label for="lastFm">Last.fm</label>
+      <input id="lastFm" type="text" formControlName="lastFm" />
     </div>
 
     <div>
-      <label for="avatar_url">Avatar URL</label>
-      <input id="avatar_url" type="text" formControlName="avatar_url" />
+      <label for="soundCloud">SoundCloud</label>
+      <input id="soundCloud" type="text" formControlName="soundCloud" />
     </div>
 
     <div>
-      <label for="banner_url">Banner URL</label>
-      <input id="banner_url" type="text" formControlName="banner_url" />
+      <label for="bandcamp">Bandcamp</label>
+      <input id="bandcamp" type="text" formControlName="bandcamp" />
     </div>
 
     <div>
-      <label for="background_color">Background Color</label>
-      <input id="background_color" type="text" formControlName="background_color" />
+      <label for="albumOfTheYear">Album of the Year</label>
+      <input id="albumOfTheYear" type="text" formControlName="albumOfTheYear" />
     </div>
+  </fieldset>
 
-    <div>
-      <label for="accent_color">Accent Color</label>
-      <input id="accent_color" type="text" formControlName="accent_color" />
-    </div>
-
-    <div>
-      <label for="currency">Währung</label>
-      <input id="currency" type="text" formControlName="currency" />
-    </div>
-
-    <div>
-      <label for="decimal_separator">Dezimaltrennzeichen</label>
-      <select id="decimal_separator" formControlName="decimal_separator">
-        <option value="comma">Komma (comma)</option>
-        <option value="dot">Punkt (dot)</option>
-      </select>
-    </div>
-
-    <div>
-      <label for="time_format">Zeitformat</label>
-      <select id="time_format" formControlName="time_format">
-        <option value="12h">12h</option>
-        <option value="24h">24h</option>
-      </select>
-    </div>
-
-    <fieldset formGroupName="links">
-      <legend>Links</legend>
-
-      <div>
-        <label for="spotify">Spotify</label>
-        <input id="spotify" type="text" formControlName="spotify" />
-      </div>
-
-      <div>
-        <label for="appleMusic">Apple Music</label>
-        <input id="appleMusic" type="text" formControlName="appleMusic" />
-      </div>
-
-      <div>
-        <label for="rateYourMusic">RateYourMusic</label>
-        <input id="rateYourMusic" type="text" formControlName="rateYourMusic" />
-      </div>
-
-      <div>
-        <label for="lastFm">Last.fm</label>
-        <input id="lastFm" type="text" formControlName="lastFm" />
-      </div>
-
-      <div>
-        <label for="soundCloud">SoundCloud</label>
-        <input id="soundCloud" type="text" formControlName="soundCloud" />
-      </div>
-
-      <div>
-        <label for="bandcamp">Bandcamp</label>
-        <input id="bandcamp" type="text" formControlName="bandcamp" />
-      </div>
-
-      <div>
-        <label for="albumOfTheYear">Album of the Year</label>
-        <input id="albumOfTheYear" type="text" formControlName="albumOfTheYear" />
-      </div>
-    </fieldset>
-
-    <button type="submit" [disabled]="saving()">
-      {{ saving() ? 'Speichere...' : 'Speichern' }}
-    </button>
-  </form>
+  <button type="submit" [disabled]="saving()">
+    @if (true) {
+    <spinner-mini />
+    <span>Speichere...</span>
+    } @else {
+    <span>Speichern</span>
+    }
+  </button>
+</form>
 }

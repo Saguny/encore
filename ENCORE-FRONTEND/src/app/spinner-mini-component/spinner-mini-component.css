@@ -1,0 +1,21 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1;
+    position: relative;
+    z-index: 2;
+}
+
+.spinner-mini {
+    width: 1em;
+    height: 1em;
+    animation: spinner-mini-spin 1s linear infinite;
+}
+
+@keyframes spinner-mini-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -168,14 +168,31 @@
 }
 <br>
 <div class="action-row">
-    <button type="button" class="secondary" (click)="toggleActivePageShow()" [disabled]="isSubmitting"><span>
+    <button type="button" class="secondary" (click)="toggleActivePageShow()"><span>
             @if (activePageShow === 'essentials') {
             Edit Details
             } @else {
             Edit Essentials
             }
         </span></button>
-    <button type="button" (click)="logShow()"><span>{{ isEditMode ? 'Save Changes' : 'Log Show' }}</span></button>
+    <div class="element-row-wide">
+        @if (activePageShow === 'essentials') {
+        <p>★ = mandatory</p>
+        }
+        <button type="button" (click)="logShow()" [disabled]="isSubmitting"><span>
+                @if (isEditMode && !isSubmitting) {
+                Save Changes
+                } @else if (!isEditMode && !isSubmitting) {
+                Log Show
+                } @else if (isEditMode && isSubmitting) {
+                <spinner-mini />
+                Saving Changes...
+                } @else {
+                <spinner-mini />
+                Logging Show...
+                }
+            </span></button>
+    </div>
 </div>
 } @else if (activeTab === 'festival') {
 <div class="title">

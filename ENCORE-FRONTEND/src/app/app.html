@@ -1,16 +1,16 @@
 <header>
   <div id="header-content">
-    <a routerLink="/" class="encore" (click)="toggleMenu(false)">ENCORE</a>
+    <a routerLink="/" class="encore" (click)="menu.hideMenu()">ENCORE</a>
     <div>
       <div class="element-row">
         @if (gateway.isLoggedIn()) {
         <button class="secondary" (click)="openSearchOverlay()"><span>Search</span></button>
-        <button class="secondary" routerLink="/log/new" (click)="toggleMenu(false)"><span>Log</span></button>
+        <button class="secondary" routerLink="/log/new" (click)="menu.hideMenu()"><span>Log</span></button>
         } @else {
         <button class="secondary" (click)="openGatewayOverlay()"><span>Login / Register</span></button>
         }
         <button (click)="toggleMenu()"><span>
-            @if (showMenu) {
+            @if (isMenuOpen()) {
             <span>Close</span>
             } @else {
             <span>Menu</span>
@@ -23,7 +23,7 @@
 
 <app-overlay-component></app-overlay-component>
 <app-toast-component></app-toast-component>
-<app-menu-component [(showMenu)]="showMenu"></app-menu-component>
+<app-menu-component></app-menu-component>
 <div id="content-container">
   <div id="content">
     <router-outlet></router-outlet>
@@ -37,13 +37,13 @@
 <footer>
   <div id="footer-content">
     <div class="footer-links">
-      <a routerLink="/" (click)="toggleMenu(false)">Home</a>
-      <a routerLink="/legal" (click)="toggleMenu(false)">Legal</a>
-      <a routerLink="/docs" (click)="toggleMenu(false)">Docs</a>
+      <a routerLink="/" (click)="menu.hideMenu()">Home</a>
+      <a routerLink="/legal" (click)="menu.hideMenu()">Legal</a>
+      <a routerLink="/docs" (click)="menu.hideMenu()">Docs</a>
     </div>
     <div class="footer-links">
-      <a routerLink="/about" (click)="toggleMenu(false)">About</a>
-      <a (click)="toggleMenu(false); openUpdateOverlay()">V{{ version.getVersion() }}</a>
+      <a routerLink="/about" (click)="menu.hideMenu()">About</a>
+      <a routerLink="/changelog" (click)="menu.hideMenu()">V{{ version.getVersion() }}</a>
     </div>
   </div>
 </footer>

@@ -7,6 +7,7 @@ import { GatewayService } from '../services/gateway-service';
 import { ToastService } from '../services/toast-service';
 import { OverlayService } from '../services/overlay-service';
 import { TitleService } from '../services/title-service';
+import { SpinnerComponent } from '../spinner-component/spinner-component';
 
 export type ResolvedArtist = {
   id: number | null;
@@ -16,7 +17,7 @@ export type ResolvedArtist = {
 
 @Component({
   selector: 'app-log-entry-component',
-  imports: [RouterLink],
+  imports: [RouterLink, SpinnerComponent],
   templateUrl: './log-entry-component.html',
   styleUrl: './log-entry-component.css',
 })
