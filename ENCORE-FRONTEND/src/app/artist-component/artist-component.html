@@ -1,1 +1,99 @@
-<p>artist-component works!</p>
+@if (loading()) {
+  <p>Lade Artist...</p>
+}
+
+@if (errorMsg()) {
+  <p>{{ errorMsg() }}</p>
+}
+
+@if (!loading() && artist(); as a) {
+  <div>
+    @if (a.images?.big || a.images?.xl || a.images?.medium || a.images?.small) {
+      <img
+        [src]="a.images?.big || a.images?.xl || a.images?.medium || a.images?.small"
+        [alt]="a.name"
+      />
+    }
+
+    <h1>{{ a.name }}</h1>
+
+    @if (a.disambiguation) {
+      <p>{{ a.disambiguation }}</p>
+    }
+
+    <p>
+      @if (a.type) {
+        <span>Typ: {{ a.type }}</span>
+      }
+      @if (a.country) {
+        <span> | Land: {{ a.country }}</span>
+      }
+      @if (a.begin_year) {
+        <span>
+          | Aktiv: {{ a.begin_year }}
+          @if (a.ended) {
+            - {{ a.end_year || 'Ende unbekannt' }}
+          } @else {
+            - heute
+          }
+        </span>
+      }
+      @if (a.mbid) {
+        <span> | MBID: {{ a.mbid }}</span>
+      }
+    </p>
+
+    @if (a.is_encored !== null && a.is_encored !== undefined) {
+      <p>Encored: {{ a.is_encored ? 'Ja' : 'Nein' }}</p>
+    }
+  </div>
+
+  <hr />
+
+  <div>
+    <h2>Statistiken</h2>
+    <ul>
+      <li>Listeners: {{ a.listeners ?? 0 }}</li>
+      <li>Listens: {{ a.listen_count ?? 0 }}</li>
+      <li>Alben: {{ a.album_count ?? 0 }}</li>
+      <li>Encores: {{ a.encore_count ?? 0 }}</li>
+    </ul>
+  </div>
+
+  <hr />
+
+  <div>
+    <h2>Genres</h2>
+    <ul>
+      @for (genre of a.genres ?? []; track genre) {
+        <li>{{ genre }}</li>
+      } @empty {
+        <li>Keine Genres hinterlegt.</li>
+      }
+    </ul>
+
+    <h2>Tags</h2>
+    <ul>
+      @for (tag of a.tags ?? []; track tag) {
+        <li>{{ tag }}</li>
+      } @empty {
+        <li>Keine Tags hinterlegt.</li>
+      }
+    </ul>
+  </div>
+
+  <hr />
+
+  <div>
+    <h2>Links</h2>
+    <ul>
+      @for (link of getLinkEntries(a.links); track link.label) {
+        <li>
+          <a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+        </li>
+      } @empty {
+        <li>Keine Links hinterlegt.</li>
+      }
+    </ul>
+  </div>
+}

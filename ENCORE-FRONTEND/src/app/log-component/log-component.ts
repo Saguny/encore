@@ -1,14 +1,18 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { forkJoin, of } from 'rxjs';
-import { catchError, map, switchMap } from 'rxjs/operators';
-import { LogEntryArtist, LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
+import { Subject, forkJoin, of } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
+import { LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 
 type ArtistRole = 'headlining' | 'supporting';
+
+interface ArtistDropdownOption extends DropdownOption {
+  id?: number;
+}
 
 @Component({
   selector: 'app-log-component',
@@ -16,8 +20,12 @@ type ArtistRole = 'headlining' | 'supporting';
   styleUrl: './log-component.css',
   templateUrl: './log-component.html',
 })
-export class LogComponent implements OnInit {
+export class LogComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly destroy$ = new Subject<void>();
+  private readonly artistSearch$ = new Subject<{ type: ArtistRole; query: string }>();
+  private readonly artistDetailsCache = new Map<number, any>();
+  private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
     private logs: LogService,
@@ -38,12 +46,12 @@ export class LogComponent implements OnInit {
   headliningInput = '';
   headliningArtists: string[] = [];
   headliningArtistMap = new Map<string, number>();
-  headliningSuggestions: DropdownOption[] = [];
+  headliningSuggestions: ArtistDropdownOption[] = [];
 
   supportingInput = '';
   supportingArtists: string[] = [];
   supportingArtistMap = new Map<string, number>();
-  supportingSuggestions: DropdownOption[] = [];
+  supportingSuggestions: ArtistDropdownOption[] = [];
 
   startDate = '';
   startTime = '';
@@ -78,19 +86,6 @@ export class LogComponent implements OnInit {
 
   isSubmitting = false;
 
-  private readonly exampleArtists: DropdownOption[] = [
-    { title: 'The 1975', description: 'Indie Pop / Alt-Rock' },
-    { title: 'The Cure', description: 'Post-Punk / Gothic Rock' },
-    { title: 'The Strokes', description: 'Indie Rock' },
-    { title: 'Fred again..', description: 'Electronic / UK Garage' },
-    { title: 'Fontaines D.C.', description: 'Post-Punk' },
-    { title: 'Floating Points', description: 'Electronic / Jazz' },
-    { title: 'Paramore', description: 'Pop Punk / Alternative' },
-    { title: 'Arctic Monkeys', description: 'Indie Rock' },
-    { title: 'LCD Soundsystem', description: 'Dance-Punk' },
-    { title: 'Phoebe Bridgers', description: 'Indie Folk / Rock' },
-  ];
-
   private readonly countries: DropdownOption[] = [
     { title: 'Germany (DE)' },
     { title: 'United Kingdom (GB)' },
@@ -116,12 +111,103 @@ export class LogComponent implements OnInit {
     this.startDate = today;
     this.endDate = today;
 
+    this.artistSearch$
+  .pipe(
+    debounceTime(180),
+    distinctUntilChanged((a, b) => a.type === b.type && a.query === b.query),
+    switchMap(({ type, query }) => {
+      const cfg = this.getArtistConfig(type);
+      const q = query.trim();
+      if (!q) {
+        cfg.setSuggestions([]);
+        this.cdr.detectChanges();
+        return of(null);
+      }
+
+      return this.logs.searchArtist(q).pipe(
+        map((res) => {
+          const list = Array.isArray(res)
+            ? res
+            : Array.isArray(res?.results)
+              ? res.results
+              : Array.isArray(res?.artists)
+                ? res.artists
+                : [];
+          const options: ArtistDropdownOption[] = list
+            .filter((item: any) => item && typeof item.name === 'string')
+            .map((item: any) => ({
+              id: typeof item.id === 'number' ? item.id : undefined,
+              title: String(item.name),
+              description:
+                typeof item.genre === 'string'
+                  ? item.genre
+                  : Array.isArray(item.genres)
+                    ? item.genres.join(', ')
+                    : item.country ?? '',
+            }));
+          return { type, options };
+        }),
+        catchError(() => of({ type, options: [] as ArtistDropdownOption[] }))
+      );
+    }),
+    takeUntil(this.destroy$)
+  )
+  .subscribe((result) => {
+    if (!result) return;
+    const cfg = this.getArtistConfig(result.type);
+    cfg.setSuggestions(result.options);
+    this.cdr.detectChanges();
+  });
+
     const rawId = this.route.snapshot.paramMap.get('id')?.trim();
     const parsedId = rawId ? Number(rawId) : NaN;
     if (rawId && Number.isInteger(parsedId) && parsedId > 0) {
       this.editLogId = parsedId;
       this.loadLogForEdit(parsedId);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  private prefetchArtistFromBackend(name: string, knownId?: number): void {
+    const cleanName = name.trim();
+    if (!cleanName) return;
+
+    const loadById$ = (id: number) => {
+      if (this.artistDetailsCache.has(id)) {
+        return of(this.artistDetailsCache.get(id));
+      }
+      return this.logs.getArtist(id).pipe(
+        map((detail) => {
+          this.artistDetailsCache.set(id, detail);
+          return detail;
+        }),
+        catchError(() => of(null))
+      );
+    };
+
+    if (typeof knownId === 'number') {
+      loadById$(knownId).subscribe();
+      return;
+    }
+
+    this.logs.searchArtist(cleanName).pipe(
+      switchMap((results) => {
+        const list = Array.isArray(results) ? results : Array.isArray(results?.results) ? results.results : Array.isArray(results?.artists) ? results.artists : [];
+        const match = list.find((r: any) => r?.name?.toLowerCase() === cleanName.toLowerCase()) ?? list[0];
+        const resolvedId = typeof match?.id === 'number' ? match.id : null;
+        if (resolvedId !== null) {
+          this.headliningArtistMap.set(cleanName, resolvedId);
+          this.supportingArtistMap.set(cleanName, resolvedId);
+          return loadById$(resolvedId);
+        }
+        return of(null);
+      }),
+      catchError(() => of(null))
+    ).subscribe();
   }
 
   private loadLogForEdit(logId: number): void {
@@ -216,14 +302,20 @@ export class LogComponent implements OnInit {
       if (!rawItems.length) return;
       const calls = rawItems.map((item) => {
         if (item.name && item.name.trim()) {
+          if (item.id !== null) {
+            this.prefetchArtistFromBackend(item.name.trim(), item.id);
+          }
           return of({ name: item.name.trim(), id: item.id });
         }
         if (item.id !== null) {
           return this.logs.getArtist(item.id).pipe(
-            map((res) => ({
-              name: String(res?.artist?.name ?? res?.name ?? `Artist #${item.id}`).trim(),
-              id: item.id,
-            })),
+            map((res) => {
+              this.artistDetailsCache.set(item.id!, res);
+              return {
+                name: String(res?.artist?.name ?? res?.name ?? `Artist #${item.id}`).trim(),
+                id: item.id,
+              };
+            }),
             catchError(() => of({ name: `Artist #${item.id}`, id: item.id }))
           );
         }
@@ -275,7 +367,7 @@ export class LogComponent implements OnInit {
         max: 5,
         getInput: () => this.headliningInput,
         setInput: (v: string) => (this.headliningInput = v),
-        setSuggestions: (s: DropdownOption[]) => (this.headliningSuggestions = s),
+        setSuggestions: (s: ArtistDropdownOption[]) => (this.headliningSuggestions = s),
       }
       : {
         list: this.supportingArtists,
@@ -283,35 +375,42 @@ export class LogComponent implements OnInit {
         max: 10,
         getInput: () => this.supportingInput,
         setInput: (v: string) => (this.supportingInput = v),
-        setSuggestions: (s: DropdownOption[]) => (this.supportingSuggestions = s),
+        setSuggestions: (s: ArtistDropdownOption[]) => (this.supportingSuggestions = s),
       };
   }
 
   onArtistChange(type: ArtistRole, query: string): void {
     const cfg = this.getArtistConfig(type);
-    const q = query.trim().toLowerCase();
     cfg.setInput(query);
-    cfg.setSuggestions(q ? this.exampleArtists.filter((a) => a.title.toLowerCase().includes(q)) : []);
+    if (!query.trim()) {
+      cfg.setSuggestions([]);
+      return;
+    }
+    this.artistSearch$.next({ type, query });
   }
 
-  onArtistSelect(type: ArtistRole, option: DropdownOption): void {
+  onArtistSelect(type: ArtistRole, option: ArtistDropdownOption): void {
     const cfg = this.getArtistConfig(type);
-    const artistId = (option as DropdownOption & { id?: number }).id;
     cfg.setInput(option.title);
-    if (typeof artistId === 'number') {
-      cfg.map.set(option.title, artistId);
+    if (typeof option.id === 'number') {
+      cfg.map.set(option.title, option.id);
     }
     cfg.setSuggestions([]);
-    this.addArtist(type);
+    this.addArtist(type, option.id);
   }
 
-  addArtist(type: ArtistRole): void {
+  addArtist(type: ArtistRole, knownId?: number): void {
     const cfg = this.getArtistConfig(type);
     const value = cfg.getInput().trim();
     if (!value || cfg.list.length >= cfg.max) return;
     if (!cfg.list.includes(value)) {
       cfg.list.push(value);
     }
+    const idToUse = typeof knownId === 'number' ? knownId : cfg.map.get(value);
+    if (typeof idToUse === 'number') {
+      cfg.map.set(value, idToUse);
+    }
+    this.prefetchArtistFromBackend(value, idToUse);
     cfg.setInput('');
     cfg.setSuggestions([]);
   }
@@ -384,10 +483,14 @@ export class LogComponent implements OnInit {
       }
       return this.logs.searchArtist(name).pipe(
         map((results) => {
-          const match = Array.isArray(results)
-            ? results.find((r: any) => r?.name?.toLowerCase() === name.toLowerCase()) ?? results[0]
-            : null;
-          return typeof match?.id === 'number' ? match.id : null;
+          const list = Array.isArray(results) ? results : Array.isArray(results?.results) ? results.results : Array.isArray(results?.artists) ? results.artists : [];
+          const match = list.find((r: any) => r?.name?.toLowerCase() === name.toLowerCase()) ?? list[0];
+          const id = typeof match?.id === 'number' ? match.id : null;
+          if (typeof id === 'number') {
+            knownIds.set(name, id);
+            this.prefetchArtistFromBackend(name, id);
+          }
+          return id;
         })
       );
     });
