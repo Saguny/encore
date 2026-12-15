@@ -200,7 +200,8 @@ SELECT l.id, l.type, l.name, l.venue, l.city, l.country,
            SELECT json_agg(json_build_object('item', m.item, 'price', m.price) ORDER BY m.position)
            FROM log_merch m WHERE m.log_id = l.id
        ), '[]') AS merch,
-       (SELECT COUNT(*) FROM log_comments c WHERE c.log_id = l.id) AS comment_count
+       (SELECT COUNT(*) FROM log_comments c JOIN users cu ON cu.id = c.user_id
+        WHERE c.log_id = l.id AND cu.role <> 0) AS comment_count  -- 0 = disabled, their comments are hidden
 FROM logs l
 JOIN users u ON u.id = l.user_id
 """
@@ -308,6 +309,7 @@ async def list_logs(
     artist_id: int | None = Query(None, description="Only logs where this artist played"),
     tag: str | None = None,
     country: str | None = Query(None, pattern=r"^([A-Za-z]{2})?$", description="Only logs in this country, ISO like DE"),
+    when: Literal["past", "upcoming"] | None = Query(None, description="Only shows that are over, today or later :P"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ):
@@ -329,11 +331,17 @@ async def list_logs(
     if country:
         params.append(country.upper())
         where.append(f"l.country = ${len(params)}")
+    order = "l.date_start DESC, l.id DESC"
+    if when == "past":
+        where.append("COALESCE(l.date_end, l.date_start) < CURRENT_DATE")
+    elif when == "upcoming":
+        where.append("COALESCE(l.date_end, l.date_start) >= CURRENT_DATE")
+        order = "l.date_start, l.id"
 
     params += [limit, offset]
     rows = await get_pool().fetch(
         LOG_SELECT + " WHERE " + " AND ".join(where)
-        + f" ORDER BY l.date_start DESC, l.id DESC LIMIT ${len(params) - 1} OFFSET ${len(params)}",
+        + f" ORDER BY {order} LIMIT ${len(params) - 1} OFFSET ${len(params)}",
         *params,
     )
     rates = await get_rates()

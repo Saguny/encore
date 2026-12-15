@@ -3,17 +3,17 @@ import logging
 import os
 import re
 import time
-from urllib.parse import urlparse, unquote_plus
+from urllib.parse import unquote_plus, urlparse
 
 import httpx
 
 MB_URL = "https://musicbrainz.org/ws/2"
 DEEZER_URL = "https://api.deezer.com"
 LASTFM_URL = "https://ws.audioscrobbler.com/2.0/"
-LASTFM_KEY = os.environ.get("LASTFM_API_KEY")  # free at https://www.last.fm/api/account/create
+LASTFM_KEY = os.environ.get("LASTFM_API_KEY")  # needs a last.fm pro account, without one every call fails with error 33
 
 if not LASTFM_KEY:
-    logging.getLogger("uvicorn.error").warning("LASTFM_API_KEY is not set. Please set a LASTFM_API_KEY in your .env file to get Last.fm data. Popularity data will be unavailable.")
+    logging.getLogger("uvicorn.error").warning("LASTFM_API_KEY is not set, popularity and discover wont work")
 
 # musicbrainz need a user agent so they know who we are
 _client = httpx.AsyncClient(
@@ -28,13 +28,15 @@ async def close() -> None:
 _mb_lock = asyncio.Lock()
 _mb_next = 0.0
 
-async def _mb_get(path: str, params: dict) -> dict | None:
+async def _mb_get(path: str, params: dict, gone=None) -> dict | None:
     global _mb_next
     for attempt in range(3):
         async with _mb_lock:
             wait = _mb_next - time.monotonic()
             if wait > 0:
                 await asyncio.sleep(wait)
+            if gone and await gone():
+                raise Gone
             _mb_next = time.monotonic() + 1.1
             r = await _client.get(MB_URL + path, params={**params, "fmt":"json"})
             if r.status_code != 503:
@@ -44,6 +46,9 @@ async def _mb_get(path: str, params: dict) -> dict | None:
         return None
     r.raise_for_status()
     return r.json()
+
+class Gone(Exception):
+    pass
 
 _LUCENE_SPECIAL = set('+-&|!(){}[]^"~*?:\\/')
 
@@ -67,8 +72,8 @@ def _basic(a: dict) -> dict:
         "ended": bool(life.get("ended")),
     }
 
-async def search_artists(q: str, limit: int = 10) -> list[dict]:
-    data = await _mb_get("/artist", {"query": _escape(q), "limit": limit}) or {}
+async def search_artists(q: str, limit: int = 10, gone=None) -> list[dict]:
+    data = await _mb_get("/artist", {"query": _escape(q), "limit": limit}, gone) or {}
     # score is how sure musicbrainz is, below 50 its mostly garbage
     return [_basic(a) for a in data.get("artists", []) if a.get("score", 0) >= 50]
 
@@ -145,24 +150,54 @@ def _images(deezer: dict | None) -> dict:
         "xl": deezer["picture_xl"],          # 1000px
     }
 
-# listeners are unique people who ever scrobbled them on last.fm
-async def _lastfm_artist(mbid: str, links: dict[str, str]) -> dict | None:
+class LastfmError(httpx.HTTPError):
+    def __init__(self, code: int, message: str):
+        super().__init__(f"last.fm error {code}: {message}")
+        self.code = code
+
+# last.fm allows 5 requests per second, we stay a bit below
+_lastfm_lock = asyncio.Lock()
+_lastfm_next = 0.0
+
+async def _lastfm_get(method: str, params: dict) -> dict | None:
+    global _lastfm_next
     if not LASTFM_KEY:
-        return None
-    # the last.fm link from musicbrainz points to the exact page, by name alone two bands with the same name get mixed up
-    if m := re.search(r"last\.fm/(?:\w+/)?music/([^/?#]+)", links.get("lastFm", "")):
-        params = {"artist": unquote_plus(m.group(1)), "autocorrect": 0}
-    else:
-        params = {"mbid": mbid}
-    r = await _client.get(LASTFM_URL, params={**params, "method": "artist.getInfo", "api_key": LASTFM_KEY, "format": "json"})
+        raise LastfmError(0, "LASTFM_API_KEY is not set")
+    async with _lastfm_lock:
+        wait = _lastfm_next - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        _lastfm_next = time.monotonic() + 0.25
+        r = await _client.get(LASTFM_URL, params={**params, "method": method, "api_key": LASTFM_KEY, "format": "json"})
     if r.status_code >= 500:
         r.raise_for_status()
     data = r.json()
     if data.get("error") == 6:  # 6 = last.fm doesnt know this artist
         return None
-    if "error" in data:  # wrong key, rate limit, ... raising means the details get fetched again next time
-        raise httpx.HTTPError(f"last.fm error {data['error']}: {data.get('message')}")
-    return data["artist"]
+    if "error" in data:  # wrong key, no pro, rate limit, ... the caller tries again later
+        raise LastfmError(data["error"], data.get("message", ""))
+    return data
+
+# the last.fm link from musicbrainz points to the exact page, by name alone two bands with the same name get mixed up
+def _lastfm_params(mbid: str, links: dict[str, str]) -> dict:
+    if m := re.search(r"last\.fm/(?:\w+/)?music/([^/?#]+)", links.get("lastFm", "")):
+        return {"artist": unquote_plus(m.group(1)), "autocorrect": 0}
+    return {"mbid": mbid}
+
+# listeners are unique people who ever scrobbled them on last.fm
+async def _lastfm_artist(mbid: str, links: dict[str, str]) -> dict | None:
+    data = await _lastfm_get("artist.getInfo", _lastfm_params(mbid, links))
+    return data["artist"] if data else None
+
+# up to 100 artists last.fm thinks are similar, most similar first with match 0-1, [] if last.fm doesnt know them
+# mbid is None for a lot of small artists, the caller has to find them by name
+async def similar_artists(mbid: str, links: dict[str, str]) -> list[dict]:
+    data = await _lastfm_get("artist.getSimilar", {**_lastfm_params(mbid, links), "limit": 100})
+    hits = (data or {}).get("similarartists", {}).get("artist", [])
+    return [
+        {"mbid": a.get("mbid") or None, "name": a["name"], "match": float(a["match"])}
+        for a in hits if a.get("name") and float(a.get("match", 0)) > 0
+    ]
 
 # everything we can get for one artist, None if the mbid doesnt exist
 async def fetch_artist(mbid: str) -> dict | None:
@@ -185,7 +220,10 @@ async def fetch_artist(mbid: str) -> dict | None:
     if deezer:
         links["deezer"] = deezer["link"]
 
-    lastfm = await _lastfm_artist(a["id"], links)
+    try:
+        lastfm = await _lastfm_artist(a["id"], links)
+    except httpx.HTTPError:
+        lastfm = None  # last.fm down or no pro key, the rest is still worth saving
     if lastfm:
         links.setdefault("lastFm", lastfm["url"])
 
@@ -196,7 +234,7 @@ async def fetch_artist(mbid: str) -> dict | None:
         "links": links,
         "deezer_id": deezer["id"] if deezer else None,
         "images": _images(deezer),
-        "lastfm_listeners": int(lastfm["stats"]["listeners"]) if lastfm else None,
-        "lastfm_playcount": int(lastfm["stats"]["playcount"]) if lastfm else None,
+        "listeners": int(lastfm["stats"]["listeners"]) if lastfm else None,
+        "listen_count": int(lastfm["stats"]["playcount"]) if lastfm else None,
         "album_count": deezer.get("nb_album") if deezer else None,
     }
