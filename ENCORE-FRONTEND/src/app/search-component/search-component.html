@@ -11,40 +11,67 @@
             </span>
             <input id="search-input" [(ngModel)]="searchInput" (ngModelChange)="handleInput()" type="text">
         </label>
+
         @if (activeType === "search") {
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTab === 'all'" (click)="activeTab = 'all'">
+            <span class="navbar-item" [class.active]="activeTab === 'all'" (click)="selectTab('all')">
                 <span>All</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'">
-                <span>Logs</span>
+            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="selectTab('shows')">
+                <span>Shows</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="activeTab = 'lists'">
+            <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="selectTab('lists')">
                 <span>Lists</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'artists'" (click)="activeTab = 'artists'">
+            <span class="navbar-item" [class.active]="activeTab === 'artists'" (click)="selectTab('artists')">
                 <span>Artists</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
+            <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="selectTab('users')">
                 <span>Users</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'docs'" (click)="activeTab = 'docs'">
+            <span class="navbar-item" [class.active]="activeTab === 'docs'" (click)="selectTab('docs')">
                 <span>Docs</span>
             </span>
         </div>
         }
-        @if (true) {
+
+        @if (activeType === "quickCommands") {
+        <div id="results">
+            <ul>
+                @for (cmd of filteredCommands; track cmd) {
+                <li (click)="executeQuickCommand(cmd)">/{{ cmd }}</li>
+                } @empty {
+                <li>No matching commands.</li>
+                }
+            </ul>
+        </div>
+        } @else if (loading) {
         <spinner />
         } @else {
         <div id="results">
-
+            <ul>
+                @for (item of results; track item.link + item.title) {
+                <li (click)="openResult(item)">
+                    @if (item.picture) {
+                    <img [src]="item.picture" [alt]="item.title" />
+                    }
+                    <strong>{{ item.title }}</strong>
+                    @if (item.description) {
+                    <span> — {{ item.description }}</span>
+                    }
+                </li>
+                } @empty {
+                <li>No results.</li>
+                }
+            </ul>
         </div>
         }
+
         <div class="close-button">
             <button class="secondary" (click)="close()"><span>Close</span></button>
         </div>
