@@ -9,6 +9,14 @@ export type ChangelogEntry = {
 
 export const changelogData: ChangelogEntry[] = [
   {
+    version: '0.4.0',
+    date: 'xx.12.2026',
+    summary: 'Search Update & Profile Redesign',
+    added: [
+      'User Profiles & Account Editing: Implemented the full core logic for viewing user profiles (/user/:username) and editing profile details, laying the foundation for an upcoming visual redesign.',
+    ]
+  },
+  {
     version: '0.3.0',
     date: '15.12.2026',
     summary: 'User Profiles, Smart Loading States, Working Settings & Update Alerts',

@@ -7,7 +7,7 @@ import { roadmapData, RoadmapEntry } from '../changelog-component/roadmap-data';
 export class VersionService {
     private platformId = inject(PLATFORM_ID);
 
-    private version: string = '0.3.0';
+    private version: string = '0.4.0';
     private summary: string;
 
     constructor() {

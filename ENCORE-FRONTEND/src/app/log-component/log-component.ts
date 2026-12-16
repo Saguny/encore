@@ -104,6 +104,7 @@ export class LogComponent implements OnInit, OnDestroy {
     { title: 'Canada (CA)' },
     { title: 'Australia (AU)' },
     { title: 'Japan (JP)' },
+    { title: 'China (CN)' }
   ];
 
   ngOnInit(): void {

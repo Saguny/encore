@@ -2,7 +2,12 @@ import { Service, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { OverlayService } from './overlay-service';
 
-export type SearchType = "all" | "shows" | "lists" | "artists" | "users";
+export type SearchType = "all" | "shows" | "lists" | "artists" | "users" | "docs";
+
+export type SearchState = {
+    show: boolean,
+    type?: SearchType 
+}
 
 export type SearchResult = {
     title: string,

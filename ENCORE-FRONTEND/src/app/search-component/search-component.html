@@ -17,8 +17,8 @@
                 <span>All</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="activeTab = 'shows'">
-                <span>Shows</span>
+            <span class="navbar-item" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'">
+                <span>Logs</span>
             </span>
 
             <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="activeTab = 'lists'">
@@ -31,6 +31,10 @@
 
             <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="activeTab = 'users'">
                 <span>Users</span>
+            </span>
+
+            <span class="navbar-item" [class.active]="activeTab === 'docs'" (click)="activeTab = 'docs'">
+                <span>Docs</span>
             </span>
         </div>
         }

@@ -1,157 +1,156 @@
 @if (loading) {
 <spinner />
 }
-
 @if (errorMsg) {
-<p>{{ errorMsg }}</p>
 }
 @if (!loading && profile) {
-<div>
+<div id="profile-header">
   @if (profile.banner_url) {
   <img [src]="profile.banner_url" alt="Banner" />
   }
   @if (profile.avatar_url) {
   <img [src]="profile.avatar_url" alt="Avatar" />
   }
-
   <h1>{{ profile.username }}</h1>
-  @if (profile.bio) {
-  <p>{{ profile.bio }}</p>
-  }
-  @if (profile.country) {
-  <p>Land: {{ profile.country }}</p>
-  }
-  @if (isOwnProfile && profile.email) {
-  <p>E-Mail: {{ profile.email }} (Verifiziert: {{ profile.email_verified ? 'Ja' : 'Nein' }})</p>
-  }
   @if (isOwnProfile) {
-  <p>
-    Währung: {{ profile.currency || '-' }} |
-    Dezimaltrennzeichen: {{ profile.decimal_separator || '-' }} |
-    Zeitformat: {{ profile.time_format || '-' }}
-  </p>
-  <a [routerLink]="['/user', profile.username, 'edit']">Profil bearbeiten</a>
+  <button [routerLink]="['/user', profile.username, 'edit']"><span>Edit Profile</span></button>
   }
-
   @if (!isOwnProfile && gateway.isLoggedIn()) {
   <button type="button" [disabled]="followBusy" (click)="toggleFollowProfile()">
-    {{ isFollowing ? 'Entfolgen' : 'Folgen' }}
+    @if (followBusy && isFollowing) {
+    <spinner-mini />
+    Unfollowing...
+    } @else if (followBusy && !isFollowing) {
+    <spinner-mini />
+    Following...
+    } @else if (!followBusy && isFollowing) {
+    Following
+    } @else {
+    Unfollow
+    }
   </button>
   }
 </div>
 
-<hr />
+<div class="navbar">
+  <span class="navbar-item" [class.active]="activeTab === 'general'" (click)="activeTab = 'general'">
+    <span>General</span>
+  </span>
 
-<div>
-  <h2>Musik-Links</h2>
-  <ul>
-    @if (profile.links?.spotify) {
-    <li><a [href]="profile.links.spotify" target="_blank" rel="noopener">Spotify</a></li>
-    }
-    @if (profile.links?.appleMusic) {
-    <li><a [href]="profile.links.appleMusic" target="_blank" rel="noopener">Apple Music</a></li>
-    }
-    @if (profile.links?.rateYourMusic) {
-    <li><a [href]="profile.links.rateYourMusic" target="_blank" rel="noopener">RateYourMusic</a></li>
-    }
-    @if (profile.links?.lastFm) {
-    <li><a [href]="profile.links.lastFm" target="_blank" rel="noopener">Last.fm</a></li>
-    }
-    @if (profile.links?.soundCloud) {
-    <li><a [href]="profile.links.soundCloud" target="_blank" rel="noopener">SoundCloud</a></li>
-    }
-    @if (profile.links?.bandcamp) {
-    <li><a [href]="profile.links.bandcamp" target="_blank" rel="noopener">Bandcamp</a></li>
-    }
-    @if (profile.links?.albumOfTheYear) {
-    <li><a [href]="profile.links.albumOfTheYear" target="_blank" rel="noopener">Album of the Year</a></li>
-    }
-  </ul>
+  <span class="navbar-item" [class.active]="activeTab === 'logs'" (click)="activeTab = 'logs'">
+    <span>Logs</span>
+  </span>
+
+  <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="activeTab = 'lists'">
+    <span>Lists</span>
+  </span>
+
+  <span class="navbar-item" [class.active]="activeTab === 'followers'" (click)="activeTab = 'followers'">
+    <span>Followers</span>
+  </span>
+
+  <span class="navbar-item" [class.active]="activeTab === 'following'" (click)="activeTab = 'following'">
+    <span>Following</span>
+  </span>
 </div>
 
-<hr />
-
-<div>
-  <h2>Follower ({{ followers.length }})</h2>
-  <ul>
-    @for (f of followers; track f.id) {
-    <li>
-      <a [routerLink]="['/user', f.username]">{{ f.username }}</a>
-      @if (f.country) {
-      <span>({{ f.country }})</span>
-      }
-      @if (gateway.isLoggedIn() && me && f.username !== me.username) {
-      <button type="button" [disabled]="busyUsers.has(f.username)" (click)="toggleFollowUser(f)">
-        {{ f.is_following ? 'Entfolgen' : 'Folgen' }}
-      </button>
-      }
-    </li>
-    } @empty {
-    <li>Keine Follower.</li>
+@if (activeTab === "general") {
+@if (profile.bio) {
+<fieldset>
+  <legend>{{ profile.username }}'s bio</legend>
+  <p>{{ profile.bio }}</p>
+</fieldset>
+} @else {
+{{ profile.username }} didn't set a bio yet.
+}
+<h2>Social Links</h2>
+<ul>
+  @if (profile.links?.spotify) {
+  <li><a [href]="profile.links.spotify" target="_blank" rel="noopener">Spotify</a></li>
+  }
+  @if (profile.links?.appleMusic) {
+  <li><a [href]="profile.links.appleMusic" target="_blank" rel="noopener">Apple Music</a></li>
+  }
+  @if (profile.links?.rateYourMusic) {
+  <li><a [href]="profile.links.rateYourMusic" target="_blank" rel="noopener">RateYourMusic</a></li>
+  }
+  @if (profile.links?.lastFm) {
+  <li><a [href]="profile.links.lastFm" target="_blank" rel="noopener">last.fm</a></li>
+  }
+  @if (profile.links?.soundCloud) {
+  <li><a [href]="profile.links.soundCloud" target="_blank" rel="noopener">SoundCloud</a></li>
+  }
+  @if (profile.links?.bandcamp) {
+  <li><a [href]="profile.links.bandcamp" target="_blank" rel="noopener">Bandcamp</a></li>
+  }
+  @if (profile.links?.albumOfTheYear) {
+  <li><a [href]="profile.links.albumOfTheYear" target="_blank" rel="noopener">Album of the Year</a></li>
+  }
+</ul>
+} @else if (activeTab === "logs") {
+<h2>Logs ({{ logs.length }})</h2>
+<ul>
+  @for (log of logs; track log.id) {
+  <li>
+    <a [routerLink]="['/log', log.id]">{{ log.name }}</a>
+    ({{ log.type }} — {{ log.date_start }}, {{ log.city }}, {{ log.country }})
+    @if (log.venue) {
+    <span>@ {{ log.venue }}</span>
     }
-  </ul>
-
-  <h2>Folgt ({{ following.length }})</h2>
-  <ul>
-    @for (f of following; track f.id) {
-    <li>
-      <a [routerLink]="['/user', f.username]">{{ f.username }}</a>
-      @if (f.country) {
-      <span>({{ f.country }})</span>
-      }
-      @if (gateway.isLoggedIn() && me && f.username !== me.username) {
-      <button type="button" [disabled]="busyUsers.has(f.username)" (click)="toggleFollowUser(f)">
-        {{ f.is_following ? 'Entfolgen' : 'Folgen' }}
-      </button>
-      }
-    </li>
-    } @empty {
-    <li>Folgt niemandem.</li>
+  </li>
+  } @empty {
+  <li>Keine Logs vorhanden.</li>
+  }
+</ul>
+} @else if (activeTab === "lists") {
+<h2>Listen ({{ lists.length }})</h2>
+<ul>
+  @for (list of lists; track list.id) {
+  <li>
+    <a [routerLink]="['/list', list.id]">{{ list.title }}</a>
+    ({{ list.type }}, {{ list.visibility }}, {{ list.item_count }} Einträge)
+    @if (list.description) {
+    <p>{{ list.description }}</p>
     }
-  </ul>
-</div>
-
-<hr />
-
-<div>
-  <h2>Listen ({{ lists.length }})</h2>
-  <ul>
-    @for (list of lists; track list.id) {
-    <li>
-      <a [routerLink]="['/list', list.id]">{{ list.title }}</a>
-      ({{ list.type }}, {{ list.visibility }}, {{ list.item_count }} Einträge)
-      @if (list.description) {
-      <p>{{ list.description }}</p>
-      }
-    </li>
-    } @empty {
-    <li>Keine Listen vorhanden.</li>
+  </li>
+  } @empty {
+  <li>Keine Listen vorhanden.</li>
+  }
+</ul>
+} @else if (activeTab === "followers") {
+<h2>Follower ({{ followers.length }})</h2>
+<ul>
+  @for (f of followers; track f.id) {
+  <li>
+    <a [routerLink]="['/user', f.username]">{{ f.username }}</a>
+    @if (gateway.isLoggedIn() && me && f.username !== me.username) {
+    <button type="button" [disabled]="busyUsers.has(f.username)" (click)="toggleFollowUser(f)">
+      {{ f.is_following ? 'Entfolgen' : 'Folgen' }}
+    </button>
     }
-  </ul>
-</div>
-
-<hr />
-
-<div>
-  <h2>Shows &amp; Logs ({{ logs.length }})</h2>
-  <ul>
-    @for (log of logs; track log.id) {
-    <li>
-      <a [routerLink]="['/log', log.id]">{{ log.name }}</a>
-      ({{ log.type }} — {{ log.date_start }}, {{ log.city }}, {{ log.country }})
-      @if (log.venue) {
-      <span>@ {{ log.venue }}</span>
-      }
-      @if (log.rating !== null && log.rating !== undefined) {
-      <span>| Bewertung: {{ log.rating }}</span>
-      }
-      @if (isOwnProfile) {
-      <button type="button" (click)="deleteLog(log.id)">Löschen</button>
-      }
-    </li>
-    } @empty {
-    <li>Keine Logs vorhanden.</li>
+  </li>
+  } @empty {
+  <li>Keine Follower.</li>
+  }
+</ul>
+} @else if (activeTab === "following") {
+<h2>Folgt ({{ following.length }})</h2>
+<ul>
+  @for (f of following; track f.id) {
+  <li>
+    <a [routerLink]="['/user', f.username]">{{ f.username }}</a>
+    @if (f.country) {
+    <span>({{ f.country }})</span>
     }
-  </ul>
-</div>
+    @if (gateway.isLoggedIn() && me && f.username !== me.username) {
+    <button type="button" [disabled]="busyUsers.has(f.username)" (click)="toggleFollowUser(f)">
+      {{ f.is_following ? 'Entfolgen' : 'Folgen' }}
+    </button>
+    }
+  </li>
+  } @empty {
+  <li>Folgt niemandem.</li>
+  }
+</ul>
+}
 }

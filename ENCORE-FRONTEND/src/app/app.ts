@@ -1,5 +1,4 @@
-import { Component, PLATFORM_ID, HostListener, OnInit, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { OverlayComponent } from './overlay-component/overlay-component';
@@ -30,7 +29,6 @@ export class App implements OnInit {
   private settings = inject(SettingsService);
   private search = inject(SearchService);
   public menu = inject(MenuService);
-  private platformId = inject(PLATFORM_ID);
 
   isMenuOpen = toSignal(this.menu.menu$, {
     initialValue: this.menu.menuSubject.value,
@@ -48,9 +46,6 @@ export class App implements OnInit {
   randomTheme() {
     this.customization.randomTheme();
   }
-
-  isLoggedIn: boolean = true;
-  showScrollButton: boolean = false;
 
   toggleMenu() {
     if (this.menu.menuSubject.value) {
@@ -85,25 +80,21 @@ export class App implements OnInit {
     this.toast.showToast("success", "Logged out");
   }
 
-  scrollToTop() {
-    if (isPlatformBrowser(this.platformId)) {
-      window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-      });
+  @HostListener('document:keydown', ['$event'])
+  onKeyDown(event: KeyboardEvent) {
+    if (event.repeat || event.altKey) {
+      return;
     }
-  }
 
-  @HostListener("document:keydown", ["$event"])
-  onCtrlKHandler(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    const hasModifier = event.ctrlKey || event.metaKey;
+
+    if (hasModifier && !event.shiftKey && event.code === 'KeyK') {
       event.preventDefault();
+      this.openSearch();
+      return;
     }
-  }
 
-  @HostListener("document:keydown", ["$event"])
-  onCtrlShiftDHandler(event: KeyboardEvent) {
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'd') {
+    if (hasModifier && event.shiftKey && event.code === 'KeyD') {
       event.preventDefault();
       this.openDebugOverlay();
     }

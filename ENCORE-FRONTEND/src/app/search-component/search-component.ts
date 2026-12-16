@@ -24,6 +24,9 @@ export class SearchComponent implements OnInit {
   activeTab: string = "all";
   activeType: string = "search";
 
+  quickCommands: string[] = ["profile", "profile-edit", "home", "curations", "discover", "docs", "legal", "about", "changelog", "log", "list",
+    "logout", "debug", "background", "accent", "theme", "customization-type", "update-notifications", "decimal-separator", "time-format", "currency"];
+
   ngOnInit(): void {
     this.search.search$.subscribe(state => {
       this.searchState = state;
@@ -37,15 +40,15 @@ export class SearchComponent implements OnInit {
 
     if (trimmed.startsWith("/")) {
       this.activeType = "quickCommands";
-      this.executeQuickCommand(this.searchInput);
+      this.searchQuickCommand(trimmed);
       return;
     }
 
     this.activeType = "search";
 
     const lower = trimmed.toLowerCase();
-    if (lower.startsWith("show:")) {
-      this.activeTab = "shows";
+    if (lower.startsWith("log:")) {
+      this.activeTab = "logs";
     } else if (lower.startsWith("list:")) {
       this.activeTab = "lists";
     } else if (lower.startsWith("artist:")) {
@@ -63,9 +66,9 @@ export class SearchComponent implements OnInit {
     //this.search.search()
   }
 
-  executeQuickCommand(term: string) {
+  searchQuickCommand(term: string) { }
 
-  }
+  executeQuickCommand(term: string) { }
 
   close() {
     this.activeTab = "all";

@@ -93,30 +93,6 @@ footer a::after {
     gap: 2em;
 }
 
-#to-top {
-    position: fixed;
-    right: 0.5rem;
-    bottom: 0.5rem;
-    z-index: 1000;
-    opacity: 0;
-    visibility: hidden;
-}
-
-#to-top.visible {
-    opacity: 1;
-    visibility: visible;
-}
-
-#to-top-button {
-    padding: 1rem;
-    font-size: 1.5em;
-}
-
-#to-top-button span {
-    display: inline-block;
-    transform: rotate(-90deg);
-}
-
 .header-submenu {
     display: none;
 }

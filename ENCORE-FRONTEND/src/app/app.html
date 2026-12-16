@@ -31,10 +31,6 @@
   </div>
 </div>
 
-<div id="to-top" [class.visible]="showScrollButton">
-  <button id="to-top-button" (click)="scrollToTop()"><span>➤</span></button>
-</div>
-
 <footer>
   <div id="footer-content">
     <div class="footer-links">
@@ -44,7 +40,7 @@
     </div>
     <div class="footer-links">
       <a routerLink="/about" (click)="menu.hideMenu()">About</a>
-      <a routerLink="/changelog" (click)="menu.hideMenu()">V{{ version.getVersion() }}</a>
+      <a routerLink="/changelog" (click)="menu.hideMenu()">v{{ version.getVersion() }}</a>
     </div>
   </div>
 </footer>
