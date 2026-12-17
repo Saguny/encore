@@ -241,7 +241,12 @@ export class LogComponent implements OnInit, OnDestroy {
 
         this.review = entry.notes ?? null;
         this.favoriteMoment = entry.favorite_moment ?? null;
-        this.rating = entry.rating != null ? entry.rating : null;
+        if (entry.rating != null) {
+          const r = Number(entry.rating);
+          this.rating = r > 0 && r <= 5 && !Number.isInteger(r) ? Math.round(r * 2) : r;
+        } else {
+          this.rating = null;
+        }
 
         this.ticket = {
           cost: entry.price ?? null,
@@ -515,9 +520,24 @@ export class LogComponent implements OnInit, OnDestroy {
       merch.push({ item: pendingMerch, price: this.merchPriceDraft ?? 0 });
     }
 
-    const parsedRating =
+    const rawRatingNum =
       this.rating !== null && String(this.rating).trim() !== ''
         ? Number(String(this.rating).replace(',', '.'))
+        : NaN;
+
+    const ratingAsInt =
+      !Number.isNaN(rawRatingNum) && rawRatingNum > 0
+        ? Math.min(
+            10,
+            Math.max(
+              1,
+              Math.round(
+                rawRatingNum <= 5 && !Number.isInteger(rawRatingNum)
+                  ? rawRatingNum * 2
+                  : rawRatingNum
+              )
+            )
+          )
         : undefined;
 
     const countryCode =
@@ -553,6 +573,8 @@ export class LogComponent implements OnInit, OnDestroy {
             throw new Error('Could not match headlining artist(s). Try selecting from suggestions');
           }
 
+
+
           const payload: Show = {
             type: this.activeTab === 'festival' ? 'festival' : 'show',
             name: this.showName.trim() || headlinerNames[0] || 'Untitled Show',
@@ -565,9 +587,7 @@ export class LogComponent implements OnInit, OnDestroy {
             country: countryCode,
             city,
             ...(this.location.venue?.trim() ? { venue: this.location.venue.trim() } : {}),
-            ...(parsedRating !== undefined && !Number.isNaN(parsedRating)
-              ? { rating: parsedRating }
-              : {}),
+            ...(ratingAsInt !== undefined ? { rating: ratingAsInt } : {}),
             ...(this.review?.trim() ? { notes: this.review.trim() } : {}),
             ...(this.favoriteMoment?.trim() ? { favorite_moment: this.favoriteMoment.trim() } : {}),
             ...(this.ticket.cost !== null ? { price: this.ticket.cost } : {}),

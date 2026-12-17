@@ -128,7 +128,7 @@
 <fieldset>
     <legend>Rating</legend>
     @if (entry.rating) {
-    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(entry.rating, 1) }} / 5)</span>
+    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(normalizeRating(entry.rating), 1) }} / 5)</span>
     } @else {
     <span class="empty-text">No rating recorded.</span>
     }

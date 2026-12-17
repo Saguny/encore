@@ -360,23 +360,25 @@ export class LogEntryComponent implements OnInit, OnDestroy {
 
   formatNumber(value: number | string | null | undefined, fractionDigits = 2): string {
     if (value === null || value === undefined || value === '') return '';
-    const num = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
-    if (Number.isNaN(num)) return String(value);
+    const normalized = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'));
+    if (Number.isNaN(normalized)) return String(value);
 
-    const isComma = this.decimalSeparator === 'comma';
-    const locale = isComma ? 'de-DE' : 'en-US';
-    const formatted = num.toLocaleString(locale, {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: fractionDigits,
-    });
+    // Bei glatten/ganzen Zahlen keine Nachkommastellen anzeigen
+    const isWholeNumber = Math.abs(normalized - Math.round(normalized)) < 1e-9;
+    const effectiveDigits = isWholeNumber ? 0 : fractionDigits;
 
-    if (isComma && !formatted.includes(',')) {
-      return formatted.replace('.', ',');
+    const sepChar = this.decimalSeparator === 'point' ? '.' : ',';
+    const otherSep = sepChar === ',' ? '.' : ',';
+
+    const fixed = normalized.toFixed(effectiveDigits);
+    const [intPart, decPart] = fixed.split('.');
+
+    const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, otherSep);
+
+    if (!decPart || effectiveDigits === 0) {
+      return groupedInt;
     }
-    if (!isComma && !formatted.includes('.')) {
-      return formatted.replace(',', '.');
-    }
-    return formatted;
+    return `${groupedInt}${sepChar}${decPart}`;
   }
 
   formatAmount(value: number | string | null | undefined, fractionDigits = 2): string {
@@ -446,10 +448,17 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     });
   }
 
+  normalizeRating(rating: number): number {
+    const num = Number(rating);
+    if (Number.isNaN(num)) return 0;
+    const scaled = num > 5 ? num / 2 : num / 2;
+    return Math.max(0.5, Math.min(5, scaled));
+  }
+
   formatRatingStars(rating: number): string {
-    const clamped = Math.max(0, Math.min(5, rating));
-    const full = Math.floor(clamped);
-    const half = clamped - full >= 0.5 ? '⯨' : '';
+    const normalized = this.normalizeRating(rating);
+    const full = Math.floor(normalized);
+    const half = normalized - full >= 0.5 ? '⯨' : '';
     return '★'.repeat(full) + half;
   }
 
