@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { SampleDataService } from './sample-data-service';
 
 export type ListType = 'artist' | 'log';
 export type ListVisibility = 'private' | 'public';
@@ -83,7 +85,25 @@ export type ListFilter = {
 })
 export class ListService {
   private http = inject(HttpClient);
+  private sampleData = inject(SampleDataService);
   private apiUrl = 'http://localhost:8000';
+
+  private filterSampleLists(filter: ListFilter): ListSummary[] {
+    let items = [...this.sampleData.listSummaries];
+    if (filter.username) {
+      const target = filter.username.trim().toLowerCase();
+      items = items.filter((l) => l.user.username.toLowerCase() === target);
+    }
+    if (filter.featured !== undefined) {
+      items = items.filter((l) => l.featured === filter.featured);
+    }
+    if (filter.type) {
+      items = items.filter((l) => l.type === filter.type);
+    }
+    const offset = filter.offset ?? 0;
+    const sliced = items.slice(offset);
+    return filter.limit !== undefined ? sliced.slice(0, filter.limit) : sliced;
+  }
 
   getLists(filter: ListFilter = {}): Observable<ListSummary[]> {
     let params = new HttpParams();
@@ -92,7 +112,21 @@ export class ListService {
     if (filter.type) params = params.set('type', filter.type);
     if (filter.limit !== undefined) params = params.set('limit', String(filter.limit));
     if (filter.offset !== undefined) params = params.set('offset', String(filter.offset));
-    return this.http.get<ListSummary[]>(`${this.apiUrl}/api/list`, { params, withCredentials: true });
+
+    const req$ = this.http.get<ListSummary[]>(`${this.apiUrl}/api/list`, { params, withCredentials: true });
+    if (!this.sampleData.enabled) {
+      return req$;
+    }
+
+    return req$.pipe(
+      map((res) => {
+        const list = Array.isArray(res) ? res : [];
+        const existingIds = new Set(list.map((l) => l.id));
+        const extraSamples = this.filterSampleLists(filter).filter((s) => !existingIds.has(s.id));
+        return [...list, ...extraSamples];
+      }),
+      catchError(() => of(this.filterSampleLists(filter)))
+    );
   }
 
   getUserLists(username: string, type?: ListType): Observable<ListSummary[]> {
@@ -104,6 +138,13 @@ export class ListService {
   }
 
   getList(listId: number): Observable<ListDetail> {
+    if (this.sampleData.enabled) {
+      const sampleMatch = this.sampleData.listDetails.find((l) => l.id === listId);
+      if (sampleMatch) {
+        return of(sampleMatch);
+      }
+    }
+
     return this.http.get<ListDetail>(`${this.apiUrl}/api/list/${listId}`, { withCredentials: true });
   }
 
@@ -126,6 +167,23 @@ export class ListService {
 
   getUserLogs(username: string, limit = 100): Observable<any[]> {
     const params = new HttpParams().set('username', username).set('limit', String(limit));
-    return this.http.get<any[]>(`${this.apiUrl}/api/log`, { params, withCredentials: true });
+    const req$ = this.http.get<any[]>(`${this.apiUrl}/api/log`, { params, withCredentials: true });
+    if (!this.sampleData.enabled) {
+      return req$;
+    }
+
+    const sampleUserLogs = this.sampleData.shows.filter(
+      (s) => (s.user?.username ?? '').toLowerCase() === username.trim().toLowerCase()
+    );
+
+    return req$.pipe(
+      map((res) => {
+        const list = Array.isArray(res) ? res : [];
+        const existingIds = new Set(list.map((l: any) => l?.id));
+        const extra = sampleUserLogs.filter((s) => !existingIds.has(s.id));
+        return [...list, ...extra].slice(0, limit);
+      }),
+      catchError(() => of(sampleUserLogs.slice(0, limit)))
+    );
   }
 }

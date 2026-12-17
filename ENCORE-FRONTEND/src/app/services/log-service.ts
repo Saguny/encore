@@ -1,6 +1,8 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { SampleDataService } from './sample-data-service';
 
 export type ShowLocation = {
   country: string;
@@ -98,6 +100,7 @@ export type LogEntryDetail = {
 })
 export class LogService {
   private http = inject(HttpClient);
+  private sampleData = inject(SampleDataService);
   private apiUrl = 'http://localhost:8000';
 
   log(show: Show): Observable<any> {
@@ -105,10 +108,30 @@ export class LogService {
   }
 
   getShows(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/api/log`, { withCredentials: true });
+    if (!this.sampleData.enabled) {
+      return this.http.get<any>(`${this.apiUrl}/api/log`, { withCredentials: true });
+    }
+
+    return this.http.get<any>(`${this.apiUrl}/api/log`, { withCredentials: true }).pipe(
+      map((res) => {
+        const list = Array.isArray(res) ? res : Array.isArray(res?.logs) ? res.logs : [];
+        const existingIds = new Set(list.map((item: any) => item?.id));
+        const extraSamples = this.sampleData.shows.filter((s) => !existingIds.has(s.id));
+        const merged = [...list, ...extraSamples];
+        return Array.isArray(res) ? merged : { ...(res ?? {}), logs: merged };
+      }),
+      catchError(() => of(this.sampleData.shows))
+    );
   }
 
   getSpecificShow(logId: number): Observable<LogEntryDetail> {
+    if (this.sampleData.enabled) {
+      const sampleMatch = this.sampleData.shows.find((s) => s.id === logId);
+      if (sampleMatch) {
+        return of(sampleMatch);
+      }
+    }
+
     return this.http.get<LogEntryDetail>(`${this.apiUrl}/api/log/${logId}`, { withCredentials: true });
   }
 
@@ -120,12 +143,46 @@ export class LogService {
     return this.http.delete<any>(`${this.apiUrl}/api/log/${logId}`, { withCredentials: true });
   }
 
-  searchArtist(query: string): Observable<any> {
-    const params = new HttpParams().set('q', query);
-    return this.http.get<any>(`${this.apiUrl}/api/artist/search`, { params, withCredentials: true });
+  getArtist(artistId: number): Observable<any> {
+    if (this.sampleData.enabled) {
+      const sampleArtist = this.sampleData.getArtistById(artistId);
+      if (sampleArtist) {
+        return of({ artist: sampleArtist, ...sampleArtist });
+      }
+    }
+
+    return this.http.get<any>(`${this.apiUrl}/api/artist/${artistId}`, { withCredentials: true });
   }
 
-  getArtist(artistId: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/api/artist/${artistId}`, { withCredentials: true });
+  searchArtist(query: string): Observable<any> {
+    const params = new HttpParams().set('q', query);
+    const req$ = this.http.get<any>(`${this.apiUrl}/api/artist/search`, { params, withCredentials: true });
+
+    if (!this.sampleData.enabled) {
+      return req$;
+    }
+
+    const sampleMatches = this.sampleData.searchArtists(query);
+    return req$.pipe(
+      map((res) => {
+        const list = Array.isArray(res)
+          ? res
+          : Array.isArray(res?.results)
+            ? res.results
+            : Array.isArray(res?.artists)
+              ? res.artists
+              : [];
+        const existingIds = new Set(list.map((item: any) => item?.id));
+        const extra = sampleMatches.filter((a) => !existingIds.has(a.id));
+        const merged = [...list, ...extra];
+
+        if (Array.isArray(res)) return merged;
+        if (res && typeof res === 'object') {
+          return { ...res, artists: merged, results: merged };
+        }
+        return merged;
+      }),
+      catchError(() => of(sampleMatches))
+    );
   }
 }
