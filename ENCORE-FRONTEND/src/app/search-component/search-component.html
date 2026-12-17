@@ -9,32 +9,32 @@
                 QuickCommand:
                 }
             </span>
-            <input id="search-input" [(ngModel)]="searchInput" (ngModelChange)="handleInput()" type="text">
+            <input id="search-input" [ngModel]="searchInput" (ngModelChange)="handleInput($event)" type="text">
         </label>
 
         @if (activeType === "search") {
         <div class="navbar">
-            <span class="navbar-item" [class.active]="activeTab === 'all'" (click)="selectTab('all')">
+            <span class="navbar-item" [class.active]="activeTab === 'all'" (click)="selectTab('all', $event)">
                 <span>All</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="selectTab('shows')">
+            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="selectTab('shows', $event)">
                 <span>Shows</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="selectTab('lists')">
+            <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="selectTab('lists', $event)">
                 <span>Lists</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'artists'" (click)="selectTab('artists')">
+            <span class="navbar-item" [class.active]="activeTab === 'artists'" (click)="selectTab('artists', $event)">
                 <span>Artists</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="selectTab('users')">
+            <span class="navbar-item" [class.active]="activeTab === 'users'" (click)="selectTab('users', $event)">
                 <span>Users</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'docs'" (click)="selectTab('docs')">
+            <span class="navbar-item" [class.active]="activeTab === 'docs'" (click)="selectTab('docs', $event)">
                 <span>Docs</span>
             </span>
         </div>
@@ -54,21 +54,47 @@
         <spinner />
         } @else {
         <div id="results">
-            <ul>
-                @for (item of results; track item.link + item.title) {
-                <li (click)="openResult(item)">
-                    @if (item.picture) {
-                    <img [src]="item.picture" [alt]="item.title" />
+            @if (activeTab === 'all') {
+                @for (section of allSections; track section.type) {
+                    @if (resultsByType(section.type).length > 0) {
+                    <div>
+                        <h3>{{ section.label }} ({{ resultsByType(section.type).length }})</h3>
+                        <ul>
+                            @for (item of resultsByType(section.type); track item.link + item.title) {
+                            <li (click)="openResult(item)">
+                                @if (item.picture) {
+                                <img [src]="item.picture" [alt]="item.title" />
+                                }
+                                <strong>{{ item.title }}</strong>
+                                @if (item.description) {
+                                <span> — {{ item.description }}</span>
+                                }
+                            </li>
+                            }
+                        </ul>
+                    </div>
                     }
-                    <strong>{{ item.title }}</strong>
-                    @if (item.description) {
-                    <span> — {{ item.description }}</span>
-                    }
-                </li>
-                } @empty {
-                <li>No results.</li>
                 }
-            </ul>
+                @if (results.length === 0) {
+                <p>No results.</p>
+                }
+            } @else {
+                <ul>
+                    @for (item of results; track item.link + item.title) {
+                    <li (click)="openResult(item)">
+                        @if (item.picture) {
+                        <img [src]="item.picture" [alt]="item.title" />
+                        }
+                        <strong>{{ item.title }}</strong>
+                        @if (item.description) {
+                        <span> — {{ item.description }}</span>
+                        }
+                    </li>
+                    } @empty {
+                    <li>No results.</li>
+                    }
+                </ul>
+            }
         </div>
         }
 

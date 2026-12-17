@@ -7,6 +7,7 @@ import { GatewayService } from '../services/gateway-service';
 import { ToastService } from '../services/toast-service';
 import { OverlayService } from '../services/overlay-service';
 import { TitleService } from '../services/title-service';
+import { DecimalSeparator, SettingsService, TimeFormat } from '../services/settings-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
 
 export type ResolvedArtist = {
@@ -30,6 +31,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   private overlay = inject(OverlayService);
   private cdr = inject(ChangeDetectorRef);
   private title = inject(TitleService);
+  private settings = inject(SettingsService);
   private destroy$ = new Subject<void>();
 
   entry: LogEntryDetail | null = null;
@@ -45,8 +47,12 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   isDeleting = false;
   private currentUserId: number | null = null;
 
+  decimalSeparator: DecimalSeparator = this.settings.getDecimalSeparator();
+  timeFormat: TimeFormat = this.settings.getTimeFormat();
+
   ngOnInit(): void {
     this.syncCurrentUserProfile();
+    this.subscribeToSettings();
 
     this.route.paramMap
       .pipe(
@@ -140,6 +146,18 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private subscribeToSettings(): void {
+    this.settings.currentDecimalSeparator$.pipe(takeUntil(this.destroy$)).subscribe((sep) => {
+      this.decimalSeparator = sep;
+      this.cdr.detectChanges();
+    });
+
+    this.settings.currentTimeFormat$.pipe(takeUntil(this.destroy$)).subscribe((fmt) => {
+      this.timeFormat = fmt;
+      this.cdr.detectChanges();
+    });
+  }
+
   private syncCurrentUserProfile(): void {
     if (!this.gateway.isLoggedIn()) {
       this.currentUserId = null;
@@ -197,19 +215,16 @@ export class LogEntryComponent implements OnInit, OnDestroy {
       allArtists.some((artist) => artist.name.trim().toLowerCase() === rawName.toLowerCase());
 
     if (rawName && !isDuplicateArtistName && rawName.toLowerCase() !== 'untitled show') {
-      //also add author here
       this.title.setTitle(rawName);
       return rawName;
     }
 
     if (extraCount > 0) {
-       //also add author here
       this.title.setTitle(`${primaryArtist} & ${extraCount} more ${extraCount === 1 ? 'artist' : 'artists'}`);
       return `${primaryArtist} & ${extraCount} more ${extraCount === 1 ? 'artist' : 'artists'}`;
     }
 
-     //also add author here
-    this.title.setTitle(primaryArtist)
+    this.title.setTitle(primaryArtist);
     return primaryArtist;
   }
 
@@ -343,6 +358,52 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     return null;
   }
 
+  formatNumber(value: number | string | null | undefined, fractionDigits = 2): string {
+    if (value === null || value === undefined || value === '') return '';
+    const num = typeof value === 'number' ? value : Number(String(value).replace(',', '.'));
+    if (Number.isNaN(num)) return String(value);
+
+    const isComma = this.decimalSeparator === 'comma';
+    const locale = isComma ? 'de-DE' : 'en-US';
+    const formatted = num.toLocaleString(locale, {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: fractionDigits,
+    });
+
+    if (isComma && !formatted.includes(',')) {
+      return formatted.replace('.', ',');
+    }
+    if (!isComma && !formatted.includes('.')) {
+      return formatted.replace(',', '.');
+    }
+    return formatted;
+  }
+
+  formatAmount(value: number | string | null | undefined, fractionDigits = 2): string {
+    const formatted = this.formatNumber(value, fractionDigits);
+    if (!formatted) return '';
+    return `${formatted} ${this.currencyLabel}`;
+  }
+
+  formatTimeDisplay(timeStr?: string | null): string {
+    if (!timeStr) return '';
+    const trimmed = timeStr.trim();
+    const match = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(trimmed);
+    if (!match) return trimmed;
+
+    const hours24 = Number(match[1]);
+    const minutes = match[2];
+    if (Number.isNaN(hours24) || hours24 < 0 || hours24 > 23) return trimmed;
+
+    if (this.timeFormat === '12h') {
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+      return `${hours12}:${minutes} ${period}`;
+    }
+
+    return `${String(hours24).padStart(2, '0')}:${minutes}`;
+  }
+
   formatDateDisplay(dateStr?: string | null): string {
     if (!dateStr) return '';
     const trimmed = dateStr.trim();
@@ -350,10 +411,10 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     const isoDateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
     const parsed = isoDateOnlyMatch
       ? new Date(
-        Number(isoDateOnlyMatch[1]),
-        Number(isoDateOnlyMatch[2]) - 1,
-        Number(isoDateOnlyMatch[3])
-      )
+          Number(isoDateOnlyMatch[1]),
+          Number(isoDateOnlyMatch[2]) - 1,
+          Number(isoDateOnlyMatch[3])
+        )
       : new Date(trimmed);
 
     if (Number.isNaN(parsed.getTime())) {
@@ -374,12 +435,14 @@ export class LogEntryComponent implements OnInit, OnDestroy {
       return dateTimeStr;
     }
 
+    const use12h = this.timeFormat === '12h';
     return parsed.toLocaleString(undefined, {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
+      hour12: use12h,
     });
   }
 
@@ -443,7 +506,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   }
 
   get currencyLabel(): string {
-    return this.entry?.currency?.trim() || 'EUR';
+    return this.entry?.currency?.trim() || this.settings.getCurrencyCode() || 'EUR';
   }
 
   get tagList(): string[] {

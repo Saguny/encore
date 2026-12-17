@@ -14,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subject, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
-import { SearchService, SearchResult, SearchType } from '../services/search-service';
+import { SearchService, SearchResult, SearchResultType, SearchType } from '../services/search-service';
 import { GatewayService } from '../services/gateway-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
 
@@ -28,7 +28,8 @@ export class SearchComponent implements OnInit, OnDestroy {
   private readonly router = inject(Router);
   private readonly gateway = inject(GatewayService);
   private readonly destroy$ = new Subject<void>();
-  private readonly query$ = new Subject<{ term: string; type: SearchType }>();
+  private readonly typedQuery$ = new Subject<{ term: string; type: SearchType }>();
+  private readonly immediateQuery$ = new Subject<{ term: string; type: SearchType }>();
 
   constructor(
     private search: SearchService,
@@ -70,6 +71,14 @@ export class SearchComponent implements OnInit, OnDestroy {
   filteredCommands: string[] = [];
   results: SearchResult[] = [];
 
+  readonly allSections: Array<{ type: SearchResultType; label: string }> = [
+    { type: 'show', label: 'Shows' },
+    { type: 'artist', label: 'Artists' },
+    { type: 'user', label: 'Users' },
+    { type: 'list', label: 'Lists' },
+    { type: 'doc', label: 'Docs' },
+  ];
+
   ngOnInit(): void {
     this.search.search$.pipe(takeUntil(this.destroy$)).subscribe((state) => {
       this.searchState = state;
@@ -80,10 +89,18 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     });
 
-    this.query$
+    const debounced$ = this.typedQuery$.pipe(
+      debounceTime(400),
+      distinctUntilChanged((a, b) => a.term === b.term && a.type === b.type)
+    );
+
+    const stream$ = new Subject<{ term: string; type: SearchType }>();
+
+    debounced$.pipe(takeUntil(this.destroy$)).subscribe((q) => stream$.next(q));
+    this.immediateQuery$.pipe(takeUntil(this.destroy$)).subscribe((q) => stream$.next(q));
+
+    stream$
       .pipe(
-        debounceTime(150),
-        distinctUntilChanged((a, b) => a.term === b.term && a.type === b.type),
         switchMap(({ term, type }) => {
           const cleaned = this.stripPrefix(term).trim();
           if (!cleaned) {
@@ -96,7 +113,13 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.loading = true;
           this.cdr.detectChanges();
 
-          return this.search.search(cleaned, type).pipe(catchError(() => of([] as SearchResult[])));
+          return this.search.search(cleaned, type).pipe(
+            catchError(() => {
+              this.loading = false;
+              this.cdr.detectChanges();
+              return of([] as SearchResult[]);
+            })
+          );
         }),
         takeUntil(this.destroy$)
       )
@@ -112,7 +135,15 @@ export class SearchComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  handleInput() {
+  resultsByType(type: SearchResultType): SearchResult[] {
+    return this.results.filter((r) => r.type === type);
+  }
+
+  handleInput(value?: string) {
+    if (typeof value === 'string') {
+      this.searchInput = value;
+    }
+
     const trimmed = this.searchInput.trimStart();
 
     if (trimmed.startsWith('/')) {
@@ -139,24 +170,32 @@ export class SearchComponent implements OnInit, OnDestroy {
       this.activeTab = 'docs';
     }
 
-    this.executeSearch(this.searchInput, this.activeTab);
+    this.executeSearch(this.searchInput, this.activeTab, false);
     this.cdr.detectChanges();
   }
 
-  selectTab(tab: SearchType) {
+  selectTab(tab: SearchType, event?: Event) {
+    event?.preventDefault();
+    event?.stopPropagation();
     this.activeTab = tab;
-    this.executeSearch(this.searchInput, this.activeTab);
     this.cdr.detectChanges();
+    this.executeSearch(this.searchInput, this.activeTab, true);
   }
 
-  executeSearch(term: string, type: SearchType) {
+  executeSearch(term: string, type: SearchType, immediate = false) {
     const cleaned = this.stripPrefix(term).trim();
     if (!cleaned) {
       this.results = [];
       this.loading = false;
+      this.cdr.detectChanges();
       return;
     }
-    this.query$.next({ term, type });
+
+    if (immediate) {
+      this.immediateQuery$.next({ term, type });
+    } else {
+      this.typedQuery$.next({ term, type });
+    }
   }
 
   searchQuickCommand(term: string) {

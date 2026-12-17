@@ -25,9 +25,9 @@
                 <legend>When?</legend>
                 <span class="highlights-details">
                     {{ formatDateDisplay(entry.date_start) }}
-                    @if (entry.time_start) { at {{ entry.time_start }} }
+                    @if (entry.time_start) { at {{ formatTimeDisplay(entry.time_start) }} }
                     @if (entry.date_end) { to {{ formatDateDisplay(entry.date_end) }} }
-                    @if (entry.time_end) { at {{ entry.time_end }} }
+                    @if (entry.time_end) { at {{ formatTimeDisplay(entry.time_end) }} }
                 </span>
             </fieldset>
 
@@ -128,7 +128,7 @@
 <fieldset>
     <legend>Rating</legend>
     @if (entry.rating) {
-    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ entry.rating }} / 5)</span>
+    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(entry.rating, 1) }} / 5)</span>
     } @else {
     <span class="empty-text">No rating recorded.</span>
     }
@@ -159,7 +159,7 @@
 <fieldset>
     <legend>Added Merch</legend>
     @for (item of merchList; track $index) {
-    <span class="capsule">{{ item.item }} ★ {{ item.price }} {{ currencyLabel }}</span>
+    <span class="capsule">{{ item.item }} ★ {{ formatAmount(item.price) }}</span>
     } @empty {
     <span class="empty-text">No merch added yet.</span>
     }
@@ -170,25 +170,24 @@
 @if (entry.price != null) {
 <fieldset>
     <legend>Ticket Tier & Price</legend>
-    <span class="capsule">{{ entry.ticket_tier ? entry.ticket_tier : '' }} ★ {{ entry.price }} {{ currencyLabel
-        }}</span>
+    <span class="capsule">{{ entry.ticket_tier ? entry.ticket_tier : '' }} ★ {{ formatAmount(entry.price) }}</span>
 </fieldset>
 }
 @if (entry.travel_cost != null) {
 <fieldset>
     <legend>Travel</legend>
-    <span class="fieldset-text">{{ entry.travel_cost }} {{ currencyLabel }}</span>
+    <span class="fieldset-text">{{ formatAmount(entry.travel_cost) }}</span>
 </fieldset>
 }
 @if (entry.other_cost != null) {
 <fieldset>
     <legend>Other</legend>
-    <span class="fieldset-text">{{ entry.other_cost }} {{ currencyLabel }}</span>
+    <span class="fieldset-text">{{ formatAmount(entry.other_cost) }}</span>
 </fieldset>
 }
 <fieldset>
     <legend>Total Cost</legend>
-    <span class="fieldset-text">{{ totalCost }} {{ currencyLabel }}</span>
+    <span class="fieldset-text">{{ formatAmount(totalCost) }}</span>
 </fieldset>
 } @else {
 <fieldset>

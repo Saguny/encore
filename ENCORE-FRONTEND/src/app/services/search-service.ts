@@ -7,6 +7,7 @@ import { ListService } from './list-service';
 import { LogService } from './log-service';
 
 export type SearchType = 'all' | 'shows' | 'lists' | 'artists' | 'users' | 'docs';
+export type SearchResultType = 'show' | 'list' | 'artist' | 'user' | 'doc';
 
 export type SearchState = {
   show: boolean;
@@ -14,6 +15,7 @@ export type SearchState = {
 };
 
 export type SearchResult = {
+  type: SearchResultType;
   title: string;
   description: string;
   link: string;
@@ -34,10 +36,10 @@ export class SearchService {
   private apiUrl = 'http://localhost:8000';
 
   private readonly docsItems: SearchResult[] = [
-    { title: 'Docs', description: 'Documentation', link: '/docs' },
-    { title: 'About', description: 'About Encore', link: '/about' },
-    { title: 'Changelog', description: 'Recent updates', link: '/changelog' },
-    { title: 'Legal', description: 'Legal notice & privacy', link: '/legal' },
+    { type: 'doc', title: 'Docs', description: 'Documentation', link: '/docs' },
+    { type: 'doc', title: 'About', description: 'About Encore', link: '/about' },
+    { type: 'doc', title: 'Changelog', description: 'Recent updates', link: '/changelog' },
+    { type: 'doc', title: 'Legal', description: 'Legal notice & privacy', link: '/legal' },
   ];
 
   showSearch() {
@@ -73,10 +75,12 @@ export class SearchService {
               map((list) =>
                 (Array.isArray(list) ? list : []).map(
                   (u): SearchResult => ({
+                    type: 'user',
                     title: String(u.username ?? ''),
-                    description: [u.country, u.is_following ? 'Following' : null]
-                      .filter(Boolean)
-                      .join(' · ') || 'User',
+                    description:
+                      [u.country, u.is_following ? 'Following' : null]
+                        .filter(Boolean)
+                        .join(' · ') || 'User',
                     link: `/user/${encodeURIComponent(String(u.username ?? ''))}`,
                     picture: u.avatar_url ?? undefined,
                   })
@@ -97,6 +101,7 @@ export class SearchService {
               map((list) =>
                 (Array.isArray(list) ? list : []).map(
                   (a): SearchResult => ({
+                    type: 'artist',
                     title: String(a.name ?? ''),
                     description:
                       [a.type, a.country, a.disambiguation].filter(Boolean).join(' · ') || 'Artist',
@@ -121,6 +126,7 @@ export class SearchService {
                 )
                 .map(
                   (l: any): SearchResult => ({
+                    type: 'list',
                     title: String(l.title ?? 'Untitled List'),
                     description: l.description || `${l.type ?? 'list'} · ${l.item_count ?? 0} items`,
                     link: `/list/${l.id}`,
@@ -138,21 +144,20 @@ export class SearchService {
             map((res) => {
               const list = Array.isArray(res) ? res : Array.isArray(res?.logs) ? res.logs : [];
               return list
-                .filter(
-                  (s: any) =>
-                    String(s?.name ?? '').toLowerCase().includes(lower) ||
-                    String(s?.city ?? '').toLowerCase().includes(lower) ||
-                    String(s?.venue ?? '').toLowerCase().includes(lower)
-                )
-                .map(
-                  (s: any): SearchResult => ({
-                    title: String(s.name ?? 'Untitled Show'),
+                .filter((s: any) => this.matchesShow(s, lower))
+                .map((s: any): SearchResult => {
+                  const artistSummary = this.formatShowArtists(s);
+                  return {
+                    type: 'show',
+                    title: String(s.name ?? artistSummary ?? 'Untitled Show'),
                     description:
-                      [s.venue, s.city, s.country, s.date_start].filter(Boolean).join(' · ') || 'Show',
+                      [artistSummary, s.venue, s.city, s.country, s.date_start]
+                        .filter(Boolean)
+                        .join(' · ') || 'Show',
                     link: `/log/${s.id}`,
                     picture: s.snapshot_url ?? s.photos?.[0]?.url ?? undefined,
-                  })
-                );
+                  };
+                });
             }),
             catchError(() => of([]))
           )
@@ -168,8 +173,83 @@ export class SearchService {
           )
         : of([]);
 
-    return forkJoin([users$, artists$, lists$, shows$, docs$]).pipe(
-      map(([users, artists, lists, shows, docs]) => [...users, ...artists, ...lists, ...shows, ...docs])
+    return forkJoin([shows$, artists$, users$, lists$, docs$]).pipe(
+      map(([shows, artists, users, lists, docs]) => [...shows, ...artists, ...users, ...lists, ...docs])
     );
+  }
+
+  private extractShowArtistEntries(show: any): Array<{ name: string; role: 'headliner' | 'support' }> {
+    const entries: Array<{ name: string; role: 'headliner' | 'support' }> = [];
+
+    if (Array.isArray(show?.artists)) {
+      for (const a of show.artists) {
+        if (typeof a === 'string') {
+          if (a.trim()) entries.push({ name: a.trim(), role: 'headliner' });
+        } else if (a && typeof a.name === 'string' && a.name.trim()) {
+          const r = String(a.role ?? '').toLowerCase();
+          const isSupport = r === 'support' || r === 'supporting' || r === 'opener' || r === 'opening';
+          entries.push({ name: a.name.trim(), role: isSupport ? 'support' : 'headliner' });
+        }
+      }
+    }
+
+    for (const n of show?.headliner_names ?? []) {
+      if (typeof n === 'string' && n.trim()) {
+        entries.push({ name: n.trim(), role: 'headliner' });
+      }
+    }
+
+    for (const n of show?.support_names ?? []) {
+      if (typeof n === 'string' && n.trim()) {
+        entries.push({ name: n.trim(), role: 'support' });
+      }
+    }
+
+    for (const h of show?.headliners ?? []) {
+      if (h && typeof h === 'object' && typeof h.name === 'string' && h.name.trim()) {
+        entries.push({ name: h.name.trim(), role: 'headliner' });
+      }
+    }
+
+    for (const sup of show?.supports ?? []) {
+      if (sup && typeof sup === 'object' && typeof sup.name === 'string' && sup.name.trim()) {
+        entries.push({ name: sup.name.trim(), role: 'support' });
+      }
+    }
+
+    // Deduplizieren nach Name + Role
+    const seen = new Set<string>();
+    return entries.filter((item) => {
+      const key = `${item.role}:${item.name.toLowerCase()}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+  }
+
+  private matchesShow(show: any, lowerQuery: string): boolean {
+    const textMatch =
+      String(show?.name ?? '').toLowerCase().includes(lowerQuery) ||
+      String(show?.city ?? '').toLowerCase().includes(lowerQuery) ||
+      String(show?.venue ?? '').toLowerCase().includes(lowerQuery) ||
+      String(show?.country ?? '').toLowerCase().includes(lowerQuery);
+
+    if (textMatch) return true;
+
+    const artists = this.extractShowArtistEntries(show);
+    return artists.some((a) => a.name.toLowerCase().includes(lowerQuery));
+  }
+
+  private formatShowArtists(show: any): string {
+    const entries = this.extractShowArtistEntries(show);
+    if (!entries.length) return '';
+
+    const headliners = entries.filter((e) => e.role === 'headliner').map((e) => e.name);
+    const supports = entries.filter((e) => e.role === 'support').map((e) => e.name);
+
+    const parts: string[] = [];
+    if (headliners.length) parts.push(headliners.join(', '));
+    if (supports.length) parts.push(`Support: ${supports.join(', ')}`);
+    return parts.join(' · ');
   }
 }

@@ -6,6 +6,7 @@ import { ListArtist, ListDetail, ListLog, ListService } from '../services/list-s
 import { GatewayService } from '../services/gateway-service';
 import { ToastService } from '../services/toast-service';
 import { OverlayService } from '../services/overlay-service';
+import { DecimalSeparator, SettingsService, TimeFormat } from '../services/settings-service';
 
 @Component({
   imports: [RouterLink],
@@ -21,6 +22,7 @@ export class ListEntryComponent implements OnInit, OnDestroy {
   private toast = inject(ToastService);
   private overlay = inject(OverlayService);
   private cdr = inject(ChangeDetectorRef);
+  private settings = inject(SettingsService);
   private destroy$ = new Subject<void>();
 
   list: ListDetail | null = null;
@@ -30,8 +32,12 @@ export class ListEntryComponent implements OnInit, OnDestroy {
   isTogglingFeatured = false;
   private currentRole: string | null = null;
 
+  decimalSeparator: DecimalSeparator = this.settings.getDecimalSeparator();
+  timeFormat: TimeFormat = this.settings.getTimeFormat();
+
   ngOnInit(): void {
     this.loadRole();
+    this.subscribeToSettings();
 
     this.route.paramMap
       .pipe(
@@ -82,6 +88,18 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  private subscribeToSettings(): void {
+    this.settings.currentDecimalSeparator$.pipe(takeUntil(this.destroy$)).subscribe((sep) => {
+      this.decimalSeparator = sep;
+      this.cdr.detectChanges();
+    });
+
+    this.settings.currentTimeFormat$.pipe(takeUntil(this.destroy$)).subscribe((fmt) => {
+      this.timeFormat = fmt;
+      this.cdr.detectChanges();
+    });
+  }
+
   private loadRole(): void {
     if (!this.gateway.isLoggedIn()) return;
     this.gateway
@@ -126,6 +144,10 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     return this.list?.preview[0] ?? null;
   }
 
+  get currencyCode(): string {
+    return this.settings.getCurrencyCode() || 'EUR';
+  }
+
   logTitle(log: ListLog): string {
     return log.name?.trim() || log.artists[0] || 'Untitled Log';
   }
@@ -138,11 +160,111 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     return this.list?.is_ranked ? index + 1 : null;
   }
 
+  formatNumber(value: number | string | null | undefined, fractionDigits = 2): string {
+    if (value === null || value === undefined || value === '') return '';
+    const normalized = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'));
+    if (Number.isNaN(normalized)) return String(value);
+
+    const sepChar = this.decimalSeparator === 'point' ? '.' : ',';
+    const otherSep = sepChar === ',' ? '.' : ',';
+
+    // Erst mit fester Basis formatieren und dann gezielt den Dezimaltrenner setzen
+    const fixed = normalized.toFixed(fractionDigits);
+    const [intPart, decPart] = fixed.split('.');
+
+    // Tausendertrennzeichen für den Ganzzahlteil (optional ohne Kollision mit Dezimaltrenner)
+    const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, otherSep);
+
+    if (!decPart || fractionDigits === 0) {
+      return groupedInt;
+    }
+    return `${groupedInt}${sepChar}${decPart}`;
+  }
+
+  formatAmount(value: number | string | null | undefined, fractionDigits = 2): string {
+    const formatted = this.formatNumber(value, fractionDigits);
+    if (!formatted) return '';
+    return `${formatted} ${this.currencyCode}`;
+  }
+
+  formatTimeDisplay(timeOrDateStr?: string | null): string {
+    if (!timeOrDateStr) return '';
+    const trimmed = timeOrDateStr.trim();
+
+    // 1. Reine Uhrzeit: HH:mm, HH:mm:ss oder HH.mm
+    const timeOnlyMatch = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/.exec(trimmed);
+    if (timeOnlyMatch) {
+      return this.formatHoursMinutes(Number(timeOnlyMatch[1]), timeOnlyMatch[2]);
+    }
+
+    // 2. Datetime / ISO-String mit Uhrzeit (z. B. 2026-05-10T20:30:00 oder 2026-05-10 20:30)
+    const isoTimeMatch = /[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(trimmed);
+    if (isoTimeMatch) {
+      return this.formatHoursMinutes(Number(isoTimeMatch[1]), isoTimeMatch[2]);
+    }
+
+    const parsed = new Date(trimmed);
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toLocaleTimeString(undefined, {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: this.timeFormat === '12h',
+      });
+    }
+
+    return trimmed;
+  }
+
+  private formatHoursMinutes(hours24: number, minutes: string): string {
+    if (Number.isNaN(hours24) || hours24 < 0 || hours24 > 23) {
+      return `${hours24}:${minutes}`;
+    }
+
+    if (this.timeFormat === '12h') {
+      const period = hours24 >= 12 ? 'PM' : 'AM';
+      const hours12 = hours24 % 12 === 0 ? 12 : hours24 % 12;
+      return `${hours12}:${minutes} ${period}`;
+    }
+
+    return `${String(hours24).padStart(2, '0')}:${minutes}`;
+  }
+
   formatDateDisplay(dateStr?: string | null): string {
     if (!dateStr) return '';
-    const date = new Date(dateStr);
-    if (Number.isNaN(date.getTime())) return dateStr;
-    return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    const trimmed = dateStr.trim();
+
+    const isoDateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})(?:[T\s].*)?$/.exec(trimmed);
+    const parsed = isoDateOnlyMatch
+      ? new Date(
+          Number(isoDateOnlyMatch[1]),
+          Number(isoDateOnlyMatch[2]) - 1,
+          Number(isoDateOnlyMatch[3])
+        )
+      : new Date(trimmed);
+
+    if (Number.isNaN(parsed.getTime())) {
+      return trimmed;
+    }
+
+    return parsed.toLocaleDateString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    });
+  }
+
+  formatDateTimeDisplay(dateTimeStr?: string | null): string {
+    if (!dateTimeStr) return '';
+    const date = new Date(dateTimeStr.trim());
+    if (Number.isNaN(date.getTime())) return dateTimeStr;
+    return date.toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: this.timeFormat === '12h',
+    });
   }
 
   shareList(): void {
