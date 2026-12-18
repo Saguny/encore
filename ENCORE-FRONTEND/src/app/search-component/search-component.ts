@@ -8,11 +8,13 @@ import {
   Inject,
   HostListener,
   inject,
+  ElementRef,
+  ViewChild,
 } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subject, of } from 'rxjs';
+import { Subject, merge, of } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, switchMap, takeUntil } from 'rxjs/operators';
 import { SearchService, SearchResult, SearchResultType, SearchType } from '../services/search-service';
 import { GatewayService } from '../services/gateway-service';
@@ -25,6 +27,8 @@ import { SpinnerComponent } from '../spinner-component/spinner-component';
   templateUrl: './search-component.html',
 })
 export class SearchComponent implements OnInit, OnDestroy {
+  @ViewChild('searchInputEl') private searchInputEl?: ElementRef<HTMLInputElement>;
+
   private readonly router = inject(Router);
   private readonly gateway = inject(GatewayService);
   private readonly destroy$ = new Subject<void>();
@@ -36,7 +40,7 @@ export class SearchComponent implements OnInit, OnDestroy {
     private renderer: Renderer2,
     private cdr: ChangeDetectorRef,
     @Inject(PLATFORM_ID) private platformId: Object
-  ) {}
+  ) { }
 
   searchState = false;
   searchInput = '';
@@ -72,7 +76,7 @@ export class SearchComponent implements OnInit, OnDestroy {
   results: SearchResult[] = [];
 
   readonly allSections: Array<{ type: SearchResultType; label: string }> = [
-    { type: 'show', label: 'Shows' },
+    { type: 'show', label: 'Logs' },
     { type: 'artist', label: 'Artists' },
     { type: 'user', label: 'Users' },
     { type: 'list', label: 'Lists' },
@@ -87,6 +91,9 @@ export class SearchComponent implements OnInit, OnDestroy {
         this.searchQuickCommand(this.searchInput.trimStart());
       }
       this.cdr.detectChanges();
+      if (state) {
+        this.focusSearchInput();
+      }
     });
 
     const debounced$ = this.typedQuery$.pipe(
@@ -94,12 +101,7 @@ export class SearchComponent implements OnInit, OnDestroy {
       distinctUntilChanged((a, b) => a.term === b.term && a.type === b.type)
     );
 
-    const stream$ = new Subject<{ term: string; type: SearchType }>();
-
-    debounced$.pipe(takeUntil(this.destroy$)).subscribe((q) => stream$.next(q));
-    this.immediateQuery$.pipe(takeUntil(this.destroy$)).subscribe((q) => stream$.next(q));
-
-    stream$
+    merge(debounced$, this.immediateQuery$)
       .pipe(
         switchMap(({ term, type }) => {
           const cleaned = this.stripPrefix(term).trim();
@@ -114,25 +116,38 @@ export class SearchComponent implements OnInit, OnDestroy {
           this.cdr.detectChanges();
 
           return this.search.search(cleaned, type).pipe(
-            catchError(() => {
-              this.loading = false;
-              this.cdr.detectChanges();
-              return of([] as SearchResult[]);
-            })
+            catchError(() => of([] as SearchResult[]))
           );
         }),
         takeUntil(this.destroy$)
       )
-      .subscribe((res) => {
-        this.results = Array.isArray(res) ? res : [];
-        this.loading = false;
-        this.cdr.detectChanges();
+      .subscribe({
+        next: (res) => {
+          this.results = Array.isArray(res) ? res : [];
+          this.loading = false;
+          this.cdr.detectChanges();
+        },
+        error: () => {
+          this.results = [];
+          this.loading = false;
+          this.cdr.detectChanges();
+        },
       });
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private focusSearchInput(): void {
+    if (!isPlatformBrowser(this.platformId)) return;
+    setTimeout(() => {
+      const el =
+        this.searchInputEl?.nativeElement ??
+        (document.getElementById('search-input') as HTMLInputElement | null);
+      el?.focus();
+    }, 0);
   }
 
   resultsByType(type: SearchResultType): SearchResult[] {
@@ -159,7 +174,7 @@ export class SearchComponent implements OnInit, OnDestroy {
 
     const lower = trimmed.toLowerCase();
     if (lower.startsWith('log:') || lower.startsWith('show:')) {
-      this.activeTab = 'shows';
+      this.activeTab = 'logs';
     } else if (lower.startsWith('list:')) {
       this.activeTab = 'lists';
     } else if (lower.startsWith('artist:')) {
@@ -178,8 +193,8 @@ export class SearchComponent implements OnInit, OnDestroy {
     event?.preventDefault();
     event?.stopPropagation();
     this.activeTab = tab;
-    this.cdr.detectChanges();
     this.executeSearch(this.searchInput, this.activeTab, true);
+    this.cdr.detectChanges();
   }
 
   executeSearch(term: string, type: SearchType, immediate = false) {

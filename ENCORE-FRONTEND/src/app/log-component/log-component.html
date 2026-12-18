@@ -1,10 +1,10 @@
 @if (!isEditMode) {
 <div class="navbar">
-    <span class="navbar-item" [class.active]="activeTab === 'show'" (click)="activeTab = 'show'">
+    <span class="navbar-item" [class.active]="activeTab === 'show'" (click)="setTab('show')">
         <span>Show</span>
     </span>
 
-    <span class="navbar-item" [class.active]="activeTab === 'festival'" (click)="activeTab = 'festival'">
+    <span class="navbar-item" [class.active]="activeTab === 'festival'" (click)="setTab('festival')">
         <span>Festival</span>
     </span>
 </div>
@@ -175,7 +175,7 @@
             Edit Essentials
             }
         </span></button>
-    <div class="element-row-wide">
+    <div class="element-row">
         @if (activePageShow === 'essentials') {
         <p>★ = mandatory</p>
         }
@@ -195,8 +195,164 @@
     </div>
 </div>
 } @else if (activeTab === 'festival') {
+@if (activePageShow === 'essentials') {
 <div class="title">
     <h1>{{ isEditMode ? 'Edit Festival' : 'Log Festival' }}</h1>
     <h2>Essentials</h2>
+</div>
+
+<label class="mandatory">Festival Name:<input type="text" [(ngModel)]="showName"></label>
+<br>
+<br>
+<div class="element-row">
+    <label>
+        Artist:
+        <app-dropdown-component [text]="headliningInput" [items]="headliningSuggestions"
+            (textChange)="onArtistChange('headlining', $event)"
+            (optionSelected)="onArtistSelect('headlining', $event)" />
+    </label>
+    @if (headliningArtists.length < maxHeadliningArtists) { <button type="button" (click)="addArtist('headlining')">
+        <span>Add</span></button>
+        }
+</div>
+<fieldset>
+    <legend>Added Artists</legend>
+    @for (artist of headliningArtists; track $index) {
+    <div class="capsule">
+        <span>{{ artist }}</span>
+        <button type="button" (click)="removeArtist('headlining', $index)"
+            class="secondary"><span>Remove</span></button>
+    </div>
+    } @empty {
+    <span class="empty-text">No artists added yet.</span>
+    }
+</fieldset>
+<br>
+
+<h2>Time & Place</h2>
+<div class="element-row">
+    <label class="mandatory">
+        {{ addEndTime ? 'Start Date:' : 'Date:' }}
+        <input type="date" [(ngModel)]="startDate">
+    </label>
+    <label>
+        {{ addEndTime ? 'Start Time:' : 'Time:' }}
+        <input type="time" [(ngModel)]="startTime">
+    </label>
+    @if (addEndTime) {
+    <label>End Date:<input type="date" [(ngModel)]="endDate"></label>
+    <label>End Time:<input type="time" [(ngModel)]="endTime"></label>
+    }
+    <button type="button" (click)="addEndTime = !addEndTime">
+        <span>{{ addEndTime ? 'Remove Ending Date & Time' : 'Add Ending Date & Time' }}</span>
+    </button>
+</div>
+<br>
+<div class="element-row">
+    <label class="mandatory">
+        Country:
+        <app-dropdown-component [text]="countryInput" [items]="countrySuggestions"
+            (textChange)="onCountryChange($event)" (optionSelected)="onCountrySelect($event)" />
+    </label>
+    <label class="mandatory">City:<input type="text" [(ngModel)]="location.city"></label>
+    <label>Venue: <input type="text" [(ngModel)]="location.venue"></label>
+</div>
+} @else if (activePageShow === 'details') {
+<div class="title">
+    <h1>{{ isEditMode ? 'Edit Festival' : 'Log Festival' }}</h1>
+    <h2>Details</h2>
+</div>
+
+<h2>Review & Rating</h2>
+<div class="element-row">
+    <label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
+    <label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
+    <label>Rating:
+        <div class="select-container">
+            <select [(ngModel)]="rating">
+                <option [ngValue]="null" disabled>Select an option</option>
+                <option [value]="1">⯨</option>
+                <option [value]="2">★</option>
+                <option [value]="3">★⯨</option>
+                <option [value]="4">★★</option>
+                <option [value]="5">★★⯨</option>
+                <option [value]="6">★★★</option>
+                <option [value]="7">★★★⯨</option>
+                <option [value]="8">★★★★</option>
+                <option [value]="9">★★★★⯨</option>
+                <option [value]="10">★★★★★</option>
+            </select>
+        </div>
+    </label>
+    <button type="button" (click)="removeRating()"><span>Remove Rating</span></button>
+</div>
+<h2>Merch</h2>
+<div class="element-row">
+    <label>
+        Merch Item:
+        <input type="text" [(ngModel)]="merchItemDraft">
+    </label>
+    <label>
+        Merch Price:
+        <input type="number" [(ngModel)]="merchPriceDraft">
+    </label>
+    @if (merchItems.length < 10) { <button type="button" (click)="addMerchItem()"><span>Add</span></button>
+        }
+</div>
+<fieldset>
+    <legend>Added Merch</legend>
+    @for (entry of merchItems; track $index) {
+    <div class="capsule">
+        <span>{{ entry.item }} ★ {{ entry.price }}</span>
+        <button type="button" (click)="removeMerchItem($index)" class="secondary"><span>Remove</span></button>
+    </div>
+    } @empty {
+    <span class="empty-text">No merch added yet.</span>
+    }
+</fieldset>
+
+<h2>Costs</h2>
+<div class="element-row">
+    <label>Ticket Cost:<input type="number" min="0" [(ngModel)]="ticket.cost"></label>
+    <label>Ticket Tier:<input type="text" [(ngModel)]="ticket.tier"></label>
+</div>
+<br>
+<div class="element-row">
+    <label>Travelling Cost:<input type="number" min="0" [(ngModel)]="travellingCost"></label>
+    <label>Other Costs:<input type="number" min="0" [(ngModel)]="otherCosts"></label>
+</div>
+<h2>Media</h2>
+<div class="element-row">
+    <label>Images:<input type="file" multiple></label>
+    <label>Snapshot:<input type="file"></label>
+</div>
+}
+<br>
+<div class="action-row">
+    <button type="button" class="secondary" (click)="toggleActivePageShow()"><span>
+            @if (activePageShow === 'essentials') {
+            Edit Details
+            } @else {
+            Edit Essentials
+            }
+        </span></button>
+    <div class="element-row-wide">
+        @if (activePageShow === 'essentials') {
+        <p>★ = mandatory</p>
+        }
+        <button type="button" (click)="logFestival()" [disabled]="isSubmitting"><span>
+                @if (isEditMode && !isSubmitting) {
+                Save Changes
+                } @else if (!isEditMode && !isSubmitting) {
+                Log Festival
+                } @else if (isEditMode && isSubmitting) {
+                <spinner-mini />
+                Saving Changes...
+                } @else {
+                <spinner-mini />
+                Logging Festival...
+                }
+            </span></button>
+    </div>
 </div>
 }

@@ -9,7 +9,8 @@
                 QuickCommand:
                 }
             </span>
-            <input id="search-input" [ngModel]="searchInput" (ngModelChange)="handleInput($event)" type="text">
+            <input #searchInputEl id="search-input" [ngModel]="searchInput" (ngModelChange)="handleInput($event)"
+                type="text">
         </label>
 
         @if (activeType === "search") {
@@ -18,8 +19,8 @@
                 <span>All</span>
             </span>
 
-            <span class="navbar-item" [class.active]="activeTab === 'shows'" (click)="selectTab('shows', $event)">
-                <span>Shows</span>
+            <span class="navbar-item" [class.active]="activeTab === 'logs'" (click)="selectTab('logs', $event)">
+                <span>Logs</span>
             </span>
 
             <span class="navbar-item" [class.active]="activeTab === 'lists'" (click)="selectTab('lists', $event)">
@@ -40,67 +41,54 @@
         </div>
         }
 
-        @if (activeType === "quickCommands") {
-        <div id="results">
+        <ng-template #resultList let-items>
             <ul>
-                @for (cmd of filteredCommands; track cmd) {
-                <li (click)="executeQuickCommand(cmd)">/{{ cmd }}</li>
-                } @empty {
-                <li>No matching commands.</li>
+                @for (item of items; track item.link + item.title) {
+                <li (click)="openResult(item)">
+                    @if (item.picture) {
+                    <img [src]="item.picture" [alt]="item.title" />
+                    }
+                    <div class="result-content">
+                        <span class="result-title">{{ item.title }}</span>
+                        @if (item.description) {
+                        <span class="result-desc"> ★ {{ item.description }}</span>
+                        }
+                    </div>
+                </li>
                 }
             </ul>
-        </div>
-        } @else if (loading) {
-        <spinner />
-        } @else {
-        <div id="results">
-            @if (activeTab === 'all') {
-                @for (section of allSections; track section.type) {
-                    @if (resultsByType(section.type).length > 0) {
-                    <div>
-                        <h3>{{ section.label }} ({{ resultsByType(section.type).length }})</h3>
-                        <ul>
-                            @for (item of resultsByType(section.type); track item.link + item.title) {
-                            <li (click)="openResult(item)">
-                                @if (item.picture) {
-                                <img [src]="item.picture" [alt]="item.title" />
-                                }
-                                <strong>{{ item.title }}</strong>
-                                @if (item.description) {
-                                <span> — {{ item.description }}</span>
-                                }
-                            </li>
-                            }
-                        </ul>
-                    </div>
-                    }
+        </ng-template>
+
+        @if (searchInput.trim().length < 2) { <p class="hint">Start typing to search...</p>
+            } @else if (loading) {
+            <spinner />
+            } @else {
+            <div id="results">
+                @if (activeTab === 'all') {
+                @let nonEmptySections = allSections.filter(s => resultsByType(s.type).length > 0);
+                @for (section of nonEmptySections; track section.type; let last = $last) {
+                <div class="result-section">
+                    <h2>{{ section.label }} ({{ resultsByType(section.type).length }})</h2>
+                    <ng-container *ngTemplateOutlet="resultList; context: { $implicit: resultsByType(section.type) }" />
+                </div>
+                @if (!last) {
+                <hr>
+                }
                 }
                 @if (results.length === 0) {
-                <p>No results.</p>
+                <p class="hint">No matching results found. Try a different keyword or switch tabs.</p>
                 }
-            } @else {
-                <ul>
-                    @for (item of results; track item.link + item.title) {
-                    <li (click)="openResult(item)">
-                        @if (item.picture) {
-                        <img [src]="item.picture" [alt]="item.title" />
-                        }
-                        <strong>{{ item.title }}</strong>
-                        @if (item.description) {
-                        <span> — {{ item.description }}</span>
-                        }
-                    </li>
-                    } @empty {
-                    <li>No results.</li>
-                    }
-                </ul>
+                } @else if (results.length === 0) {
+                <p class="hint">No results in this category. Try another tab or search term.</p>
+                } @else {
+                <ng-container *ngTemplateOutlet="resultList; context: { $implicit: results }" />
+                }
+            </div>
             }
-        </div>
-        }
 
-        <div class="close-button">
-            <button class="secondary" (click)="close()"><span>Close</span></button>
-        </div>
+            <div class="close-button">
+                <button class="secondary" (click)="close()"><span>Close</span></button>
+            </div>
     </div>
 </div>
 }

@@ -1,14 +1,16 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, forkJoin, of } from 'rxjs';
+import { Subject, forkJoin, of, firstValueFrom, isObservable } from 'rxjs';
 import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
 import { LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { OverlayService } from '../services/overlay-service';
 
 type ArtistRole = 'headlining' | 'supporting';
+type LogTab = 'show' | 'festival';
 
 interface ArtistDropdownOption extends DropdownOption {
   id?: number;
@@ -29,6 +31,7 @@ export class LogComponent implements OnInit, OnDestroy {
 
   constructor(
     private logs: LogService,
+    private overlay: OverlayService,
     private toast: ToastService,
     private router: Router
   ) { }
@@ -38,8 +41,8 @@ export class LogComponent implements OnInit, OnDestroy {
     return this.editLogId !== null;
   }
 
-  activePageShow = 'essentials';
-  activeTab = 'show';
+  activePageShow: 'essentials' | 'details' = 'essentials';
+  activeTab: LogTab = 'show';
 
   showName = '';
 
@@ -86,26 +89,74 @@ export class LogComponent implements OnInit, OnDestroy {
 
   isSubmitting = false;
 
-  private readonly countries: DropdownOption[] = [
+  readonly countries: DropdownOption[] = [
     { title: 'Germany (DE)' },
     { title: 'United Kingdom (GB)' },
     { title: 'United States (US)' },
+    { title: 'Canada (CA)' },
+    { title: 'Mexico (MX)' },
+    { title: 'Brazil (BR)' },
+    { title: 'Argentina (AR)' },
+    { title: 'Chile (CL)' },
+    { title: 'Colombia (CO)' },
+    { title: 'Peru (PE)' },
     { title: 'France (FR)' },
     { title: 'Netherlands (NL)' },
     { title: 'Belgium (BE)' },
+    { title: 'Luxembourg (LU)' },
     { title: 'Austria (AT)' },
     { title: 'Switzerland (CH)' },
     { title: 'Spain (ES)' },
+    { title: 'Portugal (PT)' },
     { title: 'Italy (IT)' },
+    { title: 'Ireland (IE)' },
     { title: 'Sweden (SE)' },
     { title: 'Norway (NO)' },
     { title: 'Denmark (DK)' },
+    { title: 'Finland (FI)' },
+    { title: 'Iceland (IS)' },
     { title: 'Poland (PL)' },
-    { title: 'Canada (CA)' },
-    { title: 'Australia (AU)' },
+    { title: 'Czechia (CZ)' },
+    { title: 'Slovakia (SK)' },
+    { title: 'Hungary (HU)' },
+    { title: 'Romania (RO)' },
+    { title: 'Bulgaria (BG)' },
+    { title: 'Greece (GR)' },
+    { title: 'Croatia (HR)' },
+    { title: 'Slovenia (SI)' },
+    { title: 'Serbia (RS)' },
+    { title: 'Estonia (EE)' },
+    { title: 'Latvia (LV)' },
+    { title: 'Lithuania (LT)' },
+    { title: 'Ukraine (UA)' },
+    { title: 'Turkey (TR)' },
+    { title: 'Israel (IL)' },
+    { title: 'United Arab Emirates (AE)' },
+    { title: 'Saudi Arabia (SA)' },
+    { title: 'India (IN)' },
     { title: 'Japan (JP)' },
-    { title: 'China (CN)' }
+    { title: 'South Korea (KR)' },
+    { title: 'China (CN)' },
+    { title: 'Taiwan (TW)' },
+    { title: 'Hong Kong (HK)' },
+    { title: 'Singapore (SG)' },
+    { title: 'Thailand (TH)' },
+    { title: 'Vietnam (VN)' },
+    { title: 'Indonesia (ID)' },
+    { title: 'Malaysia (MY)' },
+    { title: 'Philippines (PH)' },
+    { title: 'Australia (AU)' },
+    { title: 'New Zealand (NZ)' },
+    { title: 'South Africa (ZA)' },
+    { title: 'Morocco (MA)' },
+    { title: 'Egypt (EG)' },
+    { title: 'Nigeria (NG)' },
+    { title: 'Kenya (KE)' },
   ];
+
+  get maxHeadliningArtists(): number {
+    return this.activeTab === 'festival' ? 50 : 5;
+  }
 
   ngOnInit(): void {
     const today = this.getTodayLocalDate();
@@ -113,52 +164,52 @@ export class LogComponent implements OnInit, OnDestroy {
     this.endDate = today;
 
     this.artistSearch$
-  .pipe(
-    debounceTime(180),
-    distinctUntilChanged((a, b) => a.type === b.type && a.query === b.query),
-    switchMap(({ type, query }) => {
-      const cfg = this.getArtistConfig(type);
-      const q = query.trim();
-      if (!q) {
-        cfg.setSuggestions([]);
-        this.cdr.detectChanges();
-        return of(null);
-      }
+      .pipe(
+        debounceTime(180),
+        distinctUntilChanged((a, b) => a.type === b.type && a.query === b.query),
+        switchMap(({ type, query }) => {
+          const cfg = this.getArtistConfig(type);
+          const q = query.trim();
+          if (!q) {
+            cfg.setSuggestions([]);
+            this.cdr.detectChanges();
+            return of(null);
+          }
 
-      return this.logs.searchArtist(q).pipe(
-        map((res) => {
-          const list = Array.isArray(res)
-            ? res
-            : Array.isArray(res?.results)
-              ? res.results
-              : Array.isArray(res?.artists)
-                ? res.artists
-                : [];
-          const options: ArtistDropdownOption[] = list
-            .filter((item: any) => item && typeof item.name === 'string')
-            .map((item: any) => ({
-              id: typeof item.id === 'number' ? item.id : undefined,
-              title: String(item.name),
-              description:
-                typeof item.genre === 'string'
-                  ? item.genre
-                  : Array.isArray(item.genres)
-                    ? item.genres.join(', ')
-                    : item.country ?? '',
-            }));
-          return { type, options };
+          return this.logs.searchArtist(q).pipe(
+            map((res) => {
+              const list = Array.isArray(res)
+                ? res
+                : Array.isArray(res?.results)
+                  ? res.results
+                  : Array.isArray(res?.artists)
+                    ? res.artists
+                    : [];
+              const options: ArtistDropdownOption[] = list
+                .filter((item: any) => item && typeof item.name === 'string')
+                .map((item: any) => ({
+                  id: typeof item.id === 'number' ? item.id : undefined,
+                  title: String(item.name),
+                  description:
+                    typeof item.genre === 'string'
+                      ? item.genre
+                      : Array.isArray(item.genres)
+                        ? item.genres.join(', ')
+                        : item.country ?? '',
+                }));
+              return { type, options };
+            }),
+            catchError(() => of({ type, options: [] as ArtistDropdownOption[] }))
+          );
         }),
-        catchError(() => of({ type, options: [] as ArtistDropdownOption[] }))
-      );
-    }),
-    takeUntil(this.destroy$)
-  )
-  .subscribe((result) => {
-    if (!result) return;
-    const cfg = this.getArtistConfig(result.type);
-    cfg.setSuggestions(result.options);
-    this.cdr.detectChanges();
-  });
+        takeUntil(this.destroy$)
+      )
+      .subscribe((result) => {
+        if (!result) return;
+        const cfg = this.getArtistConfig(result.type);
+        cfg.setSuggestions(result.options);
+        this.cdr.detectChanges();
+      });
 
     const rawId = this.route.snapshot.paramMap.get('id')?.trim();
     const parsedId = rawId ? Number(rawId) : NaN;
@@ -171,6 +222,66 @@ export class LogComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  private hasEnteredData(): boolean {
+    return Boolean(
+      this.showName.trim() ||
+      this.headliningInput.trim() ||
+      this.headliningArtists.length > 0 ||
+      this.supportingInput.trim() ||
+      this.supportingArtists.length > 0 ||
+      this.startTime.trim() ||
+      this.addEndTime ||
+      this.endTime.trim() ||
+      this.countryInput.trim() ||
+      this.location.country.trim() ||
+      this.location.city.trim() ||
+      (this.location.venue ?? '').trim() ||
+      (this.review ?? '').trim() ||
+      (this.favoriteMoment ?? '').trim() ||
+      this.rating !== null ||
+      this.ticket.cost !== null ||
+      (this.ticket.tier ?? '').trim() ||
+      this.travellingCost !== null ||
+      this.otherCosts !== null ||
+      this.merchItemDraft.trim() ||
+      this.merchPriceDraft !== null ||
+      this.merchItems.length > 0
+    );
+  }
+
+  private async confirmAction(message: string): Promise<boolean> {
+    const result: unknown = this.overlay.confirm(message);
+    if (isObservable(result)) {
+      return Boolean(await firstValueFrom(result));
+    }
+    return Boolean(await result);
+  }
+
+  async setTab(tab: LogTab): Promise<void> {
+    if (tab === this.activeTab) return;
+
+    if (this.hasEnteredData()) {
+      const confirmation = await this.confirmAction(
+        `Are you sure you want to switch to logging a ${tab}? Some entered data may become invalid or be cleared.`
+      );
+      if (!confirmation) {
+        return;
+      }
+    }
+
+    this.activeTab = tab;
+    if (tab === 'festival') {
+      this.supportingInput = '';
+      this.supportingArtists = [];
+      this.supportingArtistMap.clear();
+      this.supportingSuggestions = [];
+      if (this.headliningArtists.length > this.maxHeadliningArtists) {
+        this.headliningArtists.splice(this.maxHeadliningArtists);
+      }
+    }
+    this.cdr.detectChanges();
   }
 
   private prefetchArtistFromBackend(name: string, knownId?: number): void {
@@ -195,20 +306,29 @@ export class LogComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.logs.searchArtist(cleanName).pipe(
-      switchMap((results) => {
-        const list = Array.isArray(results) ? results : Array.isArray(results?.results) ? results.results : Array.isArray(results?.artists) ? results.artists : [];
-        const match = list.find((r: any) => r?.name?.toLowerCase() === cleanName.toLowerCase()) ?? list[0];
-        const resolvedId = typeof match?.id === 'number' ? match.id : null;
-        if (resolvedId !== null) {
-          this.headliningArtistMap.set(cleanName, resolvedId);
-          this.supportingArtistMap.set(cleanName, resolvedId);
-          return loadById$(resolvedId);
-        }
-        return of(null);
-      }),
-      catchError(() => of(null))
-    ).subscribe();
+    this.logs
+      .searchArtist(cleanName)
+      .pipe(
+        switchMap((results) => {
+          const list = Array.isArray(results)
+            ? results
+            : Array.isArray(results?.results)
+              ? results.results
+              : Array.isArray(results?.artists)
+                ? results.artists
+                : [];
+          const match = list.find((r: any) => r?.name?.toLowerCase() === cleanName.toLowerCase()) ?? list[0];
+          const resolvedId = typeof match?.id === 'number' ? match.id : null;
+          if (resolvedId !== null) {
+            this.headliningArtistMap.set(cleanName, resolvedId);
+            this.supportingArtistMap.set(cleanName, resolvedId);
+            return loadById$(resolvedId);
+          }
+          return of(null);
+        }),
+        catchError(() => of(null))
+      )
+      .subscribe();
   }
 
   private loadLogForEdit(logId: number): void {
@@ -268,10 +388,17 @@ export class LogComponent implements OnInit, OnDestroy {
   }
 
   private populateArtistsFromEntry(entry: LogEntryDetail): void {
+    const isFestival = entry.type === 'festival';
+
     const extractGroup = (group: 'headliner' | 'support'): Array<{ name?: string; id: number | null }> => {
+      if (isFestival && group === 'support') {
+        return [];
+      }
+
       if (Array.isArray(entry.artists) && entry.artists.length > 0) {
         return entry.artists
           .filter((a) => {
+            if (isFestival) return true;
             if (typeof a === 'string') return group === 'headliner';
             const role = String(a?.role ?? '').toLowerCase();
             const isSupport = role === 'support' || role === 'supporting';
@@ -295,8 +422,14 @@ export class LogComponent implements OnInit, OnDestroy {
       for (let i = 0; i < maxLen; i++) {
         const raw = rawIds[i];
         const objId = typeof raw === 'object' && raw !== null ? Number(raw.id ?? raw.artist_id) : NaN;
-        const primId = typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
-        const id = Number.isInteger(objId) && objId > 0 ? objId : Number.isInteger(primId) && primId > 0 ? primId : null;
+        const primId =
+          typeof raw === 'number' ? raw : typeof raw === 'string' && /^\d+$/.test(raw) ? Number(raw) : NaN;
+        const id =
+          Number.isInteger(objId) && objId > 0
+            ? objId
+            : Number.isInteger(primId) && primId > 0
+              ? primId
+              : null;
         const objName = typeof raw === 'object' && raw !== null && typeof raw.name === 'string' ? raw.name.trim() : '';
         out.push({ name: names[i] || objName || undefined, id });
       }
@@ -346,7 +479,9 @@ export class LogComponent implements OnInit, OnDestroy {
     };
 
     resolveList(extractGroup('headliner'), this.headliningArtists, this.headliningArtistMap);
-    resolveList(extractGroup('support'), this.supportingArtists, this.supportingArtistMap);
+    if (!isFestival) {
+      resolveList(extractGroup('support'), this.supportingArtists, this.supportingArtistMap);
+    }
   }
 
   removeRating(): void {
@@ -354,11 +489,7 @@ export class LogComponent implements OnInit, OnDestroy {
   }
 
   toggleActivePageShow() {
-    if (this.activePageShow === 'essentials') {
-      this.activePageShow = 'details';
-    } else {
-      this.activePageShow = 'essentials';
-    }
+    this.activePageShow = this.activePageShow === 'essentials' ? 'details' : 'essentials';
   }
 
   private getTodayLocalDate(): string {
@@ -374,7 +505,7 @@ export class LogComponent implements OnInit, OnDestroy {
       ? {
         list: this.headliningArtists,
         map: this.headliningArtistMap,
-        max: 5,
+        max: this.maxHeadliningArtists,
         getInput: () => this.headliningInput,
         setInput: (v: string) => (this.headliningInput = v),
         setSuggestions: (s: ArtistDropdownOption[]) => (this.headliningSuggestions = s),
@@ -444,9 +575,7 @@ export class LogComponent implements OnInit, OnDestroy {
       this.location.country = q.toUpperCase();
     }
 
-    this.countrySuggestions = this.countries.filter((c) =>
-      c.title.toLowerCase().includes(q)
-    );
+    this.countrySuggestions = this.countries.filter((c) => c.title.toLowerCase().includes(q));
   }
 
   onCountrySelect(option: DropdownOption): void {
@@ -493,7 +622,13 @@ export class LogComponent implements OnInit, OnDestroy {
       }
       return this.logs.searchArtist(name).pipe(
         map((results) => {
-          const list = Array.isArray(results) ? results : Array.isArray(results?.results) ? results.results : Array.isArray(results?.artists) ? results.artists : [];
+          const list = Array.isArray(results)
+            ? results
+            : Array.isArray(results?.results)
+              ? results.results
+              : Array.isArray(results?.artists)
+                ? results.artists
+                : [];
           const match = list.find((r: any) => r?.name?.toLowerCase() === name.toLowerCase()) ?? list[0];
           const id = typeof match?.id === 'number' ? match.id : null;
           if (typeof id === 'number') {
@@ -501,18 +636,34 @@ export class LogComponent implements OnInit, OnDestroy {
             this.prefetchArtistFromBackend(name, id);
           }
           return id;
-        })
+        }),
+        catchError(() => of(null))
       );
     });
 
-    return forkJoin(lookups).pipe(
-      map((ids) => ids.filter((id): id is number => typeof id === 'number'))
-    );
+    return forkJoin(lookups).pipe(map((ids) => ids.filter((id): id is number => typeof id === 'number')));
+  }
+
+  logFestival(): void {
+    this.activeTab = 'festival';
+    this.submitLog('festival');
   }
 
   logShow(): void {
-    const headlinerNames = this.collectWithPending(this.headliningArtists, this.headliningInput, 5, true);
-    const supportNames = this.collectWithPending(this.supportingArtists, this.supportingInput, 10, true);
+    this.submitLog(this.activeTab === 'festival' ? 'festival' : 'show');
+  }
+
+  private submitLog(kind: LogTab): void {
+    const isFestival = kind === 'festival';
+    const headlinerNames = this.collectWithPending(
+      this.headliningArtists,
+      this.headliningInput,
+      isFestival ? 50 : 5,
+      true
+    );
+    const supportNames = isFestival
+      ? []
+      : this.collectWithPending(this.supportingArtists, this.supportingInput, 10, true);
 
     const merch: MerchItem[] = [...this.merchItems];
     const pendingMerch = this.merchItemDraft.trim();
@@ -528,16 +679,14 @@ export class LogComponent implements OnInit, OnDestroy {
     const ratingAsInt =
       !Number.isNaN(rawRatingNum) && rawRatingNum > 0
         ? Math.min(
-            10,
-            Math.max(
-              1,
-              Math.round(
-                rawRatingNum <= 5 && !Number.isInteger(rawRatingNum)
-                  ? rawRatingNum * 2
-                  : rawRatingNum
-              )
+          10,
+          Math.max(
+            1,
+            Math.round(
+              rawRatingNum <= 5 && !Number.isInteger(rawRatingNum) ? rawRatingNum * 2 : rawRatingNum
             )
           )
+        )
         : undefined;
 
     const countryCode =
@@ -547,8 +696,13 @@ export class LogComponent implements OnInit, OnDestroy {
 
     const city = this.location.city.trim();
     const dateStart = this.startDate || this.getTodayLocalDate();
+    const trimmedName = this.showName.trim();
 
-    if (headlinerNames.length === 0) {
+    if (isFestival && !trimmedName) {
+      this.toast.showToast('error', 'Enter a festival name');
+      return;
+    }
+    if (!isFestival && headlinerNames.length === 0) {
       this.toast.showToast('error', 'Add at least one headlining artist');
       return;
     }
@@ -565,21 +719,29 @@ export class LogComponent implements OnInit, OnDestroy {
 
     forkJoin({
       headliners: this.resolveArtistIds(headlinerNames, this.headliningArtistMap),
-      supports: this.resolveArtistIds(supportNames, this.supportingArtistMap),
+      supports: isFestival
+        ? of([] as number[])
+        : this.resolveArtistIds(supportNames, this.supportingArtistMap),
     })
       .pipe(
         switchMap(({ headliners, supports }) => {
-          if (headliners.length === 0) {
-            throw new Error('Could not match headlining artist(s). Try selecting from suggestions');
+          if (headlinerNames.length > 0 && headliners.length === 0) {
+            throw new Error(
+              isFestival
+                ? 'Could not match artist(s). Try selecting from suggestions'
+                : 'Could not match headlining artist(s). Try selecting from suggestions'
+            );
           }
 
-
-
           const payload: Show = {
-            type: this.activeTab === 'festival' ? 'festival' : 'show',
-            name: this.showName.trim() || headlinerNames[0] || 'Untitled Show',
-            headliners,
-            ...(supports.length > 0 ? { supports } : {}),
+            type: isFestival ? 'festival' : 'show',
+            name: trimmedName || headlinerNames[0] || (isFestival ? 'Untitled Festival' : 'Untitled Show'),
+            ...(isFestival
+              ? { artists: headliners }
+              : {
+                headliners,
+                ...(supports.length > 0 ? { supports } : {}),
+              }),
             date_start: dateStart,
             ...(this.startTime ? { time_start: this.startTime } : {}),
             ...(this.addEndTime && this.endDate ? { date_end: this.endDate } : {}),
@@ -605,7 +767,10 @@ export class LogComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (response) => {
           this.isSubmitting = false;
-          this.toast.showToast('success', this.isEditMode ? 'Updated log' : 'Logged show');
+          this.toast.showToast(
+            'success',
+            this.isEditMode ? 'Updated log' : isFestival ? 'Logged festival' : 'Logged show'
+          );
 
           const targetId = this.isEditMode ? this.editLogId : this.extractCreatedLogId(response);
           if (targetId != null) {
@@ -625,7 +790,12 @@ export class LogComponent implements OnInit, OnDestroy {
           const message =
             err?.message && !err?.status
               ? err.message
-              : backendDetail || (this.isEditMode ? 'Could not update log.' : 'Could not log show. Please try again.');
+              : backendDetail ||
+              (this.isEditMode
+                ? 'Could not update log.'
+                : isFestival
+                  ? 'Could not log festival. Please try again.'
+                  : 'Could not log show. Please try again.');
 
           this.toast.showToast('error', message);
           console.error('Failed to save log:', err?.status, err?.error ?? err);

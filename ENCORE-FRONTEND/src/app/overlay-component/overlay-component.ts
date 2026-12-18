@@ -4,15 +4,17 @@ import { OverlayService, OverlayState, ConfirmState } from '../services/overlay-
 import { CommonModule, isPlatformBrowser } from '@angular/common';
 import { CustomizationService, AccentColor, BackgroundColor } from '../services/customization-service';
 import { GatewayService, UserUpdate } from '../services/gateway-service';
+import { UserService } from '../services/user-service';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
 import { SettingsService, CustomizationType, UpdateNotifications, CurrencyCode, DecimalSeparator, TimeFormat } from '../services/settings-service';
 import { VersionService } from '../services/version-service';
 import { MenuService } from '../services/menu-service';
+import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 
 @Component({
-  imports: [CommonModule, FormsModule, DropdownComponent, RouterLink],
+  imports: [CommonModule, FormsModule, DropdownComponent, RouterLink, SpinnerMiniComponent],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
@@ -24,6 +26,7 @@ export class OverlayComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private customization: CustomizationService,
     private gateway: GatewayService,
+    private userService: UserService,
     private settings: SettingsService,
     private toast: ToastService,
     public menu: MenuService,
@@ -57,9 +60,16 @@ export class OverlayComponent implements OnInit {
   passwordRepeatInput: string = '';
   inviteCodeInput: string = '';
 
+  generatedInviteCode: string = '';
+  inviteLoading: boolean = false;
+  inviteError: string | null = null;
+
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
       this.overlayState = state;
+      if (state.show && state.type === 'invite') {
+        this.loadInviteCode();
+      }
       this.updateBodyScrollLock();
       this.cdr.markForCheck();
     });
@@ -153,6 +163,45 @@ export class OverlayComponent implements OnInit {
     this.toast.showToast('success', 'Settings reset to default');
   }
 
+  loadInviteCode(): void {
+    this.inviteLoading = true;
+    this.inviteError = null;
+    this.generatedInviteCode = '';
+    this.cdr.markForCheck();
+
+    this.userService.createInviteCode().subscribe({
+      next: (code) => {
+        this.inviteLoading = false;
+        this.generatedInviteCode = code;
+        if (!code) {
+          this.inviteError = 'No invite code returned.';
+        }
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        console.error('Failed to generate invite code:', err);
+        this.inviteLoading = false;
+        const message =
+          typeof err?.error?.detail === 'string' && err.error.detail.trim()
+            ? err.error.detail
+            : 'Could not generate invite code.';
+        this.inviteError = message;
+        this.toast.showToast('error', message);
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  async copyInviteCode(): Promise<void> {
+    if (!this.generatedInviteCode) {
+      this.toast.showToast('error', 'No invite code to copy');
+      return;
+    }
+
+    await navigator.clipboard.writeText(this.generatedInviteCode);
+    this.toast.showToast('success', 'Copied invite code');
+  }
+
   close() {
     if (this.overlayState.type === 'error') {
       this.overlay.hideOverlay();
@@ -169,6 +218,14 @@ export class OverlayComponent implements OnInit {
     if (this.overlayState.type === 'gateway') {
       this.overlay.hideOverlay();
       this.clearForm();
+      return;
+    }
+
+    if (this.overlayState.type === 'invite') {
+      this.generatedInviteCode = '';
+      this.inviteError = null;
+      this.inviteLoading = false;
+      this.overlay.hideOverlay();
       return;
     }
 

@@ -31,14 +31,18 @@
         <div class="menu-box-body">
             @if (gateway.isLoggedIn()) {
             <span class="info">Logged in as @{{ gateway.username() }}</span>
-            <button (click)="menu.hideMenu()" [routerLink]="['/user', gateway.username()]"
-                [class.active]="isRoute('/profile')">
-                <span>@if (isRoute('/profile')) { ★ }Your Profile</span>
-            </button>
+            <div class="menu-box double-buttons">
+                <button (click)="menu.hideMenu()" [routerLink]="['user', gateway.username()]"><span>Your
+                        Profile</span></button>
+                <button (click)="menu.hideMenu()" [routerLink]="['user', gateway.username(), 'edit']"><span>Edit
+                        Profile</span></button>
+            </div>
             <div class="menu-box double-buttons">
                 <button (click)="menu.hideMenu()" routerLink="/log/new"><span>Create Log</span></button>
                 <button (click)="menu.hideMenu()" routerLink="/list/new"><span>Create List</span></button>
             </div>
+            <hr>
+            <button (click)="openInviteOverlay()"><span>Invite Others</span></button>
             <button (click)="openCustomizationOverlay()"><span>Customization</span></button>
             <button (click)="openSettingsOverlay()"><span>Settings</span></button>
             <button (click)="logout()"><span>Logout</span></button>

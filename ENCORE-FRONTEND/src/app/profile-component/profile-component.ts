@@ -12,6 +12,8 @@ import { SpinnerComponent } from '../spinner-component/spinner-component';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 import { OverlayService } from '../services/overlay-service';
 
+type ProfileTab = 'general' | 'logs' | 'lists' | 'followers' | 'following';
+
 @Component({
   selector: 'app-profile',
   imports: [CommonModule, RouterLink, SpinnerComponent, SpinnerMiniComponent],
@@ -26,7 +28,7 @@ export class ProfileComponent implements OnInit {
   private overlay = inject(OverlayService);
   private cdr = inject(ChangeDetectorRef);
 
-  activeTab: string = "general";
+  activeTab: ProfileTab = 'general';
 
   me: UserProfile | null = null;
   profile: UserProfile | null = null;
@@ -54,13 +56,15 @@ export class ProfileComponent implements OnInit {
   private initProfile(paramUsername: string | null): void {
     this.loading = true;
     this.errorMsg = null;
+    this.profile = null;
+    this.isFollowing = false;
 
     this.userService
       .getMe()
       .pipe(
         catchError((err) => {
           console.error('getMe failed:', err);
-          this.overlay.showOverlay("error", "Could not load your current user profile.");
+          this.overlay.showOverlay('error', 'Could not load your current user profile.');
           return of(null);
         })
       )
@@ -74,7 +78,7 @@ export class ProfileComponent implements OnInit {
         if (!username) {
           this.loading = false;
           this.errorMsg = 'No username found.';
-          this.overlay.showOverlay("error", "No username found.");
+          this.overlay.showOverlay('error', 'No username found.');
           this.cdr.detectChanges();
           return;
         }
@@ -92,29 +96,17 @@ export class ProfileComponent implements OnInit {
             .pipe(
               catchError((err) => {
                 console.error('getUserByUsername failed:', err);
-                this.overlay.showOverlay("error", `Could not load profile for "${username}".`);
-                return of({
-                  id: 0,
-                  username,
-                  avatar_url: null,
-                  banner_url: null,
-                  background_color: null,
-                  accent_color: null,
-                  bio: null,
-                  country: null,
-                  links: {
-                    spotify: null,
-                    appleMusic: null,
-                    rateYourMusic: null,
-                    lastFm: null,
-                    soundCloud: null,
-                    bandcamp: null,
-                    albumOfTheYear: null,
-                  },
-                } as UserProfile);
+                this.errorMsg = `Could not load profile for "${username}".`;
+                this.overlay.showOverlay('error', this.errorMsg);
+                return of(null);
               })
             )
             .subscribe((userData) => {
+              if (!userData) {
+                this.loading = false;
+                this.cdr.detectChanges();
+                return;
+              }
               this.profile = userData;
               this.loadUserCollections(username);
             });
@@ -126,25 +118,25 @@ export class ProfileComponent implements OnInit {
     forkJoin({
       followers: this.userService.getFollowers(username, 50, 0).pipe(
         catchError(() => {
-          this.overlay.showOverlay("error", "Could not load followers.");
+          this.overlay.showOverlay('error', 'Could not load followers.');
           return of([]);
         })
       ),
       following: this.userService.getFollowing(username, 50, 0).pipe(
         catchError(() => {
-          this.overlay.showOverlay("error", "Could not load following.");
+          this.overlay.showOverlay('error', 'Could not load following.');
           return of([]);
         })
       ),
       lists: this.listService.getUserLists(username).pipe(
         catchError(() => {
-          this.overlay.showOverlay("error", "Could not load lists.");
+          this.overlay.showOverlay('error', 'Could not load lists.');
           return of([]);
         })
       ),
       logs: this.listService.getUserLogs(username).pipe(
         catchError(() => {
-          this.overlay.showOverlay("error", "Could not load logs.");
+          this.overlay.showOverlay('error', 'Could not load logs.');
           return of([]);
         })
       ),
@@ -172,15 +164,16 @@ export class ProfileComponent implements OnInit {
               (u) => u.username === this.me!.username || u.id === this.me!.id
             );
             this.isFollowing =
-              matchInFollowers?.is_following ??
-              this.followers.some((u) => u.username === this.me!.username || u.id === this.me!.id);
+              typeof matchInFollowers?.is_following === 'boolean'
+                ? matchInFollowers.is_following
+                : this.followers.some((u) => u.username === this.me!.username || u.id === this.me!.id);
           }
 
           this.cdr.detectChanges();
         },
         error: () => {
           this.errorMsg = 'Failed to load profile data.';
-          this.overlay.showOverlay("error", "Failed to load profile data.");
+          this.overlay.showOverlay('error', 'Failed to load profile data.');
           this.cdr.detectChanges();
         },
       });
@@ -191,6 +184,7 @@ export class ProfileComponent implements OnInit {
       return;
     }
     this.followBusy = true;
+    this.cdr.detectChanges();
 
     const req$ = this.isFollowing
       ? this.userService.unfollow(this.targetUsername)
@@ -205,12 +199,14 @@ export class ProfileComponent implements OnInit {
           .subscribe((list) => {
             this.followers = Array.isArray(list) ? list : this.followers;
             this.followBusy = false;
+            this.cdr.detectChanges();
           });
       },
       error: () => {
         this.errorMsg = 'Could not update follow status.';
-        this.overlay.showOverlay("error", "Could not update follow status.");
+        this.overlay.showOverlay('error', 'Could not update follow status.');
         this.followBusy = false;
+        this.cdr.detectChanges();
       },
     });
   }
@@ -220,6 +216,8 @@ export class ProfileComponent implements OnInit {
     if (this.me && user.username === this.me.username) return;
 
     this.busyUsers.add(user.username);
+    this.cdr.detectChanges();
+
     const currentlyFollowing = !!user.is_following;
     const req$ = currentlyFollowing
       ? this.userService.unfollow(user.username)
@@ -229,11 +227,13 @@ export class ProfileComponent implements OnInit {
       next: () => {
         user.is_following = !currentlyFollowing;
         this.busyUsers.delete(user.username);
+        this.cdr.detectChanges();
       },
       error: () => {
         this.errorMsg = `Could not update follow status for ${user.username}.`;
-        this.overlay.showOverlay("error", `Could not update follow status for ${user.username}.`);
+        this.overlay.showOverlay('error', `Could not update follow status for ${user.username}.`);
         this.busyUsers.delete(user.username);
+        this.cdr.detectChanges();
       },
     });
   }

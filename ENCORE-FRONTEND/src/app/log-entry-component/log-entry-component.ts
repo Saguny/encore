@@ -86,13 +86,14 @@ export class LogEntryComponent implements OnInit, OnDestroy {
               }
               return entry;
             }),
-            switchMap((entry) =>
-              forkJoin({
+            switchMap((entry) => {
+              const isFestival = entry.type === 'festival';
+              return forkJoin({
                 entry: of(entry),
                 headliners: this.resolveArtistGroup(entry, 'headliner'),
-                supports: this.resolveArtistGroup(entry, 'support'),
-              })
-            ),
+                supports: isFestival ? of([] as ResolvedArtist[]) : this.resolveArtistGroup(entry, 'support'),
+              });
+            }),
             catchError((err) => {
               console.error('Failed to load log entry:', err);
               const detail = err?.error?.detail;
@@ -123,12 +124,7 @@ export class LogEntryComponent implements OnInit, OnDestroy {
         }
 
         this.entry = result.entry;
-        this.resolvedHeadliners =
-          result.headliners.length > 0
-            ? result.headliners
-            : result.entry.name
-              ? [{ id: null, name: result.entry.name, imageUrl: null }]
-              : [];
+        this.resolvedHeadliners = result.headliners;
         this.resolvedSupports = result.supports;
 
         this.artistImageUrl =
@@ -144,6 +140,10 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  get isFestival(): boolean {
+    return this.entry?.type === 'festival';
   }
 
   private subscribeToSettings(): void {
@@ -205,11 +205,17 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   get displayTitle(): string {
     if (!this.entry) return '';
 
+    const rawName = this.entry.name?.trim() || '';
     const allArtists = [...this.resolvedHeadliners, ...this.resolvedSupports];
-    const primaryArtist = allArtists[0]?.name || this.entry.name?.trim() || 'Untitled Show';
+    const primaryArtist = allArtists[0]?.name || rawName || (this.isFestival ? 'Untitled Festival' : 'Untitled Show');
     const extraCount = Math.max(0, allArtists.length - 1);
 
-    const rawName = this.entry.name?.trim() || '';
+    if (this.isFestival) {
+      const festivalTitle = rawName || 'Untitled Festival';
+      this.title.setTitle(festivalTitle);
+      return festivalTitle;
+    }
+
     const isDuplicateArtistName =
       Boolean(rawName) &&
       allArtists.some((artist) => artist.name.trim().toLowerCase() === rawName.toLowerCase());
@@ -238,8 +244,11 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   }
 
   private resolveArtistGroup(entry: LogEntryDetail, group: 'headliner' | 'support') {
+    const isFestival = entry.type === 'festival';
+
     if (Array.isArray(entry.artists) && entry.artists.length > 0) {
       const matching = entry.artists.filter((artist) => {
+        if (isFestival) return group === 'headliner';
         if (typeof artist === 'string') return group === 'headliner';
         const role = String(artist?.role ?? '').toLowerCase();
         const isSupport = role === 'support' || role === 'supporting';
@@ -253,8 +262,12 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     if (group === 'headliner' && entry.headliner_names?.length) {
       return this.resolveArtistItems(entry.headliner_names.filter(Boolean));
     }
-    if (group === 'support' && entry.support_names?.length) {
+    if (group === 'support' && !isFestival && entry.support_names?.length) {
       return this.resolveArtistItems(entry.support_names.filter(Boolean));
+    }
+
+    if (group === 'support' && isFestival) {
+      return of([] as ResolvedArtist[]);
     }
 
     const rawList = group === 'headliner' ? entry.headliners ?? [] : entry.supports ?? [];
@@ -363,7 +376,6 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     const normalized = typeof value === 'number' ? value : Number(String(value).trim().replace(',', '.'));
     if (Number.isNaN(normalized)) return String(value);
 
-    // Bei glatten/ganzen Zahlen keine Nachkommastellen anzeigen
     const isWholeNumber = Math.abs(normalized - Math.round(normalized)) < 1e-9;
     const effectiveDigits = isWholeNumber ? 0 : fractionDigits;
 
@@ -413,10 +425,10 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     const isoDateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed);
     const parsed = isoDateOnlyMatch
       ? new Date(
-          Number(isoDateOnlyMatch[1]),
-          Number(isoDateOnlyMatch[2]) - 1,
-          Number(isoDateOnlyMatch[3])
-        )
+        Number(isoDateOnlyMatch[1]),
+        Number(isoDateOnlyMatch[2]) - 1,
+        Number(isoDateOnlyMatch[3])
+      )
       : new Date(trimmed);
 
     if (Number.isNaN(parsed.getTime())) {

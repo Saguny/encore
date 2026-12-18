@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { GatewayService } from './gateway-service';
 
 export type UserLinks = {
@@ -52,6 +53,10 @@ export type FollowUser = {
   avatar_url: string | null;
   country?: string | null;
   is_following?: boolean;
+};
+
+export type InviteCodeResponse = {
+  code: string;
 };
 
 @Injectable({
@@ -119,5 +124,11 @@ export class UserService {
       `${this.apiUrl}/api/user/${encodeURIComponent(username)}/following`,
       { params, withCredentials: true }
     );
+  }
+
+  createInviteCode(): Observable<string> {
+    return this.http
+      .post<InviteCodeResponse>(`${this.apiUrl}/api/invite`, {}, { withCredentials: true })
+      .pipe(map((res) => String(res?.code ?? '').trim()));
   }
 }

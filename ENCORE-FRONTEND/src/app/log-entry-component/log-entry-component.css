@@ -120,6 +120,10 @@
     object-fit: cover;
 }
 
+.element-row p {
+    margin-right: 0.5em;
+}
+
 @media (max-width: 48rem) {
     .hero {
         flex-direction: column;

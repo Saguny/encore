@@ -10,7 +10,7 @@
     }
 
     <div class="hero-content">
-        <h1>{{ entry.type === 'festival' ? 'Festival' : 'Show' }}: {{ displayTitle }}</h1>
+        <h1>{{ isFestival ? 'Festival' : 'Show' }}: {{ displayTitle }}</h1>
 
         <div class="hero-highlights">
             <fieldset>
@@ -39,9 +39,6 @@
                     } @else {
                     <span>Unknown user</span>
                     }
-                    @if (entry.created_at) {
-                    <span class="logged-date"> ★ {{ formatDateTimeDisplay(entry.created_at) }}</span>
-                    }
                 </div>
             </fieldset>
         </div>
@@ -56,17 +53,12 @@
     <span class="navbar-item" [class.active]="activeTab === 'merch-costs'" (click)="activeTab = 'merch-costs'">
         <span>Merch & Costs</span>
     </span>
-    <!--
-    <span class="navbar-item" [class.active]="activeTab === 'review-thoughts'" (click)="activeTab = 'review-thoughts'">
-        <span>Review & Thoughts</span>
-    </span>
-    -->
 </div>
 
 @if (activeTab === 'overview') {
 <h2>Artists</h2>
 <fieldset>
-    <legend>Headlining Artists</legend>
+    <legend>{{ isFestival ? 'Lineup' : 'Headlining Artists' }}</legend>
     <div class="artist-grid">
         @for (artist of resolvedHeadliners; track artist.name + $index) {
         @if (artist.id !== null) {
@@ -82,10 +74,11 @@
         </div>
         }
         } @empty {
-        <span class="empty-text">No headlining artists listed.</span>
+        <span class="empty-text">{{ isFestival ? 'No artists listed yet.' : 'No headlining artists listed.' }}</span>
         }
     </div>
 </fieldset>
+@if (!isFestival) {
 <fieldset>
     <legend>Supporting Artists</legend>
     <div class="artist-grid">
@@ -107,6 +100,7 @@
         }
     </div>
 </fieldset>
+}
 
 <h2>Review & Thoughts</h2>
 <fieldset>
@@ -128,7 +122,8 @@
 <fieldset>
     <legend>Rating</legend>
     @if (entry.rating) {
-    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(normalizeRating(entry.rating), 1) }} / 5)</span>
+    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(normalizeRating(entry.rating), 1)
+        }} / 5)</span>
     } @else {
     <span class="empty-text">No rating recorded.</span>
     }
@@ -204,6 +199,9 @@
 
     <div class="element-row">
         @if (canManageEntry) {
+        @if (entry.created_at) {
+        <p class="logged-date">Logged @ {{ formatDateTimeDisplay(entry.created_at) }}</p>
+        }
         <button class="secondary" (click)="deleteEntry()">
             <span>Delete</span>
         </button>

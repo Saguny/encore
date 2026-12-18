@@ -369,6 +369,34 @@
             <button (click)="navigateChangelog()"><span>Go to Changelog</span></button>
         </div>
     </div>
+    } @else if (overlayState.type === "invite") {
+    <div id="invite-overlay" class="overlay">
+        <h1>Invite others!</h1>
+        <p>Share this invite code with a person to allow them to create an ENCORE account!</p>
+        @if (inviteLoading) {
+        <p>Generating invite code...</p>
+        } @else if (inviteError) {
+        <p>{{ inviteError }}</p>
+        } @else {
+        <p>Invite code: {{ generatedInviteCode }}</p>
+        }
+        <div class="action-row">
+            <button (click)="close()" class="secondary"><span>Close</span></button>
+            <div class="element-row">
+                <button class="secondary" (click)="loadInviteCode()" [disabled]="inviteLoading">
+                    @if (inviteLoading) {
+                    <spinner-mini />
+                    <span>Generating...</span>
+                    } @else {
+                    <span>Generate new code</span>
+                    }
+                </button>
+                <button (click)="copyInviteCode()" [disabled]="!generatedInviteCode || inviteLoading">
+                    <span>Copy code</span>
+                </button>
+            </div>
+        </div>
+    </div>
     }
 </div>
 }

@@ -61,6 +61,10 @@ export class MenuComponent {
     this.overlay.showOverlay("gateway");
   }
 
+  openInviteOverlay() {
+    this.overlay.showOverlay("invite");
+  }
+
   randomTheme() {
     this.customization.randomTheme();
   }
