@@ -11,6 +11,8 @@ export type OverlayType =
     | 'error'
     | 'debug'
     | 'invite'
+    | 'verify'
+    | 'reset'
     | 'update';
 
 export interface OverlayState {

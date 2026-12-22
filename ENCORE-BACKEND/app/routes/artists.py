@@ -24,6 +24,13 @@ class ArtistShort(BaseModel):
     disambiguation: str | None
     image: str | None  # 250px, None if we dont have the details yet
 
+class PopularArtist(BaseModel):
+    id: int
+    name: str
+    image: str | None
+    recent_count: int
+    total_count: int
+
 class ArtistImages(BaseModel):
     small: str | None = None   # 56px
     medium: str | None = None  # 250px
@@ -112,6 +119,26 @@ async def fetch_missing_details(artist_ids: list[int]) -> None:
 
 
 # routes, /artist/search has to be above /artist/{artist_id} or fastapi thinks "search" is an id
+
+@router.get("/artist/popular", response_model=list[PopularArtist], summary="Most logged artists lately, filled up with the all time most logged",
+            dependencies=[Depends(require_user)], responses=NOT_LOGGED_IN)
+async def popular_artists(
+    days: int = Query(7, ge=1, le=365),
+    limit: int = Query(12, ge=1, le=50),
+):
+    rows = await get_pool().fetch(
+        "SELECT a.id, a.name, a.images->>'medium' AS image, "
+        "       COUNT(*) FILTER (WHERE l.created_at > NOW() - make_interval(days => $2)) AS recent_count, "
+        "       COUNT(*) AS total_count "
+        "FROM log_artists la JOIN logs l ON l.id = la.log_id JOIN users u ON u.id = l.user_id "
+        "JOIN artists a ON a.id = la.artist_id "
+        "WHERE u.role <> $1 "
+        "GROUP BY a.id "
+        "ORDER BY recent_count DESC, total_count DESC, a.listeners DESC NULLS LAST "
+        "LIMIT $3",
+        ROLE_DISABLED, days, limit,
+    )
+    return [dict(r) for r in rows]
 
 @router.get("/artist/search", response_model=list[ArtistShort], summary="Search artists for the log form",
             dependencies=[Depends(require_user)], responses=NOT_LOGGED_IN)

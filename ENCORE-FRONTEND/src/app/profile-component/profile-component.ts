@@ -159,15 +159,7 @@ export class ProfileComponent implements OnInit {
               : loadedLists;
           this.logs = Array.isArray(logs) ? logs : [];
 
-          if (this.me) {
-            const matchInFollowers = this.followers.find(
-              (u) => u.username === this.me!.username || u.id === this.me!.id
-            );
-            this.isFollowing =
-              typeof matchInFollowers?.is_following === 'boolean'
-                ? matchInFollowers.is_following
-                : this.followers.some((u) => u.username === this.me!.username || u.id === this.me!.id);
-          }
+          this.isFollowing = !!this.profile?.is_following;
 
           this.cdr.detectChanges();
         },
@@ -177,6 +169,16 @@ export class ProfileComponent implements OnInit {
           this.cdr.detectChanges();
         },
       });
+  }
+
+  logTitle(log: any): string {
+    if (log?.type === 'festival' && log?.name) {
+      return log.name;
+    }
+    const headliners = (log?.artists ?? [])
+      .filter((a: any) => a?.role === 'headliner')
+      .map((a: any) => a.name);
+    return headliners.length ? headliners.join(', ') : log?.name || 'Show';
   }
 
   toggleFollowProfile(): void {

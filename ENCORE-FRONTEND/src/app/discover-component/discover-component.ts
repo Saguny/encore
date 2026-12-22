@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 import { Subject, Subscription, timer } from 'rxjs';
 import { finalize, takeUntil } from 'rxjs/operators';
 import { DiscoverItem, DiscoverResponse, DiscoverService, DiscoverStatus } from '../services/discover-service';
 import { ToastService } from '../services/toast-service';
 
 @Component({
-  imports: [RouterLink],
+  imports: [RouterLink, SpinnerMiniComponent],
   selector: 'app-discover-component',
   styleUrl: './discover-component.css',
   templateUrl: './discover-component.html',
@@ -132,7 +133,11 @@ export class DiscoverComponent implements OnInit, OnDestroy {
   }
 
   becauseLabel(item: DiscoverItem): string {
-    return `Because you saw ${item.because.name}`;
+    return `Similar to ${item.because.name}`;
+  }
+
+  background(url: string | null | undefined): string | null {
+    return url ? `url("${url}")` : null;
   }
 
   artistDescription(item: DiscoverItem): string {

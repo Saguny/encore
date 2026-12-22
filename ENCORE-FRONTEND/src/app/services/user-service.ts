@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, tap } from 'rxjs/operators';
 import { GatewayService } from './gateway-service';
 
 export type UserLinks = {
@@ -27,8 +27,9 @@ export type UserProfile = {
   country: string | null;
   links: UserLinks;
   email_verified?: boolean;
+  is_following?: boolean;
   currency?: string | null;
-  decimal_separator?: 'comma' | 'dot' | string | null;
+  decimal_separator?: 'comma' | 'point' | string | null;
   time_format?: '12h' | '24h' | string | null;
 };
 
@@ -77,9 +78,33 @@ export class UserService {
   }
 
   updateMe(payload: UserProfileUpdate): Observable<UserProfile> {
-    return this.http.patch<UserProfile>(`${this.apiUrl}/api/user/me`, payload, {
-      withCredentials: true,
-    });
+    return this.http
+      .patch<UserProfile>(`${this.apiUrl}/api/user/me`, payload, {
+        withCredentials: true,
+      })
+      .pipe(tap(() => this.gateway.invalidateProfile()));
+  }
+
+  changePassword(current_password: string, new_password: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/api/user/me/password`,
+      { current_password, new_password },
+      { withCredentials: true }
+    );
+  }
+
+  requestEmailChange(new_email: string, current_password: string): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/api/user/me/email`,
+      { new_email, current_password },
+      { withCredentials: true }
+    );
+  }
+
+  confirmEmailChange(code: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiUrl}/api/user/me/email/confirm`, { code }, { withCredentials: true })
+      .pipe(tap(() => this.gateway.invalidateProfile()));
   }
 
   getUserByUsername(username: string): Observable<UserProfile> {

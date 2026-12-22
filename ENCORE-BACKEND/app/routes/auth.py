@@ -7,6 +7,7 @@ from typing import Any, Literal, Annotated
 
 from app.auth import (
     ROLE_DISABLED,
+    REQUIRE_EMAIL_VERIFY,
     create_email_code,
     create_session,
     delete_all_sessions,
@@ -160,8 +161,9 @@ async def register(body: RegisterBody, response: Response, background: Backgroun
 
             try:
                 user_id = await conn.fetchval(
-                    "INSERT INTO users (username, email, password_hash) VALUES ($1, $2, $3) RETURNING id",
-                    body.username, body.email, password_hash,
+                    "INSERT INTO users (username, email, password_hash, email_verified_at) "
+                    "VALUES ($1, $2, $3, CASE WHEN $4::bool THEN NULL ELSE NOW() END) RETURNING id",
+                    body.username, body.email, password_hash, REQUIRE_EMAIL_VERIFY,
                 )
             except UniqueViolationError:
                 raise HTTPException(409, "Username or email already taken")
@@ -177,8 +179,9 @@ async def register(body: RegisterBody, response: Response, background: Backgroun
             )
 
     await create_session(response, user_id)
-    code = await create_email_code(user_id, "verify")
-    background.add_task(send_code_mail, body.email, body.username, code, "verify")
+    if REQUIRE_EMAIL_VERIFY:
+        code = await create_email_code(user_id, "verify")
+        background.add_task(send_code_mail, body.email, body.username, code, "verify")
     return {"id": user_id, "username": body.username}
 
 @router.post("/auth/login", response_model=UserShort, summary="Log in with username or email", responses={

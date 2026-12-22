@@ -1,1 +1,63 @@
-<h1>Discover</h1>
+<div class="title">
+    <h1>Discover</h1>
+    <h2>Artists you might like, new ones every day</h2>
+</div>
+
+@if (isLoading) {
+<spinner-mini />
+} @else if (errorMessage && !items.length) {
+<fieldset>
+    <legend>Recommendations</legend>
+    <span class="empty-text">{{ errorMessage }}</span>
+</fieldset>
+} @else if (hasNoTaste) {
+<fieldset>
+    <legend>Recommendations</legend>
+    <span class="empty-text">We don't know your taste yet. <a routerLink="/log/new">Log a show</a> or encore some
+        artists and come back!</span>
+</fieldset>
+} @else if (isPending) {
+<fieldset>
+    <legend>Recommendations</legend>
+    <span class="empty-text"><spinner-mini /> Looking for artists you might like, this takes about a minute...</span>
+</fieldset>
+} @else {
+<fieldset>
+    <legend>Recommendations</legend>
+    <div class="artist-grid">
+        @for (item of items; track item.artist.id) {
+        <div class="discover-item">
+            <a class="artist-card" [routerLink]="['/artist', item.artist.id]"
+                [style.background-image]="background(item.artist.image)">
+                <span class="artist-card-meta">{{ becauseLabel(item) }}</span>
+                <span class="artist-card-name">{{ item.artist.name }}</span>
+            </a>
+            @if (artistDescription(item)) {
+            <span class="discover-description">{{ artistDescription(item) }}</span>
+            }
+            <div class="discover-actions">
+                <button type="button" [class.secondary]="!isEncored(item)" (click)="toggleEncore(item)">
+                    <span>{{ isEncored(item) ? 'Encored' : 'Encore' }}</span>
+                </button>
+                <button type="button" class="secondary" (click)="dismiss(item)">
+                    <span>Not for me</span>
+                </button>
+            </div>
+        </div>
+        } @empty {
+        <span class="empty-text">No recommendations left. Roll new ones!</span>
+        }
+    </div>
+</fieldset>
+}
+
+<div class="action-row">
+    <button type="button" (click)="refresh()" [disabled]="isRefreshing || isLoading">
+        @if (isRefreshing) {
+        <spinner-mini />
+        <span>Rolling...</span>
+        } @else {
+        <span>Roll new recommendations</span>
+        }
+    </button>
+</div>

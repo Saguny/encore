@@ -8,6 +8,7 @@ import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdow
 import { ToastService } from '../services/toast-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 import { OverlayService } from '../services/overlay-service';
+import { UploadService } from '../services/upload-service';
 
 type ArtistRole = 'headlining' | 'supporting';
 type LogTab = 'show' | 'festival';
@@ -88,6 +89,13 @@ export class LogComponent implements OnInit, OnDestroy {
   merchItems: MerchItem[] = [];
 
   isSubmitting = false;
+
+  private uploads = inject(UploadService);
+  readonly maxPhotos = 20;
+  photoUrls: string[] = [];
+  snapshotUrl: string | null = null;
+  uploadingPhotos = false;
+  uploadingSnapshot = false;
 
   readonly countries: DropdownOption[] = [
     { title: 'Germany (DE)' },
@@ -331,6 +339,73 @@ export class LogComponent implements OnInit, OnDestroy {
       .subscribe();
   }
 
+  onPhotosSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    input.value = '';
+    const room = this.maxPhotos - this.photoUrls.length;
+    if (files.length === 0 || room <= 0) return;
+    if (files.length > room) {
+      this.toast.showToast('error', `Only ${room} more image${room === 1 ? '' : 's'} allowed`);
+    }
+    const tooBig = files.find((f) => f.size > this.uploads.maxBytes);
+    if (tooBig) {
+      this.toast.showToast('error', `${tooBig.name} is bigger than 15 MB`);
+      return;
+    }
+
+    this.uploadingPhotos = true;
+    this.cdr.detectChanges();
+    forkJoin(
+      files.slice(0, room).map((file) =>
+        this.uploads.upload(file, 'photo').pipe(
+          catchError((err) => {
+            this.toast.showToast('error', `${file.name}: ${this.uploads.errorMessage(err)}`);
+            return of(null);
+          })
+        )
+      )
+    ).subscribe((urls) => {
+      this.photoUrls = [...this.photoUrls, ...urls.filter((u): u is string => !!u)];
+      this.uploadingPhotos = false;
+      this.cdr.detectChanges();
+    });
+  }
+
+  onSnapshotSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > this.uploads.maxBytes) {
+      this.toast.showToast('error', `${file.name} is bigger than 15 MB`);
+      return;
+    }
+
+    this.uploadingSnapshot = true;
+    this.cdr.detectChanges();
+    this.uploads.upload(file, 'photo').subscribe({
+      next: (url) => {
+        this.snapshotUrl = url;
+        this.uploadingSnapshot = false;
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.toast.showToast('error', this.uploads.errorMessage(err));
+        this.uploadingSnapshot = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  removePhoto(index: number): void {
+    this.photoUrls = this.photoUrls.filter((_, i) => i !== index);
+  }
+
+  removeSnapshot(): void {
+    this.snapshotUrl = null;
+  }
+
   private loadLogForEdit(logId: number): void {
     this.logs.getSpecificShow(logId).subscribe({
       next: (raw) => {
@@ -375,6 +450,8 @@ export class LogComponent implements OnInit, OnDestroy {
         this.travellingCost = entry.travel_cost ?? null;
         this.otherCosts = entry.other_cost ?? null;
         this.merchItems = Array.isArray(entry.merch) ? entry.merch.map((m) => ({ ...m })) : [];
+        this.photoUrls = Array.isArray(entry.photos) ? entry.photos.map((p) => p.url) : [];
+        this.snapshotUrl = entry.snapshot_url ?? null;
 
         this.populateArtistsFromEntry(entry);
         this.cdr.detectChanges();
@@ -715,6 +792,11 @@ export class LogComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.uploadingPhotos || this.uploadingSnapshot) {
+      this.toast.showToast('error', 'Wait until the images are uploaded');
+      return;
+    }
+
     this.isSubmitting = true;
 
     forkJoin({
@@ -757,6 +839,10 @@ export class LogComponent implements OnInit, OnDestroy {
             ...(this.travellingCost !== null ? { travel_cost: this.travellingCost } : {}),
             ...(this.otherCosts !== null ? { other_cost: this.otherCosts } : {}),
             ...(merch.length > 0 ? { merch } : {}),
+            ...(this.isEditMode || this.photoUrls.length > 0
+              ? { photos: this.photoUrls.map((url) => ({ url })) }
+              : {}),
+            ...(this.isEditMode || this.snapshotUrl ? { snapshot_url: this.snapshotUrl } : {}),
           };
 
           return this.isEditMode && this.editLogId !== null
@@ -799,6 +885,7 @@ export class LogComponent implements OnInit, OnDestroy {
 
           this.toast.showToast('error', message);
           console.error('Failed to save log:', err?.status, err?.error ?? err);
+          this.cdr.detectChanges();
         },
       });
   }

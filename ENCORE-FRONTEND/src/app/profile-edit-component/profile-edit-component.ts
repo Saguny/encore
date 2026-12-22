@@ -1,13 +1,16 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserProfileUpdate, UserService } from '../services/user-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { UploadKind, UploadService } from '../services/upload-service';
+import { ToastService } from '../services/toast-service';
 
 @Component({
   selector: 'app-profile-edit',
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, SpinnerMiniComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, SpinnerMiniComponent],
+  styleUrl: './profile-edit-component.css',
   templateUrl: './profile-edit-component.html',
 })
 export class ProfileEditComponent implements OnInit {
@@ -15,6 +18,8 @@ export class ProfileEditComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private userService = inject(UserService);
   private router = inject(Router);
+  private uploads = inject(UploadService);
+  private toast = inject(ToastService);
 
   routeUsername = signal('');
   loading = signal(true);
@@ -22,9 +27,24 @@ export class ProfileEditComponent implements OnInit {
   errorMsg = signal<string | null>(null);
   successMsg = signal<string | null>(null);
 
+  uploading = signal<UploadKind | null>(null);
+  avatarPreview = signal('');
+  bannerPreview = signal('');
+
+  currentEmail = signal('');
+  emailStep = signal<'request' | 'confirm'>('request');
+  emailBusy = signal(false);
+  newEmail = '';
+  emailPassword = '';
+  emailCode = '';
+
+  passwordBusy = signal(false);
+  currentPassword = '';
+  newPassword = '';
+  newPasswordRepeat = '';
+
   form = this.fb.group({
     username: [''],
-    email: [''],
     avatar_url: [''],
     banner_url: [''],
     background_color: [''],
@@ -52,7 +72,6 @@ export class ProfileEditComponent implements OnInit {
       next: (user) => {
         this.form.patchValue({
           username: user.username ?? '',
-          email: user.email ?? '',
           avatar_url: user.avatar_url ?? '',
           banner_url: user.banner_url ?? '',
           background_color: user.background_color ?? '',
@@ -72,6 +91,9 @@ export class ProfileEditComponent implements OnInit {
             albumOfTheYear: user.links?.albumOfTheYear ?? '',
           },
         });
+        this.currentEmail.set(user.email ?? '');
+        this.avatarPreview.set(user.avatar_url ?? '');
+        this.bannerPreview.set(user.banner_url ?? '');
         this.loading.set(false);
       },
       error: () => {
@@ -79,6 +101,136 @@ export class ProfileEditComponent implements OnInit {
         this.loading.set(false);
       },
     });
+  }
+
+  onImageSelected(event: Event, kind: 'avatar' | 'banner'): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (file.size > this.uploads.maxBytes) {
+      this.toast.showToast('error', 'Bild ist größer als 15 MB');
+      return;
+    }
+
+    this.uploading.set(kind);
+    this.uploads.upload(file, kind).subscribe({
+      next: (url) => {
+        if (kind === 'avatar') {
+          this.form.patchValue({ avatar_url: url });
+          this.avatarPreview.set(url);
+        } else {
+          this.form.patchValue({ banner_url: url });
+          this.bannerPreview.set(url);
+        }
+        this.uploading.set(null);
+        this.toast.showToast('success', 'Bild hochgeladen, jetzt noch speichern');
+      },
+      error: (err) => {
+        this.uploading.set(null);
+        this.toast.showToast('error', this.uploads.errorMessage(err));
+      },
+    });
+  }
+
+  onImageUrlInput(kind: 'avatar' | 'banner'): void {
+    const raw = this.form.getRawValue();
+    if (kind === 'avatar') {
+      this.avatarPreview.set(raw.avatar_url ?? '');
+    } else {
+      this.bannerPreview.set(raw.banner_url ?? '');
+    }
+  }
+
+  requestEmailChange(): void {
+    if (this.emailBusy()) return;
+    if (!this.newEmail.trim() || !this.emailPassword) {
+      this.toast.showToast('error', 'Neue E-Mail und Passwort eingeben');
+      return;
+    }
+
+    this.emailBusy.set(true);
+    this.userService.requestEmailChange(this.newEmail.trim(), this.emailPassword).subscribe({
+      next: () => {
+        this.emailBusy.set(false);
+        this.emailPassword = '';
+        this.emailStep.set('confirm');
+        this.toast.showToast('success', `Code an ${this.newEmail.trim()} geschickt`);
+      },
+      error: (err) => {
+        this.emailBusy.set(false);
+        this.toast.showToast('error', this.errorDetail(err, 'E-Mail konnte nicht geändert werden'));
+      },
+    });
+  }
+
+  confirmEmailChange(): void {
+    if (this.emailBusy()) return;
+    const code = this.emailCode.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) {
+      this.toast.showToast('error', 'Der Code hat 6 Ziffern');
+      return;
+    }
+
+    this.emailBusy.set(true);
+    this.userService.confirmEmailChange(code).subscribe({
+      next: () => {
+        this.emailBusy.set(false);
+        this.currentEmail.set(this.newEmail.trim());
+        this.cancelEmailChange();
+        this.toast.showToast('success', 'E-Mail geändert');
+      },
+      error: (err) => {
+        this.emailBusy.set(false);
+        this.toast.showToast('error', this.errorDetail(err, 'Code ist falsch oder abgelaufen'));
+      },
+    });
+  }
+
+  cancelEmailChange(): void {
+    this.emailStep.set('request');
+    this.newEmail = '';
+    this.emailPassword = '';
+    this.emailCode = '';
+  }
+
+  changePassword(): void {
+    if (this.passwordBusy()) return;
+    if (!this.currentPassword || !this.newPassword) {
+      this.toast.showToast('error', 'Aktuelles und neues Passwort eingeben');
+      return;
+    }
+    if (this.newPassword.length < 8) {
+      this.toast.showToast('error', 'Das neue Passwort braucht mindestens 8 Zeichen');
+      return;
+    }
+    if (this.newPassword !== this.newPasswordRepeat) {
+      this.toast.showToast('error', 'Die neuen Passwörter stimmen nicht überein');
+      return;
+    }
+
+    this.passwordBusy.set(true);
+    this.userService.changePassword(this.currentPassword, this.newPassword).subscribe({
+      next: () => {
+        this.passwordBusy.set(false);
+        this.currentPassword = '';
+        this.newPassword = '';
+        this.newPasswordRepeat = '';
+        this.toast.showToast('success', 'Passwort geändert, andere Geräte wurden abgemeldet');
+      },
+      error: (err) => {
+        this.passwordBusy.set(false);
+        this.toast.showToast('error', this.errorDetail(err, 'Passwort konnte nicht geändert werden'));
+      },
+    });
+  }
+
+  private errorDetail(err: any, fallback: string): string {
+    const detail = err?.error?.detail;
+    if (err?.status === 403) return 'Aktuelles Passwort ist falsch';
+    if (typeof detail === 'string') return detail;
+    if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
+    return fallback;
   }
 
   onSubmit(): void {
@@ -90,7 +242,6 @@ export class ProfileEditComponent implements OnInit {
     const raw = this.form.getRawValue();
     const payload: UserProfileUpdate = {
       username: raw.username || undefined,
-      email: raw.email || undefined,
       avatar_url: raw.avatar_url || null,
       banner_url: raw.banner_url || null,
       background_color: raw.background_color || null,

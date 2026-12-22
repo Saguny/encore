@@ -2,7 +2,7 @@ import { Service, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, shareReplay, tap } from 'rxjs';
 import { CustomizationService } from './customization-service';
 import { SettingsService, CurrencyCode, DecimalSeparator, TimeFormat } from './settings-service';
 import { OverlayService } from './overlay-service';
@@ -63,6 +63,10 @@ export class GatewayService {
   isLoggedIn = signal<boolean>(false);
   username = signal<string>('');
 
+  private profileRequest: Observable<any> | null = null;
+  private profileRequestAt = 0;
+  private readonly profileCacheMs = 5000;
+
   constructor() {
     this.customization.registerBackendSync((patch) => {
       if (this.isLoggedIn()) {
@@ -100,6 +104,9 @@ export class GatewayService {
         if (profile) {
           this.loadTheme();
           this.settings.applyBackendSettings(profile, false);
+          if (profile.email_verified === false) {
+            this.overlay.showOverlay('verify');
+          }
         } else {
           this.handleInvalidSession(hadLocalSession);
         }
@@ -126,6 +133,7 @@ export class GatewayService {
 
     return this.http.post<any>(`${this.apiUrl}/api/auth/login`, body, { withCredentials: true }).pipe(
       tap(() => {
+        this.invalidateProfile();
         this.isLoggedIn.set(true);
         if (isPlatformBrowser(this.platformId)) {
           localStorage.setItem('loggedIn', '1');
@@ -217,7 +225,34 @@ export class GatewayService {
       invite_code,
     };
 
-    return this.http.post<any>(`${this.apiUrl}/api/auth/register`, body, { withCredentials: true });
+    return this.http.post<any>(`${this.apiUrl}/api/auth/register`, body, { withCredentials: true }).pipe(
+      tap(() => {
+        this.invalidateProfile();
+        this.isLoggedIn.set(true);
+        if (isPlatformBrowser(this.platformId)) {
+          localStorage.setItem('loggedIn', '1');
+        }
+        this.loadProfile();
+      })
+    );
+  }
+
+  verifyEmail(code: string): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiUrl}/api/auth/verify-email`, { code }, { withCredentials: true })
+      .pipe(tap(() => this.invalidateProfile()));
+  }
+
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/api/auth/forgot-password`, { email });
+  }
+
+  resetPassword(email: string, code: string, new_password: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/api/auth/reset-password`, { email, code, new_password });
+  }
+
+  resendVerifyCode(): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/api/auth/verify-email/resend`, {}, { withCredentials: true });
   }
 
   logout() {
@@ -233,6 +268,7 @@ export class GatewayService {
   }
 
   cleanupLocalState(navigateHome = true): void {
+    this.invalidateProfile();
     this.isLoggedIn.set(false);
     this.username.set('');
     if (isPlatformBrowser(this.platformId)) {
@@ -250,11 +286,25 @@ export class GatewayService {
   }
 
   getProfile(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/api/user/me`, { withCredentials: true });
+    const now = Date.now();
+    if (!this.profileRequest || now - this.profileRequestAt > this.profileCacheMs) {
+      this.profileRequestAt = now;
+      this.profileRequest = this.http.get<any>(`${this.apiUrl}/api/user/me`, { withCredentials: true }).pipe(
+        tap({ error: () => this.invalidateProfile() }),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
+    }
+    return this.profileRequest;
+  }
+
+  invalidateProfile(): void {
+    this.profileRequest = null;
   }
 
   editProfile(payload: UserUpdate): Observable<any> {
-    return this.http.patch<any>(`${this.apiUrl}/api/user/me`, payload, { withCredentials: true });
+    return this.http
+      .patch<any>(`${this.apiUrl}/api/user/me`, payload, { withCredentials: true })
+      .pipe(tap(() => this.invalidateProfile()));
   }
 
   getCurrency(): Observable<any> {

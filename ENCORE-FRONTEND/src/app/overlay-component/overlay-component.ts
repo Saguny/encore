@@ -64,11 +64,26 @@ export class OverlayComponent implements OnInit {
   inviteLoading: boolean = false;
   inviteError: string | null = null;
 
+  verifyCodeInput: string = '';
+  verifyEmailAddress: string = '';
+  verifyLoading: boolean = false;
+  resendLoading: boolean = false;
+
+  resetStep: 'email' | 'code' = 'email';
+  resetEmail: string = '';
+  resetCode: string = '';
+  resetPasswordInput: string = '';
+  resetPasswordRepeat: string = '';
+  resetLoading: boolean = false;
+
   ngOnInit() {
     this.overlay.overlay$.subscribe(state => {
       this.overlayState = state;
       if (state.show && state.type === 'invite') {
         this.loadInviteCode();
+      }
+      if (state.show && state.type === 'verify' && !this.verifyEmailAddress) {
+        this.loadVerifyEmailAddress();
       }
       this.updateBodyScrollLock();
       this.cdr.markForCheck();
@@ -221,6 +236,21 @@ export class OverlayComponent implements OnInit {
       return;
     }
 
+    if (this.overlayState.type === 'reset') {
+      this.resetCode = '';
+      this.resetPasswordInput = '';
+      this.resetPasswordRepeat = '';
+      this.overlay.hideOverlay();
+      return;
+    }
+
+    if (this.overlayState.type === 'verify') {
+      this.verifyCodeInput = '';
+      this.verifyEmailAddress = '';
+      this.overlay.hideOverlay();
+      return;
+    }
+
     if (this.overlayState.type === 'invite') {
       this.generatedInviteCode = '';
       this.inviteError = null;
@@ -320,6 +350,10 @@ export class OverlayComponent implements OnInit {
         this.gateway.getProfile().subscribe({
           next: (profile) => {
             this.toast.showToast("success", `Welcome back, ${profile.username}!`);
+            if (profile.email_verified === false) {
+              this.verifyEmailAddress = profile.email;
+              this.overlay.showOverlay('verify');
+            }
           }
         });
 
@@ -339,19 +373,154 @@ export class OverlayComponent implements OnInit {
 
     this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
       next: () => {
-        this.toast.showToast("success", "Successfully created an account");
-        this.gateway.isLoggedIn.set(true);
-        this.gateway.loadProfile();
-        this.close();
+        const email = this.emailInput;
+        this.clearForm();
+        this.gateway.getProfile().subscribe({
+          next: (profile) => {
+            if (profile?.email_verified === false) {
+              this.toast.showToast("success", "Account created, we sent you a code via email");
+              this.verifyEmailAddress = email;
+              this.overlay.showOverlay('verify');
+            } else {
+              this.toast.showToast("success", `Welcome to ENCORE, ${profile?.username ?? ''}!`);
+              this.overlay.hideOverlay();
+            }
+          },
+          error: () => this.overlay.hideOverlay(),
+        });
       },
-      error: () => {
-        this.toast.showToast("error", "Registration failed");
+      error: (err) => {
+        const detail = err?.error?.detail;
+        const message = typeof detail === 'string'
+          ? detail
+          : Array.isArray(detail) && detail[0]?.msg
+            ? `${detail[0].loc?.at(-1) ?? 'input'}: ${detail[0].msg}`
+            : 'Registration failed';
+        this.toast.showToast("error", message);
       }
     });
   }
 
+  loadVerifyEmailAddress(): void {
+    this.gateway.getProfile().subscribe({
+      next: (profile) => {
+        this.verifyEmailAddress = profile?.email ?? '';
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  verify(): void {
+    const code = this.verifyCodeInput.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) {
+      this.toast.showToast("error", "The code has 6 digits");
+      return;
+    }
+
+    this.verifyLoading = true;
+    this.cdr.markForCheck();
+    this.gateway.verifyEmail(code).subscribe({
+      next: () => {
+        this.verifyLoading = false;
+        this.toast.showToast("success", "Email verified, have fun!");
+        this.close();
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.verifyLoading = false;
+        this.toast.showToast("error", "This code is wrong or expired");
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  resendCode(): void {
+    this.resendLoading = true;
+    this.cdr.markForCheck();
+    this.gateway.resendVerifyCode().subscribe({
+      next: () => {
+        this.resendLoading = false;
+        this.verifyCodeInput = '';
+        this.toast.showToast("success", "Sent you a new code");
+        this.cdr.markForCheck();
+      },
+      error: (err) => {
+        this.resendLoading = false;
+        const message = err?.status === 429 ? "Too many codes, try again in an hour" : "Could not send a new code";
+        this.toast.showToast("error", message);
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
   resetPassword() {
-    this.toast.showToast("info", "this does not work yet");
+    this.resetStep = 'email';
+    this.resetEmail = this.usernameInput.includes('@') ? this.usernameInput.trim() : '';
+    this.resetCode = '';
+    this.resetPasswordInput = '';
+    this.resetPasswordRepeat = '';
+    this.overlay.showOverlay('reset');
+  }
+
+  sendResetCode(): void {
+    const email = this.resetEmail.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+      this.toast.showToast("error", "Enter the email of your account");
+      return;
+    }
+
+    this.resetLoading = true;
+    this.cdr.markForCheck();
+    this.gateway.forgotPassword(email).subscribe({
+      next: () => {
+        this.resetLoading = false;
+        this.resetStep = 'code';
+        this.toast.showToast("success", `If there is an account for ${email}, we sent a code`);
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.resetLoading = false;
+        this.toast.showToast("error", "Could not send a code");
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  confirmReset(): void {
+    const code = this.resetCode.replace(/\s/g, '');
+    if (!/^\d{6}$/.test(code)) {
+      this.toast.showToast("error", "The code has 6 digits");
+      return;
+    }
+    if (this.resetPasswordInput.length < 8) {
+      this.toast.showToast("error", "The new password needs at least 8 characters");
+      return;
+    }
+    if (this.resetPasswordInput !== this.resetPasswordRepeat) {
+      this.toast.showToast("error", "Passwords do not match");
+      return;
+    }
+
+    this.resetLoading = true;
+    this.cdr.markForCheck();
+    this.gateway.resetPassword(this.resetEmail.trim(), code, this.resetPasswordInput).subscribe({
+      next: () => {
+        this.resetLoading = false;
+        this.toast.showToast("success", "Password changed, you can log in now");
+        this.usernameInput = this.resetEmail.trim();
+        this.resetCode = '';
+        this.resetPasswordInput = '';
+        this.resetPasswordRepeat = '';
+        this.activeTabGateway = 'login';
+        this.overlay.showOverlay('gateway');
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.resetLoading = false;
+        this.toast.showToast("error", "This code is wrong or expired");
+        this.cdr.markForCheck();
+      },
+    });
   }
 
   clearForm() {
@@ -488,6 +657,16 @@ export class OverlayComponent implements OnInit {
     } else if (this.overlayState.show && this.overlayState.type === 'gateway' && this.activeTabGateway === 'register') {
       event.preventDefault();
       this.register();
+    } else if (this.overlayState.show && this.overlayState.type === 'verify') {
+      event.preventDefault();
+      this.verify();
+    } else if (this.overlayState.show && this.overlayState.type === 'reset') {
+      event.preventDefault();
+      if (this.resetStep === 'email') {
+        this.sendResetCode();
+      } else {
+        this.confirmReset();
+      }
     }
   }
 }

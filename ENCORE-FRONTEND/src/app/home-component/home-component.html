@@ -1,73 +1,81 @@
 @if (gateway.isLoggedIn()) {
 <h1>Welcome back, {{ gateway.username() }}!</h1>
 <fieldset>
-    <legend>Recent activities from friends</legend>
+    <legend>Your upcoming shows</legend>
+    @if (myShows() === null) {
+    <spinner-mini />
+    } @else {
     <div class="artist-grid">
-        <a class="artist-card" routerLink="/log/1">
-            <span class="artist-card-name">New Log</span>
+        @for (log of myShows(); track log.id) {
+        <a class="artist-card" [routerLink]="['/log', log.id]" [style.background-image]="background(logImage(log))">
+            <span class="artist-card-meta">{{ countdown(log.date_start) }}</span>
+            <span class="artist-card-name">{{ logTitle(log) }}</span>
         </a>
-        <a class="artist-card" routerLink="/log/2">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/3">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/4">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/5">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/6">
-            <span class="artist-card-name">New List</span>
-        </a>
+        } @empty {
+        <span class="empty-text">No upcoming shows yet. <a routerLink="/log/new">Log your next one!</a></span>
+        }
     </div>
+    }
+</fieldset>
+<fieldset>
+    <legend>Recent activities from friends</legend>
+    @if (feed() === null) {
+    <spinner-mini />
+    } @else {
+    <div class="artist-grid">
+        @for (item of feed(); track $index) {
+        @if (item.kind === 'log' && item.log) {
+        <a class="artist-card" [routerLink]="['/log', item.log.id]"
+            [style.background-image]="background(logImage(item.log))">
+            <span class="artist-card-meta">&#64;{{ item.log.user.username }} logged</span>
+            <span class="artist-card-name">{{ logTitle(item.log) }}</span>
+        </a>
+        } @else if (item.kind === 'list' && item.list) {
+        <a class="artist-card" [routerLink]="['/list', item.list.id]"
+            [style.background-image]="background(item.list.preview[0])">
+            <span class="artist-card-meta">&#64;{{ item.list.user.username }} made a list</span>
+            <span class="artist-card-name">{{ item.list.title }}</span>
+        </a>
+        }
+        } @empty {
+        <span class="empty-text">Nothing here yet. Follow some people to see what they are up to!</span>
+        }
+    </div>
+    }
 </fieldset>
 <fieldset>
     <legend>Upcoming shows from friends</legend>
+    @if (friendShows() === null) {
+    <spinner-mini />
+    } @else {
     <div class="artist-grid">
-        <a class="artist-card" routerLink="/log/1">
-            <span class="artist-card-name">New Log</span>
+        @for (log of friendShows(); track log.id) {
+        <a class="artist-card" [routerLink]="['/log', log.id]" [style.background-image]="background(logImage(log))">
+            <span class="artist-card-meta">&#64;{{ log.user.username }} · {{ formatDate(log.date_start) }}</span>
+            <span class="artist-card-name">{{ logTitle(log) }}</span>
         </a>
-        <a class="artist-card" routerLink="/log/2">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/3">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/4">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/5">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/6">
-            <span class="artist-card-name">New List</span>
-        </a>
+        } @empty {
+        <span class="empty-text">None of your friends have upcoming shows.</span>
+        }
     </div>
+    }
 </fieldset>
 <fieldset>
     <legend>Popular artists this week</legend>
+    @if (popularArtists() === null) {
+    <spinner-mini />
+    } @else {
     <div class="artist-grid">
-        <a class="artist-card" routerLink="/log/1">
-            <span class="artist-card-name">New Log</span>
+        @for (artist of popularArtists(); track artist.id) {
+        <a class="artist-card" [routerLink]="['/artist', artist.id]" [style.background-image]="background(artist.image)">
+            <span class="artist-card-meta">{{ artist.recent_count || artist.total_count }} {{ (artist.recent_count || artist.total_count) === 1 ? 'log' : 'logs' }}</span>
+            <span class="artist-card-name">{{ artist.name }}</span>
         </a>
-        <a class="artist-card" routerLink="/log/2">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/3">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/4">
-            <span class="artist-card-name">New List</span>
-        </a>
-        <a class="artist-card" routerLink="/log/5">
-            <span class="artist-card-name">New Log</span>
-        </a>
-        <a class="artist-card" routerLink="/log/6">
-            <span class="artist-card-name">New List</span>
-        </a>
+        } @empty {
+        <span class="empty-text">No artists logged yet.</span>
+        }
     </div>
+    }
 </fieldset>
 } @else {
 <h1>Welcome to Encore!</h1>

@@ -20,6 +20,7 @@ SESSION_DAYS = 30
 CODE_MINUTES = 15
 CODE_MAILS_PER_HOUR = 3
 CODE_MAX_ATTEMPTS = 5
+REQUIRE_EMAIL_VERIFY = os.environ.get("REQUIRE_EMAIL_VERIFY", "true").lower() == "true"
 
 _cookie_scheme = APIKeyCookie(name=SESSION_COOKIE, auto_error=False)
 
@@ -149,7 +150,10 @@ async def require_login(request: Request, _cookie: str | None = Depends(_cookie_
     )
     if user is None:
         raise HTTPException(401, "Not logged in")
-    return dict(user)
+    user = dict(user)
+    if not REQUIRE_EMAIL_VERIFY:
+        user["email_verified"] = True
+    return user
 
 async def require_user(user: dict = Depends(require_login)) -> dict:
     if not user["email_verified"]:

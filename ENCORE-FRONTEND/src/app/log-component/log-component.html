@@ -162,9 +162,34 @@
 </div>
 <h2>Media</h2>
 <div class="element-row">
-    <label>Images:<input type="file" multiple></label>
-    <label>Snapshot:<input type="file"></label>
+    <label>Images:<input type="file" accept="image/jpeg,image/png,image/webp" multiple
+            [disabled]="uploadingPhotos || photoUrls.length >= maxPhotos" (change)="onPhotosSelected($event)"></label>
+    <label>Snapshot:<input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="uploadingSnapshot"
+            (change)="onSnapshotSelected($event)"></label>
+    @if (uploadingPhotos || uploadingSnapshot) {
+    <spinner-mini />
+    }
 </div>
+@if (snapshotUrl) {
+<fieldset>
+    <legend>Snapshot</legend>
+    <div class="capsule media-capsule">
+        <img class="media-thumb" [src]="snapshotUrl" alt="Snapshot" />
+        <button type="button" class="secondary" (click)="removeSnapshot()"><span>Remove</span></button>
+    </div>
+</fieldset>
+}
+@if (photoUrls.length > 0) {
+<fieldset>
+    <legend>Images ({{ photoUrls.length }}/{{ maxPhotos }})</legend>
+    @for (url of photoUrls; track url; let i = $index) {
+    <div class="capsule media-capsule">
+        <img class="media-thumb" [src]="url" alt="Photo" />
+        <button type="button" class="secondary" (click)="removePhoto(i)"><span>Remove</span></button>
+    </div>
+    }
+</fieldset>
+}
 }
 <br>
 <div class="action-row">
@@ -323,9 +348,34 @@
 </div>
 <h2>Media</h2>
 <div class="element-row">
-    <label>Images:<input type="file" multiple></label>
-    <label>Snapshot:<input type="file"></label>
+    <label>Images:<input type="file" accept="image/jpeg,image/png,image/webp" multiple
+            [disabled]="uploadingPhotos || photoUrls.length >= maxPhotos" (change)="onPhotosSelected($event)"></label>
+    <label>Snapshot:<input type="file" accept="image/jpeg,image/png,image/webp" [disabled]="uploadingSnapshot"
+            (change)="onSnapshotSelected($event)"></label>
+    @if (uploadingPhotos || uploadingSnapshot) {
+    <spinner-mini />
+    }
 </div>
+@if (snapshotUrl) {
+<fieldset>
+    <legend>Snapshot</legend>
+    <div class="capsule media-capsule">
+        <img class="media-thumb" [src]="snapshotUrl" alt="Snapshot" />
+        <button type="button" class="secondary" (click)="removeSnapshot()"><span>Remove</span></button>
+    </div>
+</fieldset>
+}
+@if (photoUrls.length > 0) {
+<fieldset>
+    <legend>Images ({{ photoUrls.length }}/{{ maxPhotos }})</legend>
+    @for (url of photoUrls; track url; let i = $index) {
+    <div class="capsule media-capsule">
+        <img class="media-thumb" [src]="url" alt="Photo" />
+        <button type="button" class="secondary" (click)="removePhoto(i)"><span>Remove</span></button>
+    </div>
+    }
+</fieldset>
+}
 }
 <br>
 <div class="action-row">

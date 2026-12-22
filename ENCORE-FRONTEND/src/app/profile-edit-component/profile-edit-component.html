@@ -21,11 +21,6 @@
   </div>
 
   <div>
-    <label for="email">E-Mail</label>
-    <input id="email" type="email" formControlName="email" />
-  </div>
-
-  <div>
     <label for="bio">Bio</label>
     <textarea id="bio" formControlName="bio"></textarea>
   </div>
@@ -36,13 +31,31 @@
   </div>
 
   <div>
-    <label for="avatar_url">Avatar URL</label>
-    <input id="avatar_url" type="text" formControlName="avatar_url" />
+    <label for="avatar_file">Avatar</label>
+    @if (avatarPreview()) {
+    <img class="image-preview avatar-preview" [src]="avatarPreview()" alt="Avatar" />
+    }
+    <input id="avatar_file" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="uploading() !== null"
+      (change)="onImageSelected($event, 'avatar')" />
+    @if (uploading() === 'avatar') {
+    <spinner-mini />
+    }
+    <input id="avatar_url" type="text" formControlName="avatar_url" placeholder="oder Bild-URL einfügen"
+      (input)="onImageUrlInput('avatar')" />
   </div>
 
   <div>
-    <label for="banner_url">Banner URL</label>
-    <input id="banner_url" type="text" formControlName="banner_url" />
+    <label for="banner_file">Banner</label>
+    @if (bannerPreview()) {
+    <img class="image-preview banner-preview" [src]="bannerPreview()" alt="Banner" />
+    }
+    <input id="banner_file" type="file" accept="image/jpeg,image/png,image/webp" [disabled]="uploading() !== null"
+      (change)="onImageSelected($event, 'banner')" />
+    @if (uploading() === 'banner') {
+    <spinner-mini />
+    }
+    <input id="banner_url" type="text" formControlName="banner_url" placeholder="oder Bild-URL einfügen"
+      (input)="onImageUrlInput('banner')" />
   </div>
 
   <div>
@@ -116,7 +129,7 @@
   </fieldset>
 
   <button type="submit" [disabled]="saving()">
-    @if (true) {
+    @if (saving()) {
     <spinner-mini />
     <span>Speichere...</span>
     } @else {
@@ -124,4 +137,70 @@
     }
   </button>
 </form>
+
+<h2>Account</h2>
+<fieldset>
+  <legend>E-Mail ändern</legend>
+  <p>Aktuelle E-Mail: {{ currentEmail() }}</p>
+  @if (emailStep() === 'request') {
+  <div>
+    <label for="new_email">Neue E-Mail</label>
+    <input id="new_email" type="email" [(ngModel)]="newEmail" />
+  </div>
+  <div>
+    <label for="email_password">Aktuelles Passwort</label>
+    <input id="email_password" type="password" [(ngModel)]="emailPassword" />
+  </div>
+  <button type="button" (click)="requestEmailChange()" [disabled]="emailBusy()">
+    @if (emailBusy()) {
+    <spinner-mini />
+    <span>Sende Code...</span>
+    } @else {
+    <span>Code senden</span>
+    }
+  </button>
+  } @else {
+  <p>Wir haben einen Code an {{ newEmail }} geschickt.</p>
+  <div>
+    <label for="email_code">Code</label>
+    <input id="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+      [(ngModel)]="emailCode" />
+  </div>
+  <div class="element-row">
+    <button type="button" class="secondary" (click)="cancelEmailChange()"><span>Abbrechen</span></button>
+    <button type="button" (click)="confirmEmailChange()" [disabled]="emailBusy()">
+      @if (emailBusy()) {
+      <spinner-mini />
+      <span>Prüfe...</span>
+      } @else {
+      <span>Bestätigen</span>
+      }
+    </button>
+  </div>
+  }
+</fieldset>
+
+<fieldset>
+  <legend>Passwort ändern</legend>
+  <div>
+    <label for="current_password">Aktuelles Passwort</label>
+    <input id="current_password" type="password" [(ngModel)]="currentPassword" />
+  </div>
+  <div>
+    <label for="new_password">Neues Passwort</label>
+    <input id="new_password" type="password" [(ngModel)]="newPassword" />
+  </div>
+  <div>
+    <label for="new_password_repeat">Neues Passwort wiederholen</label>
+    <input id="new_password_repeat" type="password" [(ngModel)]="newPasswordRepeat" />
+  </div>
+  <button type="button" (click)="changePassword()" [disabled]="passwordBusy()">
+    @if (passwordBusy()) {
+    <spinner-mini />
+    <span>Ändere...</span>
+    } @else {
+    <span>Passwort ändern</span>
+    }
+  </button>
+</fieldset>
 }

@@ -349,6 +349,78 @@
             </div>
         </div>
     </div>
+    } @else if (overlayState.type === "reset") {
+    <div id="reset-overlay" class="overlay">
+        <h1>Reset your password!</h1>
+        @if (resetStep === 'email') {
+        <p>Enter your email and we send you a code.</p>
+        <div class="element-row">
+            <label class="form-row"><span>Email:</span><input type="email" [(ngModel)]="resetEmail"></label>
+        </div>
+        <div class="action-row">
+            <button class="secondary" (click)="close()"><span>Close</span></button>
+            <button (click)="sendResetCode()" [disabled]="resetLoading">
+                @if (resetLoading) {
+                <spinner-mini />
+                <span>Sending...</span>
+                } @else {
+                <span>Send code</span>
+                }
+            </button>
+        </div>
+        } @else {
+        <p>We sent a code to {{ resetEmail }}.</p>
+        <div class="element-row">
+            <label class="form-row"><span>Code:</span><input type="text" inputmode="numeric"
+                    autocomplete="one-time-code" maxlength="6" [(ngModel)]="resetCode"></label>
+            <label class="form-row"><span>New Password:</span><input type="password"
+                    [(ngModel)]="resetPasswordInput"></label>
+            <label class="form-row"><span>Repeat Password:</span><input type="password"
+                    [(ngModel)]="resetPasswordRepeat"></label>
+        </div>
+        <div class="action-row">
+            <button class="secondary" (click)="resetStep = 'email'"><span>Back</span></button>
+            <button (click)="confirmReset()" [disabled]="resetLoading">
+                @if (resetLoading) {
+                <spinner-mini />
+                <span>Saving...</span>
+                } @else {
+                <span>Set password</span>
+                }
+            </button>
+        </div>
+        }
+    </div>
+    } @else if (overlayState.type === "verify") {
+    <div id="verify-overlay" class="overlay">
+        <h1>Verify your email!</h1>
+        <p>We sent a code to {{ verifyEmailAddress || 'your email' }}.</p>
+        <div class="element-row">
+            <label class="form-row"><span>Code:</span><input type="text" inputmode="numeric"
+                    autocomplete="one-time-code" maxlength="6" [(ngModel)]="verifyCodeInput"></label>
+        </div>
+        <div class="action-row">
+            <button class="secondary" (click)="close()"><span>Later</span></button>
+            <div class="element-row">
+                <button class="secondary" (click)="resendCode()" [disabled]="resendLoading">
+                    @if (resendLoading) {
+                    <spinner-mini />
+                    <span>Sending...</span>
+                    } @else {
+                    <span>Resend code</span>
+                    }
+                </button>
+                <button (click)="verify()" [disabled]="verifyLoading">
+                    @if (verifyLoading) {
+                    <spinner-mini />
+                    <span>Verifying...</span>
+                    } @else {
+                    <span>Verify</span>
+                    }
+                </button>
+            </div>
+        </div>
+    </div>
     } @else if (overlayState.type === "error") {
     <div id="error-overlay" class="overlay">
         <h1>Error</h1>

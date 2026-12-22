@@ -40,7 +40,7 @@ export type Show = {
   travel_cost?: number;
   other_cost?: number;
   merch?: MerchItem[];
-  snapshot_url?: string;
+  snapshot_url?: string | null;
   photos?: Photo[];
   type: 'show' | 'festival';
   name: string;

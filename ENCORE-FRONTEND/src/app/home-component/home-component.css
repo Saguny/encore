@@ -1,9 +1,12 @@
+fieldset {
+    padding: 1em;
+}
+
 .artist-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5em;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1em;
     width: 100%;
-    padding: 0.5em;
 }
 
 .artist-card {
@@ -12,9 +15,7 @@
     flex-direction: column;
     justify-content: flex-end;
     align-items: flex-start;
-    flex: 0 0 9rem;
-    width: 9rem;
-    height: 12rem;
+    aspect-ratio: 3 / 4;
     padding: 0.5em;
     border: var(--border);
     background-color: var(--muted-color);
@@ -38,6 +39,7 @@
 .artist-card:hover .artist-card-name,
 .artist-card:focus .artist-card-name {
     background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
 }
 
 .artist-card-name {
@@ -46,6 +48,53 @@
     max-width: 100%;
     font-size: 1em;
     background-color: var(--accent-color);
+    padding: 0;
+    border: 0.5em solid var(--accent-color);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+.artist-card-meta {
+    position: relative;
+    display: block;
+    max-width: 100%;
+    font-size: 0.75em;
+    background-color: var(--background-color);
+    color: var(--accent-color);
+    padding: 0.25em 0.5em;
+    margin-bottom: 0.25em;
+}
+
+.empty-text {
+    grid-column: 1 / -1;
+    color: var(--secondary-color);
     padding: 0.5em;
-    transition: background-color 0.3s ease;
+}
+
+@media (max-width: 700px) {
+    fieldset {
+        padding: 0.5em;
+    }
+
+    .artist-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5em;
+    }
+
+    .artist-card {
+        padding: 0.25em;
+    }
+
+    .artist-card-name {
+        font-size: 0.8em;
+        border-width: 0.35em;
+        -webkit-line-clamp: 2;
+    }
+
+    .artist-card-meta {
+        font-size: 0.6em;
+    }
 }

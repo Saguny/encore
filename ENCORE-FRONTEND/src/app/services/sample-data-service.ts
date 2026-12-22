@@ -19,7 +19,7 @@ export type SampleArtist = {
 })
 export class SampleDataService {
   /** Auf false setzen, um Sample-Daten komplett zu deaktivieren */
-  enabled = true;
+  enabled = false;
 
   readonly artists: SampleArtist[] = [
     {

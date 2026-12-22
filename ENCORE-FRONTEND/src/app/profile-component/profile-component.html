@@ -110,7 +110,7 @@
   <legend>Logs ({{ logs.length }})</legend>
   @for (log of logs; track log.id) {
   <div class="capsule">
-    <a [routerLink]="['/log', log.id]">{{ log.name }}</a>
+    <a [routerLink]="['/log', log.id]">{{ logTitle(log) }}</a>
     <span>({{ log.type }} — {{ log.date_start }}, {{ log.city }}, {{ log.country }})</span>
     @if (log.venue) {
     <span>@ {{ log.venue }}</span>

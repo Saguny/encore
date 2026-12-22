@@ -1,0 +1,17 @@
+.image-preview {
+    display: block;
+    object-fit: cover;
+    border: var(--border);
+    margin: 0.5em 0;
+}
+
+.avatar-preview {
+    width: 6rem;
+    height: 6rem;
+}
+
+.banner-preview {
+    width: 100%;
+    max-width: 30rem;
+    aspect-ratio: 3 / 1;
+}

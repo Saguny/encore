@@ -63,6 +63,11 @@ class LogFields(BaseModel):
     snapshot_url: Url | None = None
     photos: list[PhotoIn] = Field(default_factory=list, max_length=20)
 
+    @field_validator("tags")
+    @classmethod
+    def unique_tags(cls, v):
+        return list(dict.fromkeys(v))
+
     @model_validator(mode="after")
     def end_after_start(self):
         if self.date_end and self.date_end < self.date_start:
@@ -116,6 +121,11 @@ class LogPatch(BaseModel):
         if v is None:
             raise ValueError("can't be null, leave the field out instead")
         return v
+
+    @field_validator("tags")
+    @classmethod
+    def unique_tags(cls, v):
+        return list(dict.fromkeys(v)) if v else v
 
 
 # output
@@ -236,7 +246,7 @@ async def _replace_photos(conn, log_id: int, photos: list[dict]) -> None:
         "INSERT INTO log_photos (log_id, url, caption, position) "
         "SELECT $1::int, url, caption, ord - 1 "
         "FROM unnest($2::text[], $3::text[]) WITH ORDINALITY AS t(url, caption, ord)",
-        log_id, [p["url"] for p in photos], [p["caption"] for p in photos],
+        log_id, [p["url"] for p in photos], [p.get("caption") for p in photos],
     )
 
 async def _replace_merch(conn, log_id: int, merch: list[dict]) -> None:
@@ -247,7 +257,7 @@ async def _replace_merch(conn, log_id: int, merch: list[dict]) -> None:
         "INSERT INTO log_merch (log_id, item, price, position) "
         "SELECT $1::int, item, price, ord - 1 "
         "FROM unnest($2::text[], $3::numeric[]) WITH ORDINALITY AS t(item, price, ord)",
-        log_id, [m["item"] for m in merch], [m["price"] for m in merch],
+        log_id, [m["item"] for m in merch], [m.get("price") for m in merch],
     )
 
 # turns db constraint errors into readable 422s instead of a 500 :P
