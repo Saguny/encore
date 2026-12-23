@@ -1,4 +1,5 @@
-import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Observable, Subject, forkJoin, of } from 'rxjs';
 import { catchError, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
@@ -9,6 +10,7 @@ import { OverlayService } from '../services/overlay-service';
 import { TitleService } from '../services/title-service';
 import { DecimalSeparator, SettingsService, TimeFormat } from '../services/settings-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
+import { artistImages, shuffle } from '../services/artist-images';
 
 export type ResolvedArtist = {
   id: number | null;
@@ -31,6 +33,9 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   private overlay = inject(OverlayService);
   private cdr = inject(ChangeDetectorRef);
   private title = inject(TitleService);
+  private platformId = inject(PLATFORM_ID);
+  private galleryTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly galleryIntervalMs = 6000;
   private settings = inject(SettingsService);
   private destroy$ = new Subject<void>();
 
@@ -38,6 +43,8 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   resolvedHeadliners: ResolvedArtist[] = [];
   resolvedSupports: ResolvedArtist[] = [];
   artistImageUrl: string | null = null;
+  gallery: string[] = [];
+  galleryIndex = 0;
 
   loading = true;
   errorMessage: string | null = null;
@@ -131,13 +138,49 @@ export class LogEntryComponent implements OnInit, OnDestroy {
           result.headliners.find((a) => Boolean(a.imageUrl))?.imageUrl ??
           result.supports.find((a) => Boolean(a.imageUrl))?.imageUrl ??
           null;
+        this.setupGallery();
 
         this.loading = false;
         this.cdr.detectChanges();
       });
   }
 
+  private setupGallery(): void {
+    this.stopGallery();
+    const images = artistImages(this.entry?.artists);
+    const all = [...new Set([...images, ...(this.artistImageUrl ? [this.artistImageUrl] : [])])];
+    this.gallery = shuffle(all);
+    this.galleryIndex = 0;
+    if (this.gallery.length > 1 && isPlatformBrowser(this.platformId)) {
+      this.galleryTimer = setInterval(() => this.showImage(this.galleryIndex + 1), this.galleryIntervalMs);
+    }
+  }
+
+  private stopGallery(): void {
+    if (this.galleryTimer) {
+      clearInterval(this.galleryTimer);
+      this.galleryTimer = null;
+    }
+  }
+
+  showImage(index: number): void {
+    const count = this.gallery.length;
+    if (count === 0) return;
+    this.galleryIndex = ((index % count) + count) % count;
+    this.cdr.detectChanges();
+  }
+
+  nextImage(): void {
+    if (this.gallery.length < 2) return;
+    this.showImage(this.galleryIndex + 1);
+    if (this.galleryTimer) {
+      this.stopGallery();
+      this.galleryTimer = setInterval(() => this.showImage(this.galleryIndex + 1), this.galleryIntervalMs);
+    }
+  }
+
   ngOnDestroy(): void {
+    this.stopGallery();
     this.destroy$.next();
     this.destroy$.complete();
   }

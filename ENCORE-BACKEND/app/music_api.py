@@ -1,9 +1,10 @@
 import asyncio
+import html
 import logging
 import os
 import re
 import time
-from urllib.parse import unquote_plus, urlparse
+from urllib.parse import quote, unquote_plus, urlparse
 
 import httpx
 
@@ -139,6 +140,53 @@ async def _deezer_by_name(name: str) -> dict | None:
     hits = [a for a in data.get("data", []) if a["name"].lower() == name.lower()]
     return max(hits, key=lambda a: a.get("nb_fan", 0), default=None)
 
+AUDIODB_URL = "https://www.theaudiodb.com/api/v1/json/"
+AUDIODB_KEY = os.environ.get("AUDIODB_API_KEY") or "123"
+AUDIODB_PHOTO_FIELDS = ["strArtistThumb", "strArtistFanart", "strArtistFanart2", "strArtistFanart3", "strArtistFanart4"]
+_audiodb_lock = asyncio.Lock()
+_audiodb_next = 0.0
+
+async def _audiodb_photos(mbid: str) -> list[str] | None:
+    global _audiodb_next
+    async with _audiodb_lock:
+        wait = _audiodb_next - time.monotonic()
+        if wait > 0:
+            await asyncio.sleep(wait)
+        _audiodb_next = time.monotonic() + 2.1
+        r = await _client.get(f"{AUDIODB_URL}{AUDIODB_KEY}/artist-mb.php", params={"i": mbid})
+    if r.status_code != 200:
+        return None
+    artist = ((r.json() or {}).get("artists") or [None])[0]
+    if not artist:
+        return []
+    return [f"{artist[f]}/medium" for f in AUDIODB_PHOTO_FIELDS if artist.get(f)]
+
+async def _wikipedia(links: dict[str, str]) -> dict | None:
+    m = re.search(r"wikidata\.org/wiki/(Q\d+)", links.get("wikidata", ""))
+    if not m:
+        return None
+    r = await _client.get(f"https://www.wikidata.org/wiki/Special:EntityData/{m.group(1)}.json")
+    if r.status_code != 200:
+        return None
+    entity = next(iter(r.json().get("entities", {}).values()), {})
+    title = entity.get("sitelinks", {}).get("enwiki", {}).get("title")
+    if not title:
+        return None
+    r = await _client.get("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(title.replace(" ", "_"), safe=""))
+    if r.status_code != 200:
+        return None
+    data = r.json()
+    if data.get("type") != "standard" or not data.get("extract"):
+        return None
+    return {"bio": data["extract"].strip(), "url": data.get("content_urls", {}).get("desktop", {}).get("page")}
+
+def _bio(lastfm: dict | None) -> str | None:
+    summary = ((lastfm or {}).get("bio") or {}).get("summary") or ""
+    text = re.sub(r"<a [^>]*>Read more on Last\.fm</a>\.?", "", summary)
+    text = re.sub(r"<[^>]+>", "", text)
+    text = re.sub(r"\s+", " ", html.unescape(text)).strip()
+    return text or None
+
 def _images(deezer: dict | None) -> dict:
     # if deezer has no photo the url has an empty hash like /images/artist//500x500
     if not deezer or "/artist//" in deezer.get("picture_xl", "/artist//"):
@@ -227,7 +275,19 @@ async def fetch_artist(mbid: str) -> dict | None:
     if lastfm:
         links.setdefault("lastFm", lastfm["url"])
 
-    return {
+    try:
+        wikipedia = await _wikipedia(links)
+    except (httpx.HTTPError, ValueError):
+        wikipedia = None
+
+    try:
+        photos = await _audiodb_photos(a["id"])
+    except (httpx.HTTPError, ValueError):
+        photos = None
+    if wikipedia and wikipedia["url"]:
+        links["wikipedia"] = wikipedia["url"]
+
+    result = {
         **_basic(a),
         "genres": genres,
         "tags": tags,
@@ -237,4 +297,14 @@ async def fetch_artist(mbid: str) -> dict | None:
         "listeners": int(lastfm["stats"]["listeners"]) if lastfm else None,
         "listen_count": int(lastfm["stats"]["playcount"]) if lastfm else None,
         "album_count": deezer.get("nb_album") if deezer else None,
+        "bio": _bio(lastfm) or (wikipedia["bio"] if wikipedia else None),
+        "photos": photos,
     }
+    if lastfm is None:
+        result.pop("listeners")
+        result.pop("listen_count")
+    if result["bio"] is None:
+        result.pop("bio")
+    if result["photos"] is None:
+        result.pop("photos")
+    return result

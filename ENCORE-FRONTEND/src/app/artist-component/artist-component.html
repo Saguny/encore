@@ -1,99 +1,163 @@
 @if (loading()) {
-  <p>Lade Artist...</p>
+<spinner />
+} @else if (errorMsg()) {
+<fieldset>
+    <legend>Artist</legend>
+    <span class="empty-text">{{ errorMsg() }}</span>
+</fieldset>
+} @else if (artist(); as a) {
+<div class="hero">
+    <div class="artist-img" [class.clickable]="gallery().length > 1" (click)="nextImage()">
+        @for (src of gallery().slice(galleryIndex(), galleryIndex() + 1); track src) {
+        <img [src]="src" [alt]="a.name">
+        }
+        @if (gallery().length > 1) {
+        <div class="gallery-dots">
+            @for (src of gallery(); track src; let i = $index) {
+            <span class="gallery-dot" [class.active]="i === galleryIndex()"></span>
+            }
+        </div>
+        }
+    </div>
+
+    <div class="hero-content">
+        <div class="hero-title">
+            <h1>{{ a.name }}</h1>
+            <button type="button" [class.secondary]="!a.is_encored" (click)="toggleEncore()"
+                [disabled]="encoreBusy()">
+                @if (encoreBusy()) {
+                <spinner-mini />
+                }
+                <span>{{ a.is_encored ? 'Encored' : 'Encore' }}</span>
+            </button>
+        </div>
+        @if (a.disambiguation) {
+        <p class="subtitle">{{ a.disambiguation }}</p>
+        }
+
+        <div class="hero-highlights">
+            <fieldset>
+                <legend>Who?</legend>
+                <span class="highlights-details">
+                    {{ a.type || 'Artist' }}@if (a.country) { from {{ a.country }} }
+                </span>
+            </fieldset>
+
+            @if (activeYears(a)) {
+            <fieldset>
+                <legend>Active?</legend>
+                <span class="highlights-details">{{ activeYears(a) }}</span>
+            </fieldset>
+            }
+
+            <fieldset>
+                <legend>Sounds like?</legend>
+                <span class="highlights-details">
+                    @if (a.genres?.length) {
+                    {{ a.genres!.slice(0, 3).join(', ') }}
+                    } @else {
+                    Nobody knows yet
+                    }
+                </span>
+            </fieldset>
+        </div>
+    </div>
+</div>
+
+@if (a.bio) {
+<h2>About</h2>
+<fieldset>
+    <legend>Description</legend>
+    <p class="bio">{{ a.bio }}</p>
+</fieldset>
 }
 
-@if (errorMsg()) {
-  <p>{{ errorMsg() }}</p>
+<h2>Stats</h2>
+<div class="stats-grid">
+    <fieldset>
+        <legend>Seen on ENCORE</legend>
+        <span class="stat-value">{{ timesLabel(a.seen_count) }}</span>
+        <span class="stat-sub">by {{ peopleLabel(a.seen_by_count) }}</span>
+    </fieldset>
+    <fieldset>
+        <legend>You saw them</legend>
+        <span class="stat-value">{{ timesLabel(a.my_seen_count) }}</span>
+        <span class="stat-sub">{{ a.my_seen_count ? 'nice' : 'not yet' }}</span>
+    </fieldset>
+    <fieldset>
+        <legend>Encores</legend>
+        <span class="stat-value">{{ formatNumber(a.encore_count) }}</span>
+        <span class="stat-sub">{{ a.is_encored ? 'including you' : 'favorites on ENCORE' }}</span>
+    </fieldset>
+    @if (a.listeners != null) {
+    <fieldset>
+        <legend>Last.fm</legend>
+        <span class="stat-value">{{ formatNumber(a.listeners) }}</span>
+        <span class="stat-sub">listeners, {{ formatNumber(a.listen_count) }} scrobbles</span>
+    </fieldset>
+    }
+</div>
+
+<h2>Shows on ENCORE</h2>
+<fieldset>
+    <legend>Upcoming</legend>
+    @if (upcomingLogs() === null) {
+    <spinner-mini />
+    } @else {
+    <div class="artist-grid">
+        @for (log of upcomingLogs(); track log.id) {
+        <a class="artist-card" [routerLink]="['/log', log.id]" [style.background-image]="background(logImage(log, a))">
+            <span class="artist-card-meta">&#64;{{ log.user.username }} · {{ formatDate(log.date_start) }}</span>
+            <span class="artist-card-name">{{ logTitle(log) }}</span>
+        </a>
+        } @empty {
+        <span class="empty-text">Nobody on ENCORE is going to see them yet.</span>
+        }
+    </div>
+    }
+</fieldset>
+<fieldset>
+    <legend>Past</legend>
+    @if (pastLogs() === null) {
+    <spinner-mini />
+    } @else {
+    <div class="artist-grid">
+        @for (log of pastLogs(); track log.id) {
+        <a class="artist-card" [routerLink]="['/log', log.id]" [style.background-image]="background(logImage(log, a))">
+            <span class="artist-card-meta">&#64;{{ log.user.username }} · {{ formatDate(log.date_start) }}</span>
+            <span class="artist-card-name">{{ logTitle(log) }}</span>
+        </a>
+        } @empty {
+        <span class="empty-text">Nobody on ENCORE has logged them yet. <a routerLink="/log/new">Be the first!</a></span>
+        }
+    </div>
+    }
+</fieldset>
+
+@if (a.genres?.length || a.tags?.length) {
+<h2>Genres & Tags</h2>
+<fieldset>
+    <legend>Genres & Tags</legend>
+    <div class="capsule-row">
+        @for (genre of a.genres ?? []; track genre) {
+        <span class="capsule">{{ genre }}</span>
+        }
+        @for (tag of a.tags ?? []; track tag) {
+        <span class="capsule tag">{{ tag }}</span>
+        }
+    </div>
+</fieldset>
 }
 
-@if (!loading() && artist(); as a) {
-  <div>
-    @if (a.images?.big || a.images?.xl || a.images?.medium || a.images?.small) {
-      <img
-        [src]="a.images?.big || a.images?.xl || a.images?.medium || a.images?.small"
-        [alt]="a.name"
-      />
-    }
-
-    <h1>{{ a.name }}</h1>
-
-    @if (a.disambiguation) {
-      <p>{{ a.disambiguation }}</p>
-    }
-
-    <p>
-      @if (a.type) {
-        <span>Typ: {{ a.type }}</span>
-      }
-      @if (a.country) {
-        <span> | Land: {{ a.country }}</span>
-      }
-      @if (a.begin_year) {
-        <span>
-          | Aktiv: {{ a.begin_year }}
-          @if (a.ended) {
-            - {{ a.end_year || 'Ende unbekannt' }}
-          } @else {
-            - heute
-          }
-        </span>
-      }
-      @if (a.mbid) {
-        <span> | MBID: {{ a.mbid }}</span>
-      }
-    </p>
-
-    @if (a.is_encored !== null && a.is_encored !== undefined) {
-      <p>Encored: {{ a.is_encored ? 'Ja' : 'Nein' }}</p>
-    }
-  </div>
-
-  <hr />
-
-  <div>
-    <h2>Statistiken</h2>
-    <ul>
-      <li>Listeners: {{ a.listeners ?? 0 }}</li>
-      <li>Listens: {{ a.listen_count ?? 0 }}</li>
-      <li>Alben: {{ a.album_count ?? 0 }}</li>
-      <li>Encores: {{ a.encore_count ?? 0 }}</li>
-    </ul>
-  </div>
-
-  <hr />
-
-  <div>
-    <h2>Genres</h2>
-    <ul>
-      @for (genre of a.genres ?? []; track genre) {
-        <li>{{ genre }}</li>
-      } @empty {
-        <li>Keine Genres hinterlegt.</li>
-      }
-    </ul>
-
-    <h2>Tags</h2>
-    <ul>
-      @for (tag of a.tags ?? []; track tag) {
-        <li>{{ tag }}</li>
-      } @empty {
-        <li>Keine Tags hinterlegt.</li>
-      }
-    </ul>
-  </div>
-
-  <hr />
-
-  <div>
-    <h2>Links</h2>
-    <ul>
-      @for (link of getLinkEntries(a.links); track link.label) {
-        <li>
-          <a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
-        </li>
-      } @empty {
-        <li>Keine Links hinterlegt.</li>
-      }
-    </ul>
-  </div>
+@if (getLinkEntries(a.links).length) {
+<h2>Links</h2>
+<fieldset>
+    <legend>Listen & follow</legend>
+    <div class="capsule-row">
+        @for (link of getLinkEntries(a.links); track link.url) {
+        <a class="link-button" [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a>
+        }
+    </div>
+</fieldset>
+}
 }

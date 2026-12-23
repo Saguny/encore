@@ -3,9 +3,18 @@
 } @else if (errorMessage || !entry) {
 } @else {
 <div class="hero">
-    @if (artistImageUrl) {
-    <div class="artist-img">
-        <img [src]="artistImageUrl" [alt]="headlinersLabel[0] || entry.name">
+    @if (gallery.length) {
+    <div class="artist-img" [class.clickable]="gallery.length > 1" (click)="nextImage()">
+        @for (src of gallery.slice(galleryIndex, galleryIndex + 1); track src) {
+        <img [src]="src" [alt]="headlinersLabel[0] || entry.name">
+        }
+        @if (gallery.length > 1) {
+        <div class="gallery-dots">
+            @for (src of gallery; track src; let i = $index) {
+            <span class="gallery-dot" [class.active]="i === galleryIndex"></span>
+            }
+        </div>
+        }
     </div>
     }
 

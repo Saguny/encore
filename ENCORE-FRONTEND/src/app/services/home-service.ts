@@ -8,6 +8,7 @@ export type HomeLogArtist = {
   name: string;
   role: 'headliner' | 'support';
   image: string | null;
+  photos?: string[];
 };
 
 export type HomeLog = {

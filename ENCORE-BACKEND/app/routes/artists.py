@@ -54,6 +54,8 @@ class ArtistOut(BaseModel):
     listeners: int | None     # last.fm, unique people who ever scrobbled them
     listen_count: int | None  # last.fm, total scrobbles
     album_count: int | None
+    bio: str | None
+    photos: list[str]
     encore_count: int  # how many encore users have them as a favorite
     is_encored: bool   # did YOU encore them
     seen_count: int

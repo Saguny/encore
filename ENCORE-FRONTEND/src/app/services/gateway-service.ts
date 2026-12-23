@@ -113,8 +113,10 @@ export class GatewayService {
           this.handleInvalidSession(hadLocalSession);
         }
       },
-      error: () => {
-        this.handleInvalidSession(hadLocalSession);
+      error: (err) => {
+        if (err?.status === 401) {
+          this.handleInvalidSession(hadLocalSession);
+        }
       },
     });
   }

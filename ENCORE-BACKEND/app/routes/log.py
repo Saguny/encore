@@ -141,6 +141,7 @@ class LogArtist(BaseModel):
     name: str
     role: Literal["headliner", "support"]  # festivals only have headliner
     image: str | None  # 250px
+    photos: list[str]
 
 class PhotoOut(BaseModel):
     id: int
@@ -197,7 +198,7 @@ SELECT l.id, l.type, l.name, l.venue, l.city, l.country,
        json_build_object('id', u.id, 'username', u.username, 'avatar_url', u.avatar_url) AS "user",
        COALESCE((
            SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'role', la.role,
-                                             'image', a.images->>'medium')
+                                             'image', a.images->>'medium', 'photos', a.photos)
                            ORDER BY la.role, la.position)
            FROM log_artists la JOIN artists a ON a.id = la.artist_id
            WHERE la.log_id = l.id

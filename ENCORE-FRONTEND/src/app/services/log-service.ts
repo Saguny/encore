@@ -59,6 +59,8 @@ export type LogEntryArtist = {
   artist_id?: number;
   name?: string;
   role?: 'headliner' | 'headlining' | 'support' | 'supporting' | string;
+  image?: string | null;
+  photos?: string[] | null;
 };
 
 export type LogEntryDetail = {
@@ -146,6 +148,14 @@ export class LogService {
 
   deleteLog(logId: number): Observable<any> {
     return this.http.delete<any>(`${this.apiUrl}/api/log/${logId}`, { withCredentials: true });
+  }
+
+  getArtistLogs(artistId: number, when: 'past' | 'upcoming', limit = 8): Observable<any[]> {
+    const params = new HttpParams()
+      .set('artist_id', artistId)
+      .set('when', when)
+      .set('limit', limit);
+    return this.http.get<any[]>(`${this.apiUrl}/api/log`, { params, withCredentials: true });
   }
 
   getArtist(artistId: number): Observable<any> {

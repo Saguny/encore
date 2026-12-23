@@ -1,8 +1,48 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { ActivatedRoute } from '@angular/router';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { CommonModule, isPlatformBrowser } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { of, switchMap, map, catchError } from 'rxjs';
 import { LogService } from '../services/log-service';
+import { DiscoverService } from '../services/discover-service';
+import { ToastService } from '../services/toast-service';
+import { SpinnerComponent } from '../spinner-component/spinner-component';
+import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { randomCover, shuffle } from '../services/artist-images';
+
+const LINK_LABELS: Record<string, string> = {
+  homepage: 'Homepage',
+  spotify: 'Spotify',
+  appleMusic: 'Apple Music',
+  deezer: 'Deezer',
+  youtube: 'YouTube',
+  soundCloud: 'SoundCloud',
+  bandcamp: 'Bandcamp',
+  lastFm: 'Last.fm',
+  rateYourMusic: 'RateYourMusic',
+  albumOfTheYear: 'Album of the Year',
+  genius: 'Genius',
+  discogs: 'Discogs',
+  instagram: 'Instagram',
+  bandsintown: 'Bandsintown',
+  setlistFm: 'setlist.fm',
+  wikipedia: 'Wikipedia',
+  wikidata: 'Wikidata',
+};
+
+const LINK_ORDER = Object.keys(LINK_LABELS);
+
+export type ArtistLog = {
+  id: number;
+  type: 'show' | 'festival';
+  name: string | null;
+  venue: string | null;
+  city: string | null;
+  country: string | null;
+  date_start: string;
+  snapshot_url: string | null;
+  user: { username: string };
+  artists: Array<{ id: number; name: string; role?: string; image: string | null; photos?: string[] }>;
+};
 
 export type ArtistImages = {
   small?: string | null;
@@ -28,23 +68,40 @@ export type ArtistDetail = {
   listeners?: number | null;
   listen_count?: number | null;
   album_count?: number | null;
+  bio?: string | null;
+  photos?: string[] | null;
   encore_count?: number | null;
   is_encored?: boolean | null;
+  seen_count?: number | null;
+  seen_by_count?: number | null;
+  my_seen_count?: number | null;
 };
 
 @Component({
   selector: 'app-artist',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, RouterLink, SpinnerComponent, SpinnerMiniComponent],
   templateUrl: './artist-component.html',
+  styleUrl: './artist-component.css',
 })
-export class ArtistComponent implements OnInit {
+export class ArtistComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly logService = inject(LogService);
+  private readonly discover = inject(DiscoverService);
+  private readonly toast = inject(ToastService);
+  private readonly platformId = inject(PLATFORM_ID);
+  private galleryTimer: ReturnType<typeof setInterval> | null = null;
+  private readonly galleryIntervalMs = 6000;
+  private covers = new Map<number, string | null>();
 
   artist = signal<ArtistDetail | null>(null);
   loading = signal(true);
   errorMsg = signal<string | null>(null);
+  encoreBusy = signal(false);
+  pastLogs = signal<ArtistLog[] | null>(null);
+  gallery = signal<string[]>([]);
+  galleryIndex = signal(0);
+  upcomingLogs = signal<ArtistLog[] | null>(null);
 
   ngOnInit(): void {
     this.route.paramMap
@@ -56,7 +113,7 @@ export class ArtistComponent implements OnInit {
 
           const rawParam = (params.get('artist_id') ?? params.get('artistname') ?? '').trim();
           if (!rawParam) {
-            return of({ error: 'Keine Artist-ID oder kein Name angegeben.' });
+            return of({ error: 'No artist given.' });
           }
 
           const numericId = Number(rawParam);
@@ -78,11 +135,11 @@ export class ArtistComponent implements OnInit {
                 list[0];
               const resolvedId = Number(match?.id);
               if (!Number.isInteger(resolvedId) || resolvedId <= 0) {
-                return of({ error: `Artist "${rawParam}" wurde nicht gefunden.` });
+                return of({ error: `Could not find "${rawParam}".` });
               }
               return this.loadById(resolvedId);
             }),
-            catchError(() => of({ error: 'Artist konnte nicht gesucht werden.' }))
+            catchError(() => of({ error: 'Could not search for this artist.' }))
           );
         })
       )
@@ -93,6 +150,8 @@ export class ArtistComponent implements OnInit {
         } else {
           const data = (result?.artist ?? result) as ArtistDetail;
           this.artist.set(data);
+          this.setupGallery(data);
+          this.loadLogs(data.id);
         }
         this.loading.set(false);
       });
@@ -103,20 +162,150 @@ export class ArtistComponent implements OnInit {
       map((res) => ({ artist: (res?.artist ?? res) as ArtistDetail })),
       catchError((err) => {
         if (err?.status === 401) {
-          return of({ error: 'Nicht eingeloggt (401).' });
+          return of({ error: 'Log in to see artists.' });
         }
         if (err?.status === 404) {
-          return of({ error: 'Artist nicht gefunden (404).' });
+          return of({ error: 'Artist not found.' });
         }
-        return of({ error: 'Artist-Daten konnten nicht geladen werden.' });
+        return of({ error: 'Could not load this artist.' });
       })
     );
+  }
+
+  ngOnDestroy(): void {
+    this.stopGallery();
+  }
+
+  private setupGallery(a: ArtistDetail): void {
+    this.stopGallery();
+    const main = this.imageUrl(a);
+    const images = shuffle([...new Set([...(main ? [main] : []), ...(a.photos ?? [])])]);
+    this.gallery.set(images);
+    this.galleryIndex.set(0);
+    if (images.length > 1 && isPlatformBrowser(this.platformId)) {
+      this.galleryTimer = setInterval(() => this.showImage(this.galleryIndex() + 1), this.galleryIntervalMs);
+    }
+  }
+
+  private stopGallery(): void {
+    if (this.galleryTimer) {
+      clearInterval(this.galleryTimer);
+      this.galleryTimer = null;
+    }
+  }
+
+  showImage(index: number): void {
+    const count = this.gallery().length;
+    if (count === 0) return;
+    this.galleryIndex.set(((index % count) + count) % count);
+  }
+
+  nextImage(): void {
+    if (this.gallery().length < 2) return;
+    this.showImage(this.galleryIndex() + 1);
+    if (this.galleryTimer) {
+      this.stopGallery();
+      this.galleryTimer = setInterval(() => this.showImage(this.galleryIndex() + 1), this.galleryIntervalMs);
+    }
+  }
+
+  private loadLogs(artistId: number): void {
+    this.pastLogs.set(null);
+    this.upcomingLogs.set(null);
+    this.logService.getArtistLogs(artistId, 'past').subscribe({
+      next: (logs) => this.pastLogs.set(Array.isArray(logs) ? logs : []),
+      error: () => this.pastLogs.set([]),
+    });
+    this.logService.getArtistLogs(artistId, 'upcoming').subscribe({
+      next: (logs) => this.upcomingLogs.set(Array.isArray(logs) ? logs : []),
+      error: () => this.upcomingLogs.set([]),
+    });
+  }
+
+  toggleEncore(): void {
+    const a = this.artist();
+    if (!a || this.encoreBusy()) return;
+    const wasEncored = !!a.is_encored;
+    this.encoreBusy.set(true);
+
+    const request$ = wasEncored ? this.discover.removeEncore(a.id) : this.discover.encore(a.id);
+    request$.subscribe({
+      next: () => {
+        this.artist.set({
+          ...a,
+          is_encored: !wasEncored,
+          encore_count: Math.max(0, (a.encore_count ?? 0) + (wasEncored ? -1 : 1)),
+        });
+        this.encoreBusy.set(false);
+        if (!wasEncored) {
+          this.toast.showToast('success', `Encored ${a.name}`);
+        }
+      },
+      error: () => {
+        this.encoreBusy.set(false);
+        this.toast.showToast('error', 'Could not update encore');
+      },
+    });
+  }
+
+  imageUrl(a: ArtistDetail): string | null {
+    return a.images?.xl || a.images?.big || a.images?.medium || a.images?.small || null;
+  }
+
+  activeYears(a: ArtistDetail): string | null {
+    if (!a.begin_year) return null;
+    const end = a.ended ? (a.end_year ? String(a.end_year) : '?') : 'today';
+    return `${a.begin_year} – ${end}`;
+  }
+
+  formatNumber(value: number | null | undefined): string {
+    return (value ?? 0).toLocaleString();
+  }
+
+  peopleLabel(count: number | null | undefined): string {
+    const n = count ?? 0;
+    return n === 1 ? '1 person' : `${n} people`;
+  }
+
+  timesLabel(count: number | null | undefined): string {
+    const n = count ?? 0;
+    return n === 1 ? '1 time' : `${n} times`;
+  }
+
+  logTitle(log: ArtistLog): string {
+    if (log.type === 'festival' && log.name) return log.name;
+    return [log.venue, log.city].filter(Boolean).join(', ') || log.name || 'Show';
+  }
+
+  logImage(log: ArtistLog, a: ArtistDetail): string | null {
+    if (!this.covers.has(log.id)) {
+      const own = log.artists.filter((x) => x.id === a.id);
+      this.covers.set(log.id, randomCover(log.snapshot_url, own.length ? own : log.artists) ?? a.images?.medium ?? null);
+    }
+    return this.covers.get(log.id) ?? null;
+  }
+
+  background(url: string | null | undefined): string | null {
+    return url ? `url("${url}")` : null;
+  }
+
+  formatDate(date: string): string {
+    return new Date(`${date}T00:00:00`).toLocaleDateString(undefined, {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   }
 
   getLinkEntries(links: Record<string, string> | null | undefined): Array<{ label: string; url: string }> {
     if (!links || typeof links !== 'object') return [];
     return Object.entries(links)
       .filter(([, url]) => typeof url === 'string' && url.trim().length > 0)
-      .map(([label, url]) => ({ label, url }));
+      .sort(([a], [b]) => {
+        const ia = LINK_ORDER.indexOf(a);
+        const ib = LINK_ORDER.indexOf(b);
+        return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+      })
+      .map(([key, url]) => ({ label: LINK_LABELS[key] ?? key, url }));
   }
 }
