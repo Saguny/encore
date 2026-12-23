@@ -74,7 +74,6 @@
 } @else if (activeTab === 'roadmap') {
 <h1>Roadmap</h1>
 
-<p>redo this shit</p>
 <p>Our planned features and improvements on the way toward the beta-development stage:</p>
 
 <table>
@@ -86,15 +85,17 @@
         </tr>
     </thead>
     <tbody>
+        @for (entry of roadmap; track entry.version) {
         <tr>
-            <td>v0.3.x</td>
-            <td>Fully Functional Festival Log Logic</td>
-            <td>04.12.2026</td>
+            <td>v{{ entry.version }}</td>
+            <td>{{ entry.summary }}</td>
+            <td>{{ entry.plannedDate }}</td>
         </tr>
+        } @empty {
         <tr>
-            <td>v0.1.x</td>
-            <td>02.12.2026</td>
+            <td colspan="3">Nothing announced yet, check back soon.</td>
         </tr>
+        }
     </tbody>
 </table>
 }

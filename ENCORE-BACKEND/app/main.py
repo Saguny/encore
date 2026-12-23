@@ -1,12 +1,15 @@
 import asyncio
+import logging
 import os
 from contextlib import asynccontextmanager
 
 from dotenv import load_dotenv
 load_dotenv() # this reads .env into os.environ so it has to be here at the top to run before anything else
 
-from fastapi import FastAPI
+from asyncpg import CharacterNotInRepertoireError, DataError, UntranslatableCharacterError
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.db import init_pool, close_pool, get_pool
@@ -22,6 +25,8 @@ from app.routes import comments as comment_routes
 from app.routes import encores as encore_routes
 from app.routes import admin as admin_routes
 from app.routes import discover as discover_routes
+
+log = logging.getLogger("uvicorn.error")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -47,6 +52,15 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(DataError)
+async def bad_value(request: Request, exc: DataError):
+    too_big = isinstance(exc.__cause__, OverflowError)
+    bad_text = isinstance(exc, (CharacterNotInRepertoireError, UntranslatableCharacterError))
+    if not too_big and not bad_text:
+        raise exc
+    log.warning("%s %s got a value postgres cant store: %s", request.method, request.url.path, exc)
+    return JSONResponse({"detail": "A number is too big or a text contains invalid characters"}, status_code=422)
 
 app.include_router(auth_routes.router)
 app.include_router(follow_routes.router)  # before user_routes or /user/search gets caught by /user/{username}

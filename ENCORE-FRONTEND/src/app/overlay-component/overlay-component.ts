@@ -359,8 +359,14 @@ export class OverlayComponent implements OnInit {
 
         this.close();
       },
-      error: () => {
-        this.toast.showToast("error", "Wrong username or password");
+      error: (err) => {
+        const detail = err?.error?.detail;
+        const message = (err?.status === 403 || err?.status === 429) && typeof detail === 'string'
+          ? detail
+          : err?.status === 401 || err?.status === 422
+            ? "Wrong username or password"
+            : "Could not log in, try again later";
+        this.toast.showToast("error", message);
       }
     });
   }

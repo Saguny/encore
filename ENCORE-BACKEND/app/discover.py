@@ -21,9 +21,9 @@ SEED_WEIGHTS = """
 WITH events AS (
     SELECT la.artist_id,
            CASE WHEN l.type = 'festival' THEN 1.5 WHEN la.role = 'headliner' THEN 3 ELSE 1 END
-             * power(0.5, GREATEST(CURRENT_DATE - l.date_start, 0) / 365.0) AS presence,
+             * power(0.5, (CURRENT_DATE - LEAST(GREATEST(l.date_start, DATE '1900-01-01'), CURRENT_DATE)) / 365.0) AS presence,
            l.rating,
-           power(0.5, GREATEST(CURRENT_DATE - l.date_start, 0) / 730.0) AS rating_weight
+           power(0.5, (CURRENT_DATE - LEAST(GREATEST(l.date_start, DATE '1900-01-01'), CURRENT_DATE)) / 730.0) AS rating_weight
     FROM log_artists la JOIN logs l ON l.id = la.log_id
     WHERE l.user_id = $1
     UNION ALL

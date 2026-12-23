@@ -63,6 +63,7 @@ export class SearchService {
     }
 
     const lower = q.toLowerCase();
+    const serverQuery = q.slice(0, 100);
 
     const users$ =
       type === 'all' || type === 'users'
@@ -112,14 +113,9 @@ export class SearchService {
 
     const lists$ =
       type === 'all' || type === 'lists'
-        ? this.listService.getLists({ limit: 50 }).pipe(
+        ? this.listService.getLists({ q: serverQuery, limit: 50 }).pipe(
           map((all) =>
             (Array.isArray(all) ? all : [])
-              .filter(
-                (l: any) =>
-                  String(l?.title ?? '').toLowerCase().includes(lower) ||
-                  String(l?.description ?? '').toLowerCase().includes(lower)
-              )
               .map(
                 (l: any): SearchResult => ({
                   type: 'list',
@@ -136,29 +132,22 @@ export class SearchService {
 
     const shows$ =
       type === 'all' || type === 'shows' || type === 'logs'
-        ? this.logService.getShows().pipe(
-          map((res) => {
-            const list: LogEntryDetail[] = Array.isArray(res)
-              ? res
-              : Array.isArray(res?.logs)
-                ? res.logs
-                : [];
-            return list
-              .filter((s) => this.matchesShow(s, lower))
-              .map((s): SearchResult => {
-                const loggedBy = this.extractShowLogger(s);
-                const place = [s.venue, s.city, s.country].filter(Boolean).join(', ');
-                return {
-                  type: 'show',
-                  title: String(s.name ?? 'Untitled Log'),
-                  description: [place, s.date_start, loggedBy ? `logged by ${loggedBy}` : '']
-                    .filter(Boolean)
-                    .join(' ★ '),
-                  link: `/log/${s.id}`,
-                  picture: s.snapshot_url ?? s.photos?.[0]?.url ?? undefined,
-                };
-              });
-          }),
+        ? this.logService.searchShows(serverQuery).pipe(
+          map((list) =>
+            (Array.isArray(list) ? list : []).map((s): SearchResult => {
+              const loggedBy = this.extractShowLogger(s);
+              const place = [s.venue, s.city, s.country].filter(Boolean).join(', ');
+              return {
+                type: 'show',
+                title: String(s.name ?? s.artists?.[0]?.name ?? 'Untitled Log'),
+                description: [place, s.date_start, loggedBy ? `logged by ${loggedBy}` : '']
+                  .filter(Boolean)
+                  .join(' ★ '),
+                link: `/log/${s.id}`,
+                picture: s.snapshot_url ?? s.photos?.[0]?.url ?? undefined,
+              };
+            })
+          ),
           catchError(() => of([]))
         )
         : of([]);
@@ -215,17 +204,5 @@ export class SearchService {
       )
       .filter(Boolean)
       .join(', ');
-  }
-
-  private matchesShow(show: LogEntryDetail & Record<string, any>, lowerQuery: string): boolean {
-    const loggedBy = this.extractShowLogger(show).toLowerCase();
-    return (
-      String(show?.name ?? '').toLowerCase().includes(lowerQuery) ||
-      String(show?.city ?? '').toLowerCase().includes(lowerQuery) ||
-      String(show?.venue ?? '').toLowerCase().includes(lowerQuery) ||
-      String(show?.country ?? '').toLowerCase().includes(lowerQuery) ||
-      String(show?.date_start ?? '').toLowerCase().includes(lowerQuery) ||
-      loggedBy.includes(lowerQuery)
-    );
   }
 }

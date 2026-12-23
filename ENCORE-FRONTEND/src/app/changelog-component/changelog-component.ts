@@ -13,6 +13,7 @@ export class ChangelogComponent {
 
   activeTab: string = 'alpha';
   entries = this.versionService.getChangelogEntries();
+  roadmap = this.versionService.getRoadmapEntries();
   currentVersion = this.versionService.getVersion();
   displayVersion = this.versionService.getDisplayVersion();
 

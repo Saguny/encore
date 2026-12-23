@@ -82,7 +82,12 @@ export class UserService {
       .patch<UserProfile>(`${this.apiUrl}/api/user/me`, payload, {
         withCredentials: true,
       })
-      .pipe(tap(() => this.gateway.invalidateProfile()));
+      .pipe(
+        tap((profile) => {
+          this.gateway.invalidateProfile();
+          this.gateway.applyProfile(profile);
+        })
+      );
   }
 
   changePassword(current_password: string, new_password: string): Observable<void> {
@@ -104,7 +109,12 @@ export class UserService {
   confirmEmailChange(code: string): Observable<void> {
     return this.http
       .post<void>(`${this.apiUrl}/api/user/me/email/confirm`, { code }, { withCredentials: true })
-      .pipe(tap(() => this.gateway.invalidateProfile()));
+      .pipe(
+        tap(() => {
+          this.gateway.invalidateProfile();
+          this.gateway.emailUnverified.set(false);
+        })
+      );
   }
 
   getUserByUsername(username: string): Observable<UserProfile> {

@@ -2,7 +2,7 @@ import secrets
 
 from asyncpg import UniqueViolationError
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, EmailStr, Field, field_validator, StringConstraints
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, field_validator, StringConstraints
 from typing import Any, Literal, Annotated
 
 from app.auth import (
@@ -38,7 +38,15 @@ TimeFormat = Literal["12h", "24h"]
 Password = Annotated[str, Field(min_length=8, max_length=200)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, pattern=r"^[0-9]{6}$")]
 Country = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z]{2}$")]  # ISO like DE
-Username = Annotated[str, Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$")]
+
+RESERVED_USERNAMES = {"me", "search"}
+
+def _not_reserved(name: str) -> str:
+    if name.lower() in RESERVED_USERNAMES:
+        raise ValueError("this username is reserved")
+    return name
+
+Username = Annotated[str, Field(min_length=3, max_length=20, pattern=r"^[A-Za-z0-9_.-]+$"), AfterValidator(_not_reserved)]
 
 # pydantic checks the json body before route runs and answers 422 if it doesnt fit
 class RegisterBody(BaseModel):

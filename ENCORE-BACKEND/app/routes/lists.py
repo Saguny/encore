@@ -6,7 +6,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, StringConstraints, field_validator
 
 from app.auth import ROLE_ADMIN, ROLE_CURATOR, ROLE_DISABLED, require_user
-from app.db import get_pool
+from app.db import get_pool, like_pattern
 from app.routes.artists import fetch_missing_details
 from app.routes.auth import NOT_LOGGED_IN, ErrorOut
 
@@ -208,6 +208,7 @@ async def list_lists(
     username: str | None = Query(None, description="Only lists of this user, your own include private ones"),
     featured: bool | None = Query(None, description="true = only lists for the lists page"),
     type_: Literal["artist", "log"] | None = Query(None, alias="type"),
+    q: str | None = Query(None, max_length=100, description="Search in title and description"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
 ):
@@ -222,6 +223,9 @@ async def list_lists(
     if type_:
         params.append(type_)
         where.append(f"li.type = ${len(params)}")
+    if q and q.strip():
+        params.append(like_pattern(q.strip()))
+        where.append(f"(li.title ILIKE ${len(params)} OR li.description ILIKE ${len(params)})")
     # private lists only show up for their owner
     params.append(user["id"])
     where.append(f"(li.visibility = 'public' OR li.user_id = ${len(params)})")

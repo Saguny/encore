@@ -38,6 +38,7 @@ export class LogComponent implements OnInit, OnDestroy {
   ) { }
 
   editLogId: number | null = null;
+  private editLoaded = false;
   get isEditMode(): boolean {
     return this.editLogId !== null;
   }
@@ -417,7 +418,8 @@ export class LogComponent implements OnInit, OnDestroy {
         }
 
         this.activeTab = entry.type === 'festival' ? 'festival' : 'show';
-        this.showName = entry.name ?? '';
+        const firstHeadliner = entry.artists?.find((a) => a.role === 'headliner')?.name;
+        this.showName = entry.type !== 'festival' && entry.name === firstHeadliner ? '' : entry.name ?? '';
 
         this.startDate = entry.date_start || this.getTodayLocalDate();
         this.startTime = entry.time_start ?? '';
@@ -454,6 +456,7 @@ export class LogComponent implements OnInit, OnDestroy {
         this.snapshotUrl = entry.snapshot_url ?? null;
 
         this.populateArtistsFromEntry(entry);
+        this.editLoaded = true;
         this.cdr.detectChanges();
       },
       error: (err) => {
@@ -731,6 +734,11 @@ export class LogComponent implements OnInit, OnDestroy {
   }
 
   private submitLog(kind: LogTab): void {
+    if (this.isEditMode && !this.editLoaded) {
+      this.toast.showToast('error', 'The log is not loaded yet');
+      return;
+    }
+
     const isFestival = kind === 'festival';
     const headlinerNames = this.collectWithPending(
       this.headliningArtists,
@@ -815,6 +823,15 @@ export class LogComponent implements OnInit, OnDestroy {
             );
           }
 
+          if (this.isEditMode && supports.length < supportNames.length) {
+            throw new Error('Could not match all supporting artists. Try selecting from suggestions');
+          }
+
+          const optional = <K extends keyof Show>(key: K, value: Show[K] | null | undefined | ''): Partial<Show> => {
+            if (value !== null && value !== undefined && value !== '') return { [key]: value } as Partial<Show>;
+            return this.isEditMode ? ({ [key]: null } as Partial<Show>) : {};
+          };
+
           const payload: Show = {
             type: isFestival ? 'festival' : 'show',
             name: trimmedName || headlinerNames[0] || (isFestival ? 'Untitled Festival' : 'Untitled Show'),
@@ -822,23 +839,23 @@ export class LogComponent implements OnInit, OnDestroy {
               ? { artists: headliners }
               : {
                 headliners,
-                ...(supports.length > 0 ? { supports } : {}),
+                ...(this.isEditMode || supports.length > 0 ? { supports } : {}),
               }),
             date_start: dateStart,
-            ...(this.startTime ? { time_start: this.startTime } : {}),
-            ...(this.addEndTime && this.endDate ? { date_end: this.endDate } : {}),
-            ...(this.addEndTime && this.endTime ? { time_end: this.endTime } : {}),
+            ...optional('time_start', this.startTime),
+            ...optional('date_end', this.addEndTime ? this.endDate : null),
+            ...optional('time_end', this.addEndTime ? this.endTime : null),
             country: countryCode,
             city,
-            ...(this.location.venue?.trim() ? { venue: this.location.venue.trim() } : {}),
-            ...(ratingAsInt !== undefined ? { rating: ratingAsInt } : {}),
-            ...(this.review?.trim() ? { notes: this.review.trim() } : {}),
-            ...(this.favoriteMoment?.trim() ? { favorite_moment: this.favoriteMoment.trim() } : {}),
-            ...(this.ticket.cost !== null ? { price: this.ticket.cost } : {}),
-            ...(this.ticket.tier?.trim() ? { ticket_tier: this.ticket.tier.trim() } : {}),
-            ...(this.travellingCost !== null ? { travel_cost: this.travellingCost } : {}),
-            ...(this.otherCosts !== null ? { other_cost: this.otherCosts } : {}),
-            ...(merch.length > 0 ? { merch } : {}),
+            ...optional('venue', this.location.venue?.trim()),
+            ...optional('rating', ratingAsInt),
+            ...optional('notes', this.review?.trim()),
+            ...optional('favorite_moment', this.favoriteMoment?.trim()),
+            ...optional('price', this.ticket.cost),
+            ...optional('ticket_tier', this.ticket.tier?.trim()),
+            ...optional('travel_cost', this.travellingCost),
+            ...optional('other_cost', this.otherCosts),
+            ...(this.isEditMode || merch.length > 0 ? { merch } : {}),
             ...(this.isEditMode || this.photoUrls.length > 0
               ? { photos: this.photoUrls.map((url) => ({ url })) }
               : {}),

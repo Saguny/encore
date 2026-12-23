@@ -83,9 +83,9 @@ export class ProfileComponent implements OnInit {
           return;
         }
 
-        this.targetUsername = username;
+        this.isOwnProfile = !!meData && meData.username.toLowerCase() === username.toLowerCase();
+        this.targetUsername = this.isOwnProfile && meData ? meData.username : username;
         this.title.setTitle(this.targetUsername);
-        this.isOwnProfile = !!meData && meData.username === username;
 
         if (this.isOwnProfile && meData) {
           this.profile = meData;

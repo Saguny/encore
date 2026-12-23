@@ -73,6 +73,7 @@ export type ListUpdate = {
 };
 
 export type ListFilter = {
+  q?: string;
   username?: string;
   featured?: boolean;
   type?: ListType;
@@ -94,6 +95,12 @@ export class ListService {
       const target = filter.username.trim().toLowerCase();
       items = items.filter((l) => l.user.username.toLowerCase() === target);
     }
+    if (filter.q) {
+      const q = filter.q.trim().toLowerCase();
+      items = items.filter(
+        (l) => l.title.toLowerCase().includes(q) || (l.description ?? '').toLowerCase().includes(q)
+      );
+    }
     if (filter.featured !== undefined) {
       items = items.filter((l) => l.featured === filter.featured);
     }
@@ -107,6 +114,7 @@ export class ListService {
 
   getLists(filter: ListFilter = {}): Observable<ListSummary[]> {
     let params = new HttpParams();
+    if (filter.q) params = params.set('q', filter.q);
     if (filter.username) params = params.set('username', filter.username);
     if (filter.featured !== undefined) params = params.set('featured', String(filter.featured));
     if (filter.type) params = params.set('type', filter.type);

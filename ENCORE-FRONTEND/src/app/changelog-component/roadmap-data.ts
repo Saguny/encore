@@ -5,13 +5,4 @@ export type RoadmapEntry = {
     plannedChanges?: string[];
 };
 
-export const roadmapData: RoadmapEntry[] = [
-    {
-        version: '0.3.0',
-        plannedDate: '12.2026',
-        summary: 'Log Festival + Profile',
-        plannedChanges: [
-            'just read the summary brochacho.',
-        ],
-    }
-];
+export const roadmapData: RoadmapEntry[] = [];

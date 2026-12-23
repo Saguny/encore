@@ -62,6 +62,7 @@ export class GatewayService {
 
   isLoggedIn = signal<boolean>(false);
   username = signal<string>('');
+  emailUnverified = signal<boolean>(false);
 
   private profileRequest: Observable<any> | null = null;
   private profileRequestAt = 0;
@@ -102,6 +103,7 @@ export class GatewayService {
     this.getProfile().subscribe({
       next: (profile) => {
         if (profile) {
+          this.applyProfile(profile);
           this.loadTheme();
           this.settings.applyBackendSettings(profile, false);
           if (profile.email_verified === false) {
@@ -145,15 +147,19 @@ export class GatewayService {
     );
   }
 
+  applyProfile(profile: { username?: string; email_verified?: boolean } | null): void {
+    if (!profile?.username) return;
+    this.emailUnverified.set(profile.email_verified === false);
+    this.username.set(profile.username);
+    if (isPlatformBrowser(this.platformId)) {
+      localStorage.setItem('username', profile.username);
+    }
+  }
+
   loadProfile(): void {
     this.getProfile().subscribe({
       next: (profile) => {
-        if (profile && profile.username) {
-          this.username.set(profile.username);
-          if (isPlatformBrowser(this.platformId)) {
-            localStorage.setItem('username', profile.username);
-          }
-        }
+        this.applyProfile(profile);
       },
       error: (err) => {
         console.error("Couldn't load profile", err);
@@ -240,7 +246,12 @@ export class GatewayService {
   verifyEmail(code: string): Observable<void> {
     return this.http
       .post<void>(`${this.apiUrl}/api/auth/verify-email`, { code }, { withCredentials: true })
-      .pipe(tap(() => this.invalidateProfile()));
+      .pipe(
+        tap(() => {
+          this.invalidateProfile();
+          this.emailUnverified.set(false);
+        })
+      );
   }
 
   forgotPassword(email: string): Observable<void> {
@@ -271,6 +282,7 @@ export class GatewayService {
     this.invalidateProfile();
     this.isLoggedIn.set(false);
     this.username.set('');
+    this.emailUnverified.set(false);
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem('authToken');
       localStorage.removeItem('loggedIn');

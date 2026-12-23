@@ -24,21 +24,21 @@ export type Photo = {
 };
 
 export type Show = {
-  venue?: string;
+  venue?: string | null;
   city: string;
   country: string;
   date_start: string;
-  time_start?: string;
-  date_end?: string;
-  time_end?: string;
-  rating?: number;
-  notes?: string;
-  favorite_moment?: string;
+  time_start?: string | null;
+  date_end?: string | null;
+  time_end?: string | null;
+  rating?: number | null;
+  notes?: string | null;
+  favorite_moment?: string | null;
   tags?: string[];
-  price?: number;
-  ticket_tier?: string;
-  travel_cost?: number;
-  other_cost?: number;
+  price?: number | null;
+  ticket_tier?: string | null;
+  travel_cost?: number | null;
+  other_cost?: number | null;
   merch?: MerchItem[];
   snapshot_url?: string | null;
   photos?: Photo[];
@@ -127,8 +127,9 @@ export class LogService {
     return this.log(this.buildFestivalPayload(input));
   }
 
-  getShows(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/api/log`, { withCredentials: true });
+  searchShows(query: string, limit = 50): Observable<LogEntryDetail[]> {
+    const params = new HttpParams().set('q', query).set('limit', String(limit));
+    return this.http.get<LogEntryDetail[]>(`${this.apiUrl}/api/log`, { params, withCredentials: true });
   }
 
   getSpecificShow(logId: number): Observable<LogEntryDetail> {

@@ -37,6 +37,9 @@ def get_pool() -> asyncpg.Pool:
         raise RuntimeError("Database pool not initialized - was init_pool() called?")
     return _pool
 
+def like_pattern(text: str) -> str:
+    return "%" + text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
 # this runs every .sql file in migrations/ once in filename order, the schema_migrations table remembers which files have already run 
 async def _migrate() -> None:
     async with get_pool().acquire() as conn:

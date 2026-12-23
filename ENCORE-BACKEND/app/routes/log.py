@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator, model
 
 from app.auth import ROLE_ADMIN, ROLE_DISABLED, require_user
 from app.currency import convert_log, factor, get_rates, user_currency
-from app.db import get_pool
+from app.db import get_pool, like_pattern
 from app.routes.artists import fetch_missing_details
 from app.routes.auth import NOT_LOGGED_IN, ErrorOut
 
@@ -24,6 +24,7 @@ Price = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2)]  # matc
 Notes = Annotated[str, Field(max_length=5000)]
 Url = Annotated[str, Field(max_length=500, pattern=r"^https?://")]
 ArtistId = Annotated[int, Field(gt=0)]  # id from GET /api/artist/search
+LogDate = Annotated[date, Field(ge=date(1900, 1, 1), le=date(2100, 12, 31))]
 
 # these live in other tables, everything else is a column in logs
 RELATION_FIELDS = {"headliners", "supports", "artists", "photos", "merch"}
@@ -45,9 +46,9 @@ class LogFields(BaseModel):
     venue: ShortText | None = None
     city: ShortText
     country: Country
-    date_start: date
+    date_start: LogDate
     time_start: time | None = None
-    date_end: date | None = None  # None = same day
+    date_end: LogDate | None = None  # None = same day
     time_end: time | None = None
     rating: Rating | None = None
     notes: Notes | None = None  # "Review" in the form
@@ -94,9 +95,9 @@ class LogPatch(BaseModel):
     venue: ShortText | None = None
     city: ShortText | None = None
     country: Country | None = None
-    date_start: date | None = None
+    date_start: LogDate | None = None
     time_start: time | None = None
-    date_end: date | None = None
+    date_end: LogDate | None = None
     time_end: time | None = None
     rating: Rating | None = None
     notes: Notes | None = None
@@ -319,6 +320,7 @@ async def list_logs(
     artist_id: int | None = Query(None, description="Only logs where this artist played"),
     tag: str | None = None,
     country: str | None = Query(None, pattern=r"^([A-Za-z]{2})?$", description="Only logs in this country, ISO like DE"),
+    q: str | None = Query(None, max_length=100, description="Search in name, artists, venue, city, country, date and username"),
     when: Literal["past", "upcoming"] | None = Query(None, description="Only shows that are over, today or later :P"),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
@@ -341,6 +343,15 @@ async def list_logs(
     if country:
         params.append(country.upper())
         where.append(f"l.country = ${len(params)}")
+    if q and q.strip():
+        params.append(like_pattern(q.strip()))
+        n = f"${len(params)}"
+        where.append(
+            f"(l.name ILIKE {n} OR l.venue ILIKE {n} OR l.city ILIKE {n} OR l.country ILIKE {n} "
+            f"OR l.date_start::text LIKE {n} OR u.username ILIKE {n} "
+            f"OR EXISTS (SELECT 1 FROM log_artists la JOIN artists a ON a.id = la.artist_id "
+            f"           WHERE la.log_id = l.id AND a.name ILIKE {n}))"
+        )
     order = "l.date_start DESC, l.id DESC"
     if when == "past":
         where.append("COALESCE(l.date_end, l.date_start) < CURRENT_DATE")

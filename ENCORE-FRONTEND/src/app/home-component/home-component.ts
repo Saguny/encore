@@ -25,8 +25,9 @@ export class HomeComponent {
   ) {
     effect(() => {
       const username = this.gateway.username();
-      if (this.gateway.isLoggedIn() && username && username !== this.loadedFor) {
-        this.loadedFor = username;
+      const key = `${username}|${this.gateway.emailUnverified()}`;
+      if (this.gateway.isLoggedIn() && username && key !== this.loadedFor) {
+        this.loadedFor = key;
         this.load(username);
       }
     });
