@@ -1,13 +1,15 @@
 import { Component, OnDestroy, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { of, switchMap, map, catchError } from 'rxjs';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { EMPTY, of, switchMap, map, catchError } from 'rxjs';
 import { LogService } from '../services/log-service';
 import { DiscoverService } from '../services/discover-service';
 import { ToastService } from '../services/toast-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { FitTextComponent } from '../fit-text-component/fit-text-component';
 import { randomCover, shuffle } from '../services/artist-images';
+import { countryNameInText } from '../services/country-name';
 
 const LINK_LABELS: Record<string, string> = {
   homepage: 'Homepage',
@@ -80,12 +82,13 @@ export type ArtistDetail = {
 @Component({
   selector: 'app-artist',
   standalone: true,
-  imports: [CommonModule, RouterLink, SpinnerComponent, SpinnerMiniComponent],
+  imports: [CommonModule, RouterLink, SpinnerComponent, SpinnerMiniComponent, FitTextComponent],
   templateUrl: './artist-component.html',
   styleUrl: './artist-component.css',
 })
 export class ArtistComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly logService = inject(LogService);
   private readonly discover = inject(DiscoverService);
   private readonly toast = inject(ToastService);
@@ -111,6 +114,11 @@ export class ArtistComponent implements OnInit, OnDestroy {
           this.errorMsg.set(null);
           this.artist.set(null);
 
+          const deezerId = Number(params.get('deezer_id'));
+          if (Number.isInteger(deezerId) && deezerId > 0) {
+            return this.importFromDeezer(deezerId);
+          }
+
           const rawParam = (params.get('artist_id') ?? params.get('artistname') ?? '').trim();
           if (!rawParam) {
             return of({ error: 'No artist given.' });
@@ -122,22 +130,13 @@ export class ArtistComponent implements OnInit, OnDestroy {
           }
 
           return this.logService.searchArtist(rawParam).pipe(
-            switchMap((res) => {
-              const list = Array.isArray(res)
-                ? res
-                : Array.isArray(res?.results)
-                  ? res.results
-                  : Array.isArray(res?.artists)
-                    ? res.artists
-                    : [];
+            switchMap((list) => {
               const match =
-                list.find((item: any) => String(item?.name ?? '').toLowerCase() === rawParam.toLowerCase()) ??
-                list[0];
-              const resolvedId = Number(match?.id);
-              if (!Number.isInteger(resolvedId) || resolvedId <= 0) {
+                list.find((item) => item.name.toLowerCase() === rawParam.toLowerCase()) ?? list[0];
+              if (!match) {
                 return of({ error: `Could not find "${rawParam}".` });
               }
-              return this.loadById(resolvedId);
+              return this.logService.resolveArtist(match).pipe(switchMap((id) => this.loadById(id)));
             }),
             catchError(() => of({ error: 'Could not search for this artist.' }))
           );
@@ -157,6 +156,24 @@ export class ArtistComponent implements OnInit, OnDestroy {
       });
   }
 
+  private importFromDeezer(deezerId: number) {
+    return this.logService.importDeezerArtist(deezerId).pipe(
+      switchMap(({ id }) => {
+        this.router.navigate(['/artist', id], { replaceUrl: true });
+        return EMPTY;
+      }),
+      catchError((err) => {
+        if (err?.status === 401) {
+          return of({ error: 'Log in to see artists.' });
+        }
+        if (err?.status === 404) {
+          return of({ error: 'Artist not found.' });
+        }
+        return of({ error: 'Could not load this artist right now, try again in a moment.' });
+      })
+    );
+  }
+
   private loadById(artistId: number) {
     return this.logService.getArtist(artistId).pipe(
       map((res) => ({ artist: (res?.artist ?? res) as ArtistDetail })),
@@ -174,6 +191,11 @@ export class ArtistComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.stopGallery();
+  }
+
+  origin(a: ArtistDetail, short = false): string {
+    const type = a.type || 'Artist';
+    return a.country ? `${type} from ${short ? a.country : countryNameInText(a.country)}` : type;
   }
 
   private setupGallery(a: ArtistDetail): void {

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 export type ShowLocation = {
   country: string;
@@ -101,6 +102,15 @@ export type LogEntryDetail = {
   support_names?: string[];
 };
 
+export type ArtistPreview = {
+  id: number | null;
+  deezer_id: number | null;
+  name: string;
+  country: string | null;
+  disambiguation: string | null;
+  image: string | null;
+};
+
 @Injectable({
   providedIn: 'root',
 })
@@ -162,11 +172,18 @@ export class LogService {
     return this.http.get<any>(`${this.apiUrl}/api/artist/${artistId}`, { withCredentials: true });
   }
 
-  searchArtist(query: string, genre?: string): Observable<any> {
-    let params = new HttpParams().set('q', query);
-    if (genre?.trim()) {
-      params = params.set('genre', genre.trim());
-    }
-    return this.http.get<any>(`${this.apiUrl}/api/artist/search`, { params, withCredentials: true });
+  importDeezerArtist(deezerId: number): Observable<{ id: number }> {
+    return this.http.post<{ id: number }>(`${this.apiUrl}/api/artist/deezer/${deezerId}`, {}, { withCredentials: true });
+  }
+
+  searchArtist(query: string): Observable<ArtistPreview[]> {
+    const params = new HttpParams().set('q', query.trim().slice(0, 100));
+    return this.http.get<ArtistPreview[]>(`${this.apiUrl}/api/artist/preview`, { params, withCredentials: true });
+  }
+
+  resolveArtist(artist: Pick<ArtistPreview, 'id' | 'deezer_id'>): Observable<number> {
+    return artist.id !== null
+      ? of(artist.id)
+      : this.importDeezerArtist(artist.deezer_id!).pipe(map((res) => res.id));
   }
 }

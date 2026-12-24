@@ -9,12 +9,14 @@ import { FormsModule } from '@angular/forms';
 import { ToastService } from '../services/toast-service';
 import { DropdownComponent } from '../dropdown-component/dropdown-component';
 import { SettingsService, CustomizationType, UpdateNotifications, CurrencyCode, DecimalSeparator, TimeFormat } from '../services/settings-service';
+import { copyText } from '../services/clipboard';
 import { VersionService } from '../services/version-service';
 import { MenuService } from '../services/menu-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { PasswordInputComponent } from '../password-input-component/password-input-component';
 
 @Component({
-  imports: [CommonModule, FormsModule, DropdownComponent, RouterLink, SpinnerMiniComponent],
+  imports: [CommonModule, FormsModule, DropdownComponent, RouterLink, SpinnerMiniComponent, PasswordInputComponent],
   selector: 'app-overlay-component',
   styleUrl: './overlay-component.css',
   templateUrl: './overlay-component.html',
@@ -59,6 +61,7 @@ export class OverlayComponent implements OnInit {
   passwordInput: string = '';
   passwordRepeatInput: string = '';
   inviteCodeInput: string = '';
+  gatewayLoading: boolean = false;
 
   generatedInviteCode: string = '';
   inviteLoading: boolean = false;
@@ -213,8 +216,11 @@ export class OverlayComponent implements OnInit {
       return;
     }
 
-    await navigator.clipboard.writeText(this.generatedInviteCode);
-    this.toast.showToast('success', 'Copied invite code');
+    if (await copyText(this.generatedInviteCode)) {
+      this.toast.showToast('success', 'Copied invite code');
+    } else {
+      this.toast.showToast('error', 'Could not copy, please select the code yourself');
+    }
   }
 
   close() {
@@ -260,83 +266,18 @@ export class OverlayComponent implements OnInit {
     }
 
     if (this.overlayState.type === 'settings') {
-      this.gateway.getProfile().subscribe({
-        next: (profile) => {
-          if (!profile) {
-            this.overlay.hideOverlay();
-            return;
-          }
-
-          const hasSettingsChanged =
-            profile.currency !== this.selectedCurrencyCode ||
-            profile.decimal_separator !== this.selectedDecimalSeparator ||
-            profile.time_format !== this.selectedTimeFormat;
-
-          if (!hasSettingsChanged) {
-            this.overlay.hideOverlay();
-            return;
-          }
-
-          const newUpdate: UserUpdate = {
-            currency: this.selectedCurrencyCode,
-            decimal_separator: this.selectedDecimalSeparator,
-            time_format: this.selectedTimeFormat
-          };
-
-          this.gateway.editProfile(newUpdate).subscribe({
-            next: () => {
-              this.toast.showToast('success', 'Saved settings');
-              this.overlay.hideOverlay();
-            },
-            error: () => {
-              this.toast.showToast('error', 'Failed to save settings');
-              this.overlay.hideOverlay();
-            },
-          });
-        },
-        error: () => {
-          this.overlay.hideOverlay();
-        },
+      this.closeAndSave('settings', {
+        currency: this.selectedCurrencyCode,
+        decimal_separator: this.selectedDecimalSeparator,
+        time_format: this.selectedTimeFormat,
       });
       return;
     }
 
     if (this.overlayState.type === 'customization') {
-      this.gateway.getProfile().subscribe({
-        next: (profile) => {
-          if (!profile) {
-            this.overlay.hideOverlay();
-            return;
-          }
-
-          const hasColorChanged =
-            profile.background_color !== this.selectedBackgroundColor ||
-            profile.accent_color !== this.selectedAccentColor;
-
-          if (!hasColorChanged) {
-            this.overlay.hideOverlay();
-            return;
-          }
-
-          const newUpdate: UserUpdate = {
-            accent_color: this.selectedAccentColor,
-            background_color: this.selectedBackgroundColor,
-          };
-
-          this.gateway.editProfile(newUpdate).subscribe({
-            next: () => {
-              this.toast.showToast('success', 'Saved colors');
-              this.overlay.hideOverlay();
-            },
-            error: () => {
-              this.toast.showToast('error', 'Failed to save colors');
-              this.overlay.hideOverlay();
-            },
-          });
-        },
-        error: () => {
-          this.overlay.hideOverlay();
-        },
+      this.closeAndSave('colors', {
+        accent_color: this.selectedAccentColor,
+        background_color: this.selectedBackgroundColor,
       });
       return;
     }
@@ -344,9 +285,29 @@ export class OverlayComponent implements OnInit {
     this.overlay.hideOverlay();
   }
 
+  private closeAndSave(what: string, update: UserUpdate): void {
+    this.overlay.hideOverlay();
+    this.gateway.getProfile().subscribe({
+      next: (profile) => {
+        const hasChanged = profile && Object.entries(update).some(([key, value]) => profile[key] !== value);
+        if (!hasChanged) return;
+
+        this.gateway.editProfile(update).subscribe({
+          next: () => this.toast.showToast('success', `Saved ${what}`),
+          error: () => this.toast.showToast('error', `Failed to save ${what}`),
+        });
+      },
+      error: () => { },
+    });
+  }
+
   login() {
+    if (this.gatewayLoading) return;
+    this.gatewayLoading = true;
+    this.cdr.markForCheck();
     this.gateway.login(this.usernameInput, this.passwordInput).subscribe({
       next: () => {
+        this.gatewayLoading = false;
         this.gateway.getProfile().subscribe({
           next: (profile) => {
             this.toast.showToast("success", `Welcome back, ${profile.username}!`);
@@ -360,6 +321,8 @@ export class OverlayComponent implements OnInit {
         this.close();
       },
       error: (err) => {
+        this.gatewayLoading = false;
+        this.cdr.markForCheck();
         const detail = err?.error?.detail;
         const message = (err?.status === 403 || err?.status === 429) && typeof detail === 'string'
           ? detail
@@ -372,13 +335,17 @@ export class OverlayComponent implements OnInit {
   }
 
   register() {
+    if (this.gatewayLoading) return;
     if (this.passwordInput != this.passwordRepeatInput) {
       this.toast.showToast("error", "Passwords do not match");
       return;
     }
 
+    this.gatewayLoading = true;
+    this.cdr.markForCheck();
     this.gateway.register(this.usernameInput, this.emailInput, this.passwordInput, this.inviteCodeInput).subscribe({
       next: () => {
+        this.gatewayLoading = false;
         const email = this.emailInput;
         this.clearForm();
         this.gateway.getProfile().subscribe({
@@ -396,6 +363,8 @@ export class OverlayComponent implements OnInit {
         });
       },
       error: (err) => {
+        this.gatewayLoading = false;
+        this.cdr.markForCheck();
         const detail = err?.error?.detail;
         const message = typeof detail === 'string'
           ? detail
@@ -417,6 +386,7 @@ export class OverlayComponent implements OnInit {
   }
 
   verify(): void {
+    if (this.verifyLoading) return;
     const code = this.verifyCodeInput.replace(/\s/g, '');
     if (!/^\d{6}$/.test(code)) {
       this.toast.showToast("error", "The code has 6 digits");
@@ -469,6 +439,7 @@ export class OverlayComponent implements OnInit {
   }
 
   sendResetCode(): void {
+    if (this.resetLoading) return;
     const email = this.resetEmail.trim();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
       this.toast.showToast("error", "Enter the email of your account");
@@ -493,6 +464,7 @@ export class OverlayComponent implements OnInit {
   }
 
   confirmReset(): void {
+    if (this.resetLoading) return;
     const code = this.resetCode.replace(/\s/g, '');
     if (!/^\d{6}$/.test(code)) {
       this.toast.showToast("error", "The code has 6 digits");
@@ -588,7 +560,6 @@ export class OverlayComponent implements OnInit {
   }
 
   async copyDebugInfo() {
-    this.toast.showToast("success", "Copied debug information");
     const info = this.getDebugInfo();
     const text = [
       `Browser: ${info.browser} ${info.version}`,
@@ -596,7 +567,11 @@ export class OverlayComponent implements OnInit {
       `User-Agent: ${info.userAgent}`
     ].join('\n');
 
-    await navigator.clipboard.writeText(text);
+    if (await copyText(text)) {
+      this.toast.showToast("success", "Copied debug information");
+    } else {
+      this.toast.showToast("error", "Could not copy the debug information");
+    }
   }
 
   async clearData() {

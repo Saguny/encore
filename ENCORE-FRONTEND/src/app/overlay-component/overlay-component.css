@@ -78,3 +78,16 @@
   flex-direction: column;
   gap: 1em;
 }
+@media (max-width: 480px) {
+    #gateway-overlay label.form-row,
+    #reset-overlay label.form-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    #gateway-overlay label.form-row>span:first-child,
+    #reset-overlay label.form-row>span:first-child {
+        flex: none;
+        text-align: left;
+    }
+}

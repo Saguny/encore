@@ -1,0 +1,14 @@
+:host {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.probe {
+    position: absolute;
+    left: 0;
+    right: 0;
+    visibility: hidden;
+}

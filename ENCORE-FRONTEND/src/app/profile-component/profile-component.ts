@@ -11,6 +11,7 @@ import { TitleService } from '../services/title-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
 import { OverlayService } from '../services/overlay-service';
+import { countryName } from '../services/country-name';
 
 type ProfileTab = 'general' | 'logs' | 'lists' | 'followers' | 'following';
 
@@ -20,6 +21,8 @@ type ProfileTab = 'general' | 'logs' | 'lists' | 'followers' | 'following';
   templateUrl: './profile-component.html',
 })
 export class ProfileComponent implements OnInit {
+  readonly countryName = countryName;
+
   private route = inject(ActivatedRoute);
   public gateway = inject(GatewayService);
   private userService = inject(UserService);

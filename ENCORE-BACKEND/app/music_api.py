@@ -4,6 +4,8 @@ import logging
 import os
 import re
 import time
+import unicodedata
+from difflib import SequenceMatcher
 from urllib.parse import quote, unquote_plus, urlparse
 
 import httpx
@@ -29,20 +31,40 @@ async def close() -> None:
 _mb_lock = asyncio.Lock()
 _mb_next = 0.0
 
+MB_TRIES = 6
+MB_PAUSE_SECONDS = 30
+_mb_fails = 0
+_mb_down_until = 0.0
+
+class MusicbrainzDown(httpx.HTTPError):
+    def __init__(self):
+        super().__init__("musicbrainz is not reachable")
+
 async def _mb_get(path: str, params: dict, gone=None) -> dict | None:
-    global _mb_next
-    for attempt in range(3):
+    global _mb_next, _mb_fails, _mb_down_until
+    for _ in range(MB_TRIES):
         async with _mb_lock:
+            if time.monotonic() < _mb_down_until:
+                raise MusicbrainzDown
             wait = _mb_next - time.monotonic()
             if wait > 0:
                 await asyncio.sleep(wait)
             if gone and await gone():
                 raise Gone
             _mb_next = time.monotonic() + 1.1
-            r = await _client.get(MB_URL + path, params={**params, "fmt":"json"})
-            if r.status_code != 503:
+            try:
+                r = await _client.get(MB_URL + path, params={**params, "fmt":"json"})
+            except httpx.TransportError:
+                r = None
+            if r is not None and r.status_code != 503:
+                _mb_fails = 0
                 break
-            await asyncio.sleep(1 + attempt)
+            _mb_next = time.monotonic() + 1.1
+            _mb_fails += 1
+            if _mb_fails >= MB_TRIES:
+                _mb_down_until = time.monotonic() + MB_PAUSE_SECONDS
+    else:
+        raise MusicbrainzDown
     if r.status_code in (400, 404):
         return None
     r.raise_for_status()
@@ -161,11 +183,16 @@ async def _audiodb_photos(mbid: str) -> list[str] | None:
         return []
     return [f"{artist[f]}/medium" for f in AUDIODB_PHOTO_FIELDS if artist.get(f)]
 
+def _raise_if_down(r: httpx.Response) -> None:
+    if r.status_code == 429 or r.status_code >= 500:
+        r.raise_for_status()
+
 async def _wikipedia(links: dict[str, str]) -> dict | None:
     m = re.search(r"wikidata\.org/wiki/(Q\d+)", links.get("wikidata", ""))
     if not m:
         return None
     r = await _client.get(f"https://www.wikidata.org/wiki/Special:EntityData/{m.group(1)}.json")
+    _raise_if_down(r)
     if r.status_code != 200:
         return None
     entity = next(iter(r.json().get("entities", {}).values()), {})
@@ -173,6 +200,7 @@ async def _wikipedia(links: dict[str, str]) -> dict | None:
     if not title:
         return None
     r = await _client.get("https://en.wikipedia.org/api/rest_v1/page/summary/" + quote(title.replace(" ", "_"), safe=""))
+    _raise_if_down(r)
     if r.status_code != 200:
         return None
     data = r.json()
@@ -186,6 +214,53 @@ def _bio(lastfm: dict | None) -> str | None:
     text = re.sub(r"<[^>]+>", "", text)
     text = re.sub(r"\s+", " ", html.unescape(text)).strip()
     return text or None
+def plain_name(name: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", name).casefold() if c.isalnum())
+
+def is_close(q: str, name: str) -> bool:
+    q, name = plain_name(q), plain_name(name)
+    return q in name or SequenceMatcher(None, q, name).ratio() >= 0.8
+
+DEEZER_SEARCH_CACHE_SECONDS = 3600
+_deezer_searches: dict[str, tuple[float, list[dict]]] = {}
+
+async def search_deezer(q: str) -> list[dict]:
+    key = q.lower()
+    cached = _deezer_searches.get(key)
+    if cached and time.monotonic() - cached[0] < DEEZER_SEARCH_CACHE_SECONDS:
+        return cached[1]
+
+    data = await _deezer_get("/search/artist", {"q": q, "limit": 25}) or {}
+    hits = []
+    for i, a in enumerate(data.get("data", [])):
+        if i == 0 or is_close(q, a["name"]):
+            hits.append({"deezer_id": a["id"], "name": a["name"], "image": _images(a).get("medium")})
+
+    if len(_deezer_searches) >= 500:
+        _deezer_searches.clear()
+    _deezer_searches[key] = (time.monotonic(), hits)
+    return hits
+
+async def deezer_artist(deezer_id: int) -> dict | None:
+    deezer = await _deezer_artist(deezer_id)
+    if deezer is None:
+        return None
+    return {
+        "name": deezer["name"],
+        "deezer_id": deezer["id"],
+        "images": _images(deezer),
+        "links": {"deezer": deezer["link"]},
+        "album_count": deezer.get("nb_album"),
+    }
+
+async def find_on_musicbrainz(deezer_id: int, name: str) -> dict | None:
+    page = await _mb_get("/url", {"resource": f"https://www.deezer.com/artist/{deezer_id}", "inc": "artist-rels"}) or {}
+    linked = [_basic(rel["artist"]) for rel in page.get("relations", []) if "artist" in rel]
+    found = linked or await search_artists(name, 5)
+    artist = next((a for a in found if plain_name(a["name"]) == plain_name(name)), None)
+    if artist is None and linked:
+        artist = linked[0]
+    return artist
 
 def _images(deezer: dict | None) -> dict:
     # if deezer has no photo the url has an empty hash like /images/artist//500x500
@@ -197,6 +272,8 @@ def _images(deezer: dict | None) -> dict:
         "big": deezer["picture_big"],        # 500px
         "xl": deezer["picture_xl"],          # 1000px
     }
+
+LASTFM_TEMPORARY = {8, 11, 16, 29}
 
 class LastfmError(httpx.HTTPError):
     def __init__(self, code: int, message: str):
@@ -248,7 +325,7 @@ async def similar_artists(mbid: str, links: dict[str, str]) -> list[dict]:
     ]
 
 # everything we can get for one artist, None if the mbid doesnt exist
-async def fetch_artist(mbid: str) -> dict | None:
+async def fetch_artist(mbid: str, deezer_id: int | None = None) -> dict | None:
     a = await _mb_get(f"/artist/{mbid}", {"inc": "genres tags url-rels"})
     if a is None:
         return None
@@ -261,6 +338,8 @@ async def fetch_artist(mbid: str) -> dict | None:
     # some artists have more than one deezer page (radiohead has 2), take the one with the most fans
     candidates = await asyncio.gather(*(_deezer_artist(i) for i in _deezer_ids(relations)[:3]))
     deezer = max((c for c in candidates if c), key=lambda c: c.get("nb_fan", 0), default=None)
+    if deezer is None and deezer_id:
+        deezer = await _deezer_artist(deezer_id)
     if deezer is None:
         deezer = await _deezer_by_name(a["name"])
 
@@ -268,10 +347,12 @@ async def fetch_artist(mbid: str) -> dict | None:
     if deezer:
         links["deezer"] = deezer["link"]
 
+    complete = True
     try:
         lastfm = await _lastfm_artist(a["id"], links)
-    except httpx.HTTPError:
+    except httpx.HTTPError as e:
         lastfm = None  # last.fm down or no pro key, the rest is still worth saving
+        complete = isinstance(e, LastfmError) and e.code not in LASTFM_TEMPORARY
     if lastfm:
         links.setdefault("lastFm", lastfm["url"])
 
@@ -279,11 +360,14 @@ async def fetch_artist(mbid: str) -> dict | None:
         wikipedia = await _wikipedia(links)
     except (httpx.HTTPError, ValueError):
         wikipedia = None
+        complete = False
 
     try:
         photos = await _audiodb_photos(a["id"])
     except (httpx.HTTPError, ValueError):
         photos = None
+    if photos is None:
+        complete = False
     if wikipedia and wikipedia["url"]:
         links["wikipedia"] = wikipedia["url"]
 
@@ -299,6 +383,7 @@ async def fetch_artist(mbid: str) -> dict | None:
         "album_count": deezer.get("nb_album") if deezer else None,
         "bio": _bio(lastfm) or (wikipedia["bio"] if wikipedia else None),
         "photos": photos,
+        "complete": complete,
     }
     if lastfm is None:
         result.pop("listeners")

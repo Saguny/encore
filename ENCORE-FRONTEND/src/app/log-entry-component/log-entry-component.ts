@@ -10,7 +10,11 @@ import { OverlayService } from '../services/overlay-service';
 import { TitleService } from '../services/title-service';
 import { DecimalSeparator, SettingsService, TimeFormat } from '../services/settings-service';
 import { SpinnerComponent } from '../spinner-component/spinner-component';
+import { FitTextComponent } from '../fit-text-component/fit-text-component';
+import { StarRatingComponent } from '../star-rating-component/star-rating-component';
 import { artistImages, shuffle } from '../services/artist-images';
+import { copyText } from '../services/clipboard';
+import { countryName } from '../services/country-name';
 
 export type ResolvedArtist = {
   id: number | null;
@@ -20,7 +24,7 @@ export type ResolvedArtist = {
 
 @Component({
   selector: 'app-log-entry-component',
-  imports: [RouterLink, SpinnerComponent],
+  imports: [RouterLink, SpinnerComponent, FitTextComponent, StarRatingComponent],
   templateUrl: './log-entry-component.html',
   styleUrl: './log-entry-component.css',
 })
@@ -50,7 +54,6 @@ export class LogEntryComponent implements OnInit, OnDestroy {
   errorMessage: string | null = null;
   activeTab = 'overview';
 
-  copiedShare = false;
   isDeleting = false;
   private currentUserId: number | null = null;
 
@@ -461,6 +464,10 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     return `${String(hours24).padStart(2, '0')}:${minutes}`;
   }
 
+  place(entry: LogEntryDetail, short = false): string {
+    return [entry.venue, entry.city, short ? entry.country : countryName(entry.country)].filter(Boolean).join(', ');
+  }
+
   formatDateDisplay(dateStr?: string | null): string {
     if (!dateStr) return '';
     const trimmed = dateStr.trim();
@@ -503,31 +510,12 @@ export class LogEntryComponent implements OnInit, OnDestroy {
     });
   }
 
-  normalizeRating(rating: number): number {
-    const num = Number(rating);
-    if (Number.isNaN(num)) return 0;
-    const scaled = num > 5 ? num / 2 : num / 2;
-    return Math.max(0.5, Math.min(5, scaled));
-  }
-
-  formatRatingStars(rating: number): string {
-    const normalized = this.normalizeRating(rating);
-    const full = Math.floor(normalized);
-    const half = normalized - full >= 0.5 ? '⯨' : '';
-    return '★'.repeat(full) + half;
-  }
-
-  shareEntry(): void {
-    const url = window.location.href;
-    navigator.clipboard?.writeText(url).then(() => {
-      this.copiedShare = true;
+  async shareEntry(): Promise<void> {
+    if (await copyText(window.location.href)) {
       this.toast.showToast('success', 'Link copied to clipboard');
-      this.cdr.detectChanges();
-      setTimeout(() => {
-        this.copiedShare = false;
-        this.cdr.detectChanges();
-      }, 2000);
-    });
+    } else {
+      this.toast.showToast('error', 'Could not copy the link, please copy it from the address bar');
+    }
   }
 
   editEntry(): void {

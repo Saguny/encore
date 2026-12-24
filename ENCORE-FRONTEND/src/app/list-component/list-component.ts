@@ -6,6 +6,7 @@ import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUnt
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ListCreate, ListDetail, ListService, ListType, ListUpdate, ListVisibility } from '../services/list-service';
 import { GatewayService } from '../services/gateway-service';
+import { LogService } from '../services/log-service';
 import { ToastService } from '../services/toast-service';
 
 export type ListItemDraft = {
@@ -15,7 +16,7 @@ export type ListItemDraft = {
   imageUrl: string | null;
 };
 
-type ItemOption = DropdownOption & { id: number };
+type ItemOption = DropdownOption & { id: number | null; deezerId?: number | null };
 
 @Component({
   imports: [FormsModule],
@@ -27,6 +28,7 @@ export class ListComponent implements OnInit, OnDestroy {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private lists = inject(ListService);
+  private logs = inject(LogService);
   private gateway = inject(GatewayService);
   private toast = inject(ToastService);
   private cdr = inject(ChangeDetectorRef);
@@ -171,23 +173,37 @@ export class ListComponent implements OnInit, OnDestroy {
 
   onSearchSelect(option: DropdownOption): void {
     const picked = option as ItemOption;
-    this.addItem({
-      id: picked.id,
-      title: picked.title,
-      subtitle: picked.description ?? null,
-      imageUrl: picked.imageUrl ?? null,
-    });
     this.searchInput = '';
     this.searchSuggestions = [];
+
+    this.logs
+      .resolveArtist({ id: picked.id, deezer_id: picked.deezerId ?? null })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (id) => {
+          this.addItem({
+            id,
+            title: picked.title,
+            subtitle: picked.description ?? null,
+            imageUrl: picked.imageUrl ?? null,
+          });
+          this.cdr.markForCheck();
+        },
+        error: (err) => {
+          console.error('Failed to save artist:', err);
+          this.toast.showToast('error', `Could not add ${picked.title}`);
+        },
+      });
   }
 
   private findItems(query: string): Observable<ItemOption[]> {
     if (this.type === 'artist') {
       if (query.length < 2) return of([]);
-      return this.lists.searchArtists(query).pipe(
+      return this.logs.searchArtist(query).pipe(
         map((results) =>
-          (Array.isArray(results) ? results : []).map((a: any) => ({
+          results.map((a) => ({
             id: a.id,
+            deezerId: a.deezer_id,
             title: a.name,
             description: [a.disambiguation, a.country].filter(Boolean).join(' ★ ') || undefined,
             imageUrl: a.image ?? undefined,

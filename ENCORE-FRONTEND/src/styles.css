@@ -468,7 +468,8 @@ label.form-row.label-wide>span:first-child {
 label.form-row>input,
 label.form-row>select,
 label.form-row>.select-container,
-label.form-row>app-dropdown-component {
+label.form-row>app-dropdown-component,
+label.form-row>password-input {
     flex: 1;
     min-width: 0;
 }

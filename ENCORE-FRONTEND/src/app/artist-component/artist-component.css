@@ -112,6 +112,10 @@ fieldset {
     padding: 0.5em;
 }
 
+fit-text {
+    margin: 0 0.5em;
+}
+
 .bio {
     margin: 0;
     line-height: 1.5;

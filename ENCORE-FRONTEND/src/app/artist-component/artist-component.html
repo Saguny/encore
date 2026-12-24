@@ -38,9 +38,7 @@
         <div class="hero-highlights">
             <fieldset>
                 <legend>Who?</legend>
-                <span class="highlights-details">
-                    {{ a.type || 'Artist' }}@if (a.country) { from {{ a.country }} }
-                </span>
+                <fit-text [full]="origin(a)" [short]="origin(a, true)" />
             </fieldset>
 
             @if (activeYears(a)) {

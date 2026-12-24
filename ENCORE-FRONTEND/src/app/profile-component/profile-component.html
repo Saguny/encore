@@ -111,7 +111,7 @@
   @for (log of logs; track log.id) {
   <div class="capsule">
     <a [routerLink]="['/log', log.id]">{{ logTitle(log) }}</a>
-    <span>({{ log.type }} — {{ log.date_start }}, {{ log.city }}, {{ log.country }})</span>
+    <span>({{ log.type }} — {{ log.date_start }}, {{ log.city }}, {{ countryName(log.country) }})</span>
     @if (log.venue) {
     <span>@ {{ log.venue }}</span>
     }
@@ -162,7 +162,7 @@
   <div class="capsule">
     <a [routerLink]="['/user', f.username]">{{ f.username }}</a>
     @if (f.country) {
-    <span>({{ f.country }})</span>
+    <span>({{ countryName(f.country) }})</span>
     }
     @if (gateway.isLoggedIn() && me && f.username !== me.username) {
     <button type="button" class="secondary" [disabled]="busyUsers.has(f.username)" (click)="toggleFollowUser(f)">

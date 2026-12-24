@@ -1,6 +1,6 @@
 <div class="title">
     <h1>Discover</h1>
-    <h2>Artists you might like, new ones every day</h2>
+    <h2>Artists you might like</h2>
 </div>
 
 @if (isLoading) {
@@ -51,6 +51,7 @@
 </fieldset>
 }
 
+@if (!isLoading && !hasNoTaste) {
 <div class="action-row">
     <button type="button" (click)="refresh()" [disabled]="isRefreshing || isLoading">
         @if (isRefreshing) {
@@ -61,3 +62,4 @@
         }
     </button>
 </div>
+}

@@ -17,13 +17,20 @@
         <h1>Welcome Back!</h1>
         <div class="element-row">
             <label class="form-row"><span>Username:</span><input type="text" [(ngModel)]="usernameInput"></label>
-            <label class="form-row"><span>Password:</span><input type="password" [(ngModel)]="passwordInput"></label>
+            <label class="form-row"><span>Password:</span><password-input [(value)]="passwordInput" /></label>
         </div>
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
             <div class="element-row">
                 <button (click)="resetPassword()" class="secondary"><span>Forgot Password?</span></button>
-                <button (click)="login()"><span>Login</span></button>
+                <button (click)="login()" [disabled]="gatewayLoading">
+                    @if (gatewayLoading) {
+                    <spinner-mini />
+                    <span>Logging in...</span>
+                    } @else {
+                    <span>Login</span>
+                    }
+                </button>
             </div>
         </div>
         } @else if (activeTabGateway === 'register') {
@@ -34,9 +41,10 @@
                 <span>Email:</span>
                 <app-dropdown-component inputType="email" mode="email-domain" [(text)]="emailInput" />
             </label>
-            <label class="form-row"><span>Password:</span><input type="password" [(ngModel)]="passwordInput"></label>
-            <label class="form-row"><span>Repeat Password:</span><input type="password"
-                    [(ngModel)]="passwordRepeatInput"></label>
+            <label class="form-row"><span>Password:</span><password-input autocomplete="new-password"
+                    [(value)]="passwordInput" /></label>
+            <label class="form-row"><span>Repeat Password:</span><password-input autocomplete="new-password"
+                    [(value)]="passwordRepeatInput" /></label>
             <label class="form-row"><span>Invite Code:</span><input type="text" [(ngModel)]="inviteCodeInput"></label>
         </div>
         <br>
@@ -44,7 +52,14 @@
                 Privacy Policy</a>.</p>
         <div class="action-row">
             <button class="secondary" (click)="close()"><span>Close</span></button>
-            <button (click)="register()"><span>Register</span></button>
+            <button (click)="register()" [disabled]="gatewayLoading">
+                @if (gatewayLoading) {
+                <spinner-mini />
+                <span>Registering...</span>
+                } @else {
+                <span>Register</span>
+                }
+            </button>
         </div>
         }
     </div>
@@ -373,10 +388,10 @@
         <div class="element-row">
             <label class="form-row"><span>Code:</span><input type="text" inputmode="numeric"
                     autocomplete="one-time-code" maxlength="6" [(ngModel)]="resetCode"></label>
-            <label class="form-row"><span>New Password:</span><input type="password"
-                    [(ngModel)]="resetPasswordInput"></label>
-            <label class="form-row"><span>Repeat Password:</span><input type="password"
-                    [(ngModel)]="resetPasswordRepeat"></label>
+            <label class="form-row"><span>New Password:</span><password-input autocomplete="new-password"
+                    [(value)]="resetPasswordInput" /></label>
+            <label class="form-row"><span>Repeat Password:</span><password-input autocomplete="new-password"
+                    [(value)]="resetPasswordRepeat" /></label>
         </div>
         <div class="action-row">
             <button class="secondary" (click)="resetStep = 'email'"><span>Back</span></button>

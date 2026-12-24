@@ -4,12 +4,13 @@ import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UserProfileUpdate, UserService } from '../services/user-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { PasswordInputComponent } from '../password-input-component/password-input-component';
 import { UploadKind, UploadService } from '../services/upload-service';
 import { ToastService } from '../services/toast-service';
 
 @Component({
   selector: 'app-profile-edit',
-  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, SpinnerMiniComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterLink, SpinnerMiniComponent, PasswordInputComponent],
   styleUrl: './profile-edit-component.css',
   templateUrl: './profile-edit-component.html',
 })
@@ -97,7 +98,7 @@ export class ProfileEditComponent implements OnInit {
         this.loading.set(false);
       },
       error: () => {
-        this.errorMsg.set('Profildaten konnten nicht geladen werden.');
+        this.errorMsg.set('Could not load your profile.');
         this.loading.set(false);
       },
     });
@@ -109,7 +110,7 @@ export class ProfileEditComponent implements OnInit {
     input.value = '';
     if (!file) return;
     if (file.size > this.uploads.maxBytes) {
-      this.toast.showToast('error', 'Bild ist größer als 15 MB');
+      this.toast.showToast('error', 'Image is bigger than 15 MB');
       return;
     }
 
@@ -124,7 +125,7 @@ export class ProfileEditComponent implements OnInit {
           this.bannerPreview.set(url);
         }
         this.uploading.set(null);
-        this.toast.showToast('success', 'Bild hochgeladen, jetzt noch speichern');
+        this.toast.showToast('success', 'Image uploaded, remember to save');
       },
       error: (err) => {
         this.uploading.set(null);
@@ -145,7 +146,7 @@ export class ProfileEditComponent implements OnInit {
   requestEmailChange(): void {
     if (this.emailBusy()) return;
     if (!this.newEmail.trim() || !this.emailPassword) {
-      this.toast.showToast('error', 'Neue E-Mail und Passwort eingeben');
+      this.toast.showToast('error', 'Enter your new email and password');
       return;
     }
 
@@ -155,11 +156,11 @@ export class ProfileEditComponent implements OnInit {
         this.emailBusy.set(false);
         this.emailPassword = '';
         this.emailStep.set('confirm');
-        this.toast.showToast('success', `Code an ${this.newEmail.trim()} geschickt`);
+        this.toast.showToast('success', `Sent a code to ${this.newEmail.trim()}`);
       },
       error: (err) => {
         this.emailBusy.set(false);
-        this.toast.showToast('error', this.errorDetail(err, 'E-Mail konnte nicht geändert werden'));
+        this.toast.showToast('error', this.errorDetail(err, 'Could not change your email'));
       },
     });
   }
@@ -168,7 +169,7 @@ export class ProfileEditComponent implements OnInit {
     if (this.emailBusy()) return;
     const code = this.emailCode.replace(/\s/g, '');
     if (!/^\d{6}$/.test(code)) {
-      this.toast.showToast('error', 'Der Code hat 6 Ziffern');
+      this.toast.showToast('error', 'The code has 6 digits');
       return;
     }
 
@@ -178,11 +179,11 @@ export class ProfileEditComponent implements OnInit {
         this.emailBusy.set(false);
         this.currentEmail.set(this.newEmail.trim());
         this.cancelEmailChange();
-        this.toast.showToast('success', 'E-Mail geändert');
+        this.toast.showToast('success', 'Email changed');
       },
       error: (err) => {
         this.emailBusy.set(false);
-        this.toast.showToast('error', this.errorDetail(err, 'Code ist falsch oder abgelaufen'));
+        this.toast.showToast('error', this.errorDetail(err, 'Code is wrong or expired'));
       },
     });
   }
@@ -197,15 +198,15 @@ export class ProfileEditComponent implements OnInit {
   changePassword(): void {
     if (this.passwordBusy()) return;
     if (!this.currentPassword || !this.newPassword) {
-      this.toast.showToast('error', 'Aktuelles und neues Passwort eingeben');
+      this.toast.showToast('error', 'Enter your current and new password');
       return;
     }
     if (this.newPassword.length < 8) {
-      this.toast.showToast('error', 'Das neue Passwort braucht mindestens 8 Zeichen');
+      this.toast.showToast('error', 'The new password needs at least 8 characters');
       return;
     }
     if (this.newPassword !== this.newPasswordRepeat) {
-      this.toast.showToast('error', 'Die neuen Passwörter stimmen nicht überein');
+      this.toast.showToast('error', 'The new passwords do not match');
       return;
     }
 
@@ -216,18 +217,18 @@ export class ProfileEditComponent implements OnInit {
         this.currentPassword = '';
         this.newPassword = '';
         this.newPasswordRepeat = '';
-        this.toast.showToast('success', 'Passwort geändert, andere Geräte wurden abgemeldet');
+        this.toast.showToast('success', 'Password changed, other devices were logged out');
       },
       error: (err) => {
         this.passwordBusy.set(false);
-        this.toast.showToast('error', this.errorDetail(err, 'Passwort konnte nicht geändert werden'));
+        this.toast.showToast('error', this.errorDetail(err, 'Could not change your password'));
       },
     });
   }
 
   private errorDetail(err: any, fallback: string): string {
     const detail = err?.error?.detail;
-    if (err?.status === 403) return 'Aktuelles Passwort ist falsch';
+    if (err?.status === 403) return 'Current password is wrong';
     if (typeof detail === 'string') return detail;
     if (Array.isArray(detail) && detail[0]?.msg) return detail[0].msg;
     return fallback;
@@ -265,14 +266,14 @@ export class ProfileEditComponent implements OnInit {
     this.userService.updateMe(payload).subscribe({
       next: (updated) => {
         this.saving.set(false);
-        this.successMsg.set('Profil gespeichert.');
+        this.successMsg.set('Profile saved.');
         const targetUser = updated?.username || raw.username || this.routeUsername();
         if (targetUser) {
           this.router.navigate(['/user', targetUser]);
         }
       },
       error: () => {
-        this.errorMsg.set('Speichern fehlgeschlagen.');
+        this.errorMsg.set('Could not save your profile.');
         this.saving.set(false);
       },
     });

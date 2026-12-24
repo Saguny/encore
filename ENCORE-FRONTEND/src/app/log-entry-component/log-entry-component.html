@@ -24,10 +24,7 @@
         <div class="hero-highlights">
             <fieldset>
                 <legend>Where?</legend>
-                <span class="highlights-details">
-                    @if (entry.venue) { {{ entry.venue }}, }
-                    {{ entry.city }}, {{ entry.country }}
-                </span>
+                <fit-text [full]="place(entry)" [short]="place(entry, true)" />
             </fieldset>
 
             <fieldset>
@@ -131,8 +128,8 @@
 <fieldset>
     <legend>Rating</legend>
     @if (entry.rating) {
-    <span class="fieldset-text">{{ formatRatingStars(entry.rating) }} ({{ formatNumber(normalizeRating(entry.rating), 1)
-        }} / 5)</span>
+    <star-rating [value]="entry.rating" [readonly]="true" />
+    <span class="fieldset-text">{{ formatNumber(entry.rating / 2, 1) }} / 5</span>
     } @else {
     <span class="empty-text">No rating recorded.</span>
     }

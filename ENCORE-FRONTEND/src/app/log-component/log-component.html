@@ -106,24 +106,10 @@
 <div class="element-row">
     <label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
     <label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
-    <label>Rating:
-        <div class="select-container">
-            <select [(ngModel)]="rating">
-                <option [ngValue]="null" disabled>Select an option</option>
-                <option [value]="1">⯨</option>
-                <option [value]="2">★</option>
-                <option [value]="3">★⯨</option>
-                <option [value]="4">★★</option>
-                <option [value]="5">★★⯨</option>
-                <option [value]="6">★★★</option>
-                <option [value]="7">★★★⯨</option>
-                <option [value]="8">★★★★</option>
-                <option [value]="9">★★★★⯨</option>
-                <option [value]="10">★★★★★</option>
-            </select>
-        </div>
-    </label>
-    <button type="button" (click)="removeRating()"><span>Remove Rating</span></button>
+    <label>Rating:<star-rating [(value)]="rating" /></label>
+    @if (rating) {
+    <button type="button" class="secondary" (click)="removeRating()"><span>Remove Rating</span></button>
+    }
 </div>
 <h2>Merch</h2>
 <div class="element-row">
@@ -292,24 +278,10 @@
 <div class="element-row">
     <label>Review:<textarea rows="6" type="text" [(ngModel)]="review"></textarea></label>
     <label>Favorite Moment:<textarea rows="1" type="text" [(ngModel)]="favoriteMoment"></textarea></label>
-    <label>Rating:
-        <div class="select-container">
-            <select [(ngModel)]="rating">
-                <option [ngValue]="null" disabled>Select an option</option>
-                <option [value]="1">⯨</option>
-                <option [value]="2">★</option>
-                <option [value]="3">★⯨</option>
-                <option [value]="4">★★</option>
-                <option [value]="5">★★⯨</option>
-                <option [value]="6">★★★</option>
-                <option [value]="7">★★★⯨</option>
-                <option [value]="8">★★★★</option>
-                <option [value]="9">★★★★⯨</option>
-                <option [value]="10">★★★★★</option>
-            </select>
-        </div>
-    </label>
-    <button type="button" (click)="removeRating()"><span>Remove Rating</span></button>
+    <label>Rating:<star-rating [(value)]="rating" /></label>
+    @if (rating) {
+    <button type="button" class="secondary" (click)="removeRating()"><span>Remove Rating</span></button>
+    }
 </div>
 <h2>Merch</h2>
 <div class="element-row">

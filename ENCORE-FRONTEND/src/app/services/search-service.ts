@@ -5,6 +5,7 @@ import { catchError, map } from 'rxjs/operators';
 import { OverlayService } from './overlay-service';
 import { ListService } from './list-service';
 import { LogService, LogEntryDetail } from './log-service';
+import { countryName } from './country-name';
 
 export type SearchType = 'all' | 'shows' | 'logs' | 'lists' | 'artists' | 'users' | 'docs';
 export type SearchResultType = 'show' | 'list' | 'artist' | 'user' | 'doc';
@@ -78,7 +79,7 @@ export class SearchService {
                 (u): SearchResult => ({
                   type: 'user',
                   title: String(u.username ?? ''),
-                  description: [u.country, u.is_following ? 'Following' : null].filter(Boolean).join(' ★ '),
+                  description: [countryName(u.country), u.is_following ? 'Following' : null].filter(Boolean).join(' ★ '),
                   link: `/user/${encodeURIComponent(String(u.username ?? ''))}`,
                   picture: u.avatar_url ?? undefined,
                 })
@@ -90,19 +91,15 @@ export class SearchService {
 
     const artists$ =
       (type === 'all' || type === 'artists') && q.length >= 2
-        ? this.http
-          .get<any[]>(`${this.apiUrl}/api/artist/search`, {
-            params: new HttpParams().set('q', q).set('limit', '10'),
-            withCredentials: true,
-          })
+        ? this.logService.searchArtist(q)
           .pipe(
             map((list) =>
               (Array.isArray(list) ? list : []).map(
                 (a): SearchResult => ({
                   type: 'artist',
                   title: String(a.name ?? ''),
-                  description: [a.country, this.formatArtistGenres(a)].filter(Boolean).join(' ★ '),
-                  link: `/artist/${a.id ?? encodeURIComponent(String(a.name ?? ''))}`,
+                  description: [countryName(a.country), this.formatArtistGenres(a)].filter(Boolean).join(' ★ '),
+                  link: a.id ? `/artist/${a.id}` : `/artist/deezer/${a.deezer_id}`,
                   picture: a.image ?? undefined,
                 })
               )
@@ -136,7 +133,7 @@ export class SearchService {
           map((list) =>
             (Array.isArray(list) ? list : []).map((s): SearchResult => {
               const loggedBy = this.extractShowLogger(s);
-              const place = [s.venue, s.city, s.country].filter(Boolean).join(', ');
+              const place = [s.venue, s.city, countryName(s.country)].filter(Boolean).join(', ');
               return {
                 type: 'show',
                 title: String(s.name ?? s.artists?.[0]?.name ?? 'Untitled Log'),

@@ -53,6 +53,11 @@ export const routes: Routes = [
         canActivate: [AuthGuardService]
     },
     {
+        path: 'artist/deezer/:deezer_id',
+        title: 'Artist ★ ENCORE',
+        component: ArtistComponent
+    },
+    {
         path: 'artist/:artistname',
         title: 'Artist ★ ENCORE',
         component: ArtistComponent

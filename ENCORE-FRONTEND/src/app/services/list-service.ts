@@ -168,11 +168,6 @@ export class ListService {
     return this.http.delete<void>(`${this.apiUrl}/api/list/${listId}`, { withCredentials: true });
   }
 
-  searchArtists(query: string, limit = 10): Observable<any[]> {
-    const params = new HttpParams().set('q', query).set('limit', String(limit));
-    return this.http.get<any[]>(`${this.apiUrl}/api/artist/search`, { params, withCredentials: true });
-  }
-
   getUserLogs(username: string, limit = 100): Observable<any[]> {
     const params = new HttpParams().set('username', username).set('limit', String(limit));
     const req$ = this.http.get<any[]>(`${this.apiUrl}/api/log`, { params, withCredentials: true });

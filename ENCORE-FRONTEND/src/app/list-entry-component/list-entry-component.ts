@@ -4,6 +4,7 @@ import { Subject, of } from 'rxjs';
 import { catchError, finalize, switchMap, takeUntil, tap } from 'rxjs/operators';
 import { ListArtist, ListDetail, ListLog, ListService } from '../services/list-service';
 import { GatewayService } from '../services/gateway-service';
+import { copyText } from '../services/clipboard';
 import { ToastService } from '../services/toast-service';
 import { OverlayService } from '../services/overlay-service';
 import { DecimalSeparator, SettingsService, TimeFormat } from '../services/settings-service';
@@ -168,11 +169,11 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     const sepChar = this.decimalSeparator === 'point' ? '.' : ',';
     const otherSep = sepChar === ',' ? '.' : ',';
 
-    // Erst mit fester Basis formatieren und dann gezielt den Dezimaltrenner setzen
+    // format with a fixed base first, then put in the decimal separator
     const fixed = normalized.toFixed(fractionDigits);
     const [intPart, decPart] = fixed.split('.');
 
-    // Tausendertrennzeichen für den Ganzzahlteil (optional ohne Kollision mit Dezimaltrenner)
+    // thousands separator for the integer part, always the other one so it never clashes with the decimal separator
     const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, otherSep);
 
     if (!decPart || fractionDigits === 0) {
@@ -191,13 +192,13 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     if (!timeOrDateStr) return '';
     const trimmed = timeOrDateStr.trim();
 
-    // 1. Reine Uhrzeit: HH:mm, HH:mm:ss oder HH.mm
+    // 1. time only: HH:mm, HH:mm:ss or HH.mm
     const timeOnlyMatch = /^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/.exec(trimmed);
     if (timeOnlyMatch) {
       return this.formatHoursMinutes(Number(timeOnlyMatch[1]), timeOnlyMatch[2]);
     }
 
-    // 2. Datetime / ISO-String mit Uhrzeit (z. B. 2026-05-10T20:30:00 oder 2026-05-10 20:30)
+    // 2. datetime / ISO string with a time (e.g. 2026-05-10T20:30:00 or 2026-05-10 20:30)
     const isoTimeMatch = /[T\s](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(trimmed);
     if (isoTimeMatch) {
       return this.formatHoursMinutes(Number(isoTimeMatch[1]), isoTimeMatch[2]);
@@ -267,11 +268,12 @@ export class ListEntryComponent implements OnInit, OnDestroy {
     });
   }
 
-  shareList(): void {
-    const url = window.location.href;
-    navigator.clipboard?.writeText(url).then(() => {
+  async shareList(): Promise<void> {
+    if (await copyText(window.location.href)) {
       this.toast.showToast('success', 'Link copied to clipboard');
-    });
+    } else {
+      this.toast.showToast('error', 'Could not copy the link, please copy it from the address bar');
+    }
   }
 
   editList(): void {

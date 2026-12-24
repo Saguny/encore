@@ -97,7 +97,7 @@ async def fetch_similar(artist_id: int, mbid: str, links: dict) -> None:
 async def fetch_missing_similar(limit: int = SIMILAR_PER_RUN) -> int:
     rows = await get_pool().fetch(
         "SELECT id, mbid, links FROM artists a "
-        "WHERE (a.similar_at IS NULL OR a.similar_at < NOW() - make_interval(days => $1)) "
+        "WHERE a.mbid IS NOT NULL AND (a.similar_at IS NULL OR a.similar_at < NOW() - make_interval(days => $1)) "
         "AND (EXISTS (SELECT 1 FROM log_artists la WHERE la.artist_id = a.id) "
         "  OR EXISTS (SELECT 1 FROM encores e WHERE e.artist_id = a.id) "
         "  OR EXISTS (SELECT 1 FROM list_items i WHERE i.artist_id = a.id)) "

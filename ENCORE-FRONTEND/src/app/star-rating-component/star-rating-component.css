@@ -1,0 +1,47 @@
+:host {
+    --star: 1.75rem;
+    display: inline-grid;
+    align-items: center;
+    min-height: 2.4rem;
+    padding: 0 0.5em;
+    border: var(--border-muted);
+    background-color: var(--background-color);
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+:host(.readonly) {
+    min-height: 0;
+    padding: 0 0 0 0.25em;
+    border: none;
+    background-color: transparent;
+    cursor: default;
+}
+
+:host(:focus-visible) {
+    outline: var(--outline);
+    outline-offset: 2px;
+}
+
+svg {
+    grid-area: 1 / 1;
+    display: block;
+    width: calc(var(--star) * 5);
+    height: var(--star);
+    fill: var(--accent-color);
+    stroke: var(--accent-color);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.outline {
+    fill: none;
+}
+
+@media (pointer: coarse) {
+    :host(:not(.readonly)) {
+        --star: 2.5rem;
+        min-height: 3rem;
+    }
+}

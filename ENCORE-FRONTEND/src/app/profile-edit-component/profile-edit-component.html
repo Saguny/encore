@@ -1,8 +1,8 @@
-<h1>Profil bearbeiten</h1>
-<a [routerLink]="['/user', form.getRawValue().username || routeUsername()]">Zurück zum Profil</a>
+<h1>Edit Profile</h1>
+<a [routerLink]="['/user', form.getRawValue().username || routeUsername()]">Back to profile</a>
 
 @if (loading()) {
-<p>Lade Formulardaten...</p>
+<p>Loading your profile...</p>
 }
 
 @if (errorMsg()) {
@@ -26,8 +26,8 @@
   </div>
 
   <div>
-    <label for="country">Land</label>
-    <input id="country" type="text" formControlName="country" maxlength="2" placeholder="Ländercode, z.B. DE" />
+    <label for="country">Country</label>
+    <input id="country" type="text" formControlName="country" maxlength="2" placeholder="Country code, e.g. DE" />
   </div>
 
   <div>
@@ -40,7 +40,7 @@
     @if (uploading() === 'avatar') {
     <spinner-mini />
     }
-    <input id="avatar_url" type="text" formControlName="avatar_url" placeholder="oder Bild-URL einfügen"
+    <input id="avatar_url" type="text" formControlName="avatar_url" placeholder="or paste an image URL"
       (input)="onImageUrlInput('avatar')" />
   </div>
 
@@ -54,7 +54,7 @@
     @if (uploading() === 'banner') {
     <spinner-mini />
     }
-    <input id="banner_url" type="text" formControlName="banner_url" placeholder="oder Bild-URL einfügen"
+    <input id="banner_url" type="text" formControlName="banner_url" placeholder="or paste an image URL"
       (input)="onImageUrlInput('banner')" />
   </div>
 
@@ -69,20 +69,20 @@
   </div>
 
   <div>
-    <label for="currency">Währung</label>
+    <label for="currency">Currency</label>
     <input id="currency" type="text" formControlName="currency" />
   </div>
 
   <div>
-    <label for="decimal_separator">Dezimaltrennzeichen</label>
+    <label for="decimal_separator">Decimal Separator</label>
     <select id="decimal_separator" formControlName="decimal_separator">
-      <option value="comma">Komma (comma)</option>
-      <option value="point">Punkt (point)</option>
+      <option value="comma">Comma</option>
+      <option value="point">Point</option>
     </select>
   </div>
 
   <div>
-    <label for="time_format">Zeitformat</label>
+    <label for="time_format">Time Format</label>
     <select id="time_format" formControlName="time_format">
       <option value="12h">12h</option>
       <option value="24h">24h</option>
@@ -131,49 +131,49 @@
   <button type="submit" [disabled]="saving()">
     @if (saving()) {
     <spinner-mini />
-    <span>Speichere...</span>
+    <span>Saving...</span>
     } @else {
-    <span>Speichern</span>
+    <span>Save</span>
     }
   </button>
 </form>
 
 <h2>Account</h2>
 <fieldset>
-  <legend>E-Mail ändern</legend>
-  <p>Aktuelle E-Mail: {{ currentEmail() }}</p>
+  <legend>Change Email</legend>
+  <p>Current email: {{ currentEmail() }}</p>
   @if (emailStep() === 'request') {
   <div>
-    <label for="new_email">Neue E-Mail</label>
+    <label for="new_email">New Email</label>
     <input id="new_email" type="email" [(ngModel)]="newEmail" />
   </div>
   <div>
-    <label for="email_password">Aktuelles Passwort</label>
-    <input id="email_password" type="password" [(ngModel)]="emailPassword" />
+    <label for="email_password">Current Password</label>
+    <password-input inputId="email_password" [(value)]="emailPassword" />
   </div>
   <button type="button" (click)="requestEmailChange()" [disabled]="emailBusy()">
     @if (emailBusy()) {
     <spinner-mini />
-    <span>Sende Code...</span>
+    <span>Sending code...</span>
     } @else {
-    <span>Code senden</span>
+    <span>Send Code</span>
     }
   </button>
   } @else {
-  <p>Wir haben einen Code an {{ newEmail }} geschickt.</p>
+  <p>We sent a code to {{ newEmail }}.</p>
   <div>
     <label for="email_code">Code</label>
     <input id="email_code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
       [(ngModel)]="emailCode" />
   </div>
   <div class="element-row">
-    <button type="button" class="secondary" (click)="cancelEmailChange()"><span>Abbrechen</span></button>
+    <button type="button" class="secondary" (click)="cancelEmailChange()"><span>Cancel</span></button>
     <button type="button" (click)="confirmEmailChange()" [disabled]="emailBusy()">
       @if (emailBusy()) {
       <spinner-mini />
-      <span>Prüfe...</span>
+      <span>Checking...</span>
       } @else {
-      <span>Bestätigen</span>
+      <span>Confirm</span>
       }
     </button>
   </div>
@@ -181,25 +181,25 @@
 </fieldset>
 
 <fieldset>
-  <legend>Passwort ändern</legend>
+  <legend>Change Password</legend>
   <div>
-    <label for="current_password">Aktuelles Passwort</label>
-    <input id="current_password" type="password" [(ngModel)]="currentPassword" />
+    <label for="current_password">Current Password</label>
+    <password-input inputId="current_password" [(value)]="currentPassword" />
   </div>
   <div>
-    <label for="new_password">Neues Passwort</label>
-    <input id="new_password" type="password" [(ngModel)]="newPassword" />
+    <label for="new_password">New Password</label>
+    <password-input inputId="new_password" autocomplete="new-password" [(value)]="newPassword" />
   </div>
   <div>
-    <label for="new_password_repeat">Neues Passwort wiederholen</label>
-    <input id="new_password_repeat" type="password" [(ngModel)]="newPasswordRepeat" />
+    <label for="new_password_repeat">Repeat New Password</label>
+    <password-input inputId="new_password_repeat" autocomplete="new-password" [(value)]="newPasswordRepeat" />
   </div>
   <button type="button" (click)="changePassword()" [disabled]="passwordBusy()">
     @if (passwordBusy()) {
     <spinner-mini />
-    <span>Ändere...</span>
+    <span>Changing...</span>
     } @else {
-    <span>Passwort ändern</span>
+    <span>Change Password</span>
     }
   </button>
 </fieldset>

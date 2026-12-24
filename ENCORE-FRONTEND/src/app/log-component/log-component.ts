@@ -1,12 +1,14 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subject, forkJoin, of, firstValueFrom, isObservable } from 'rxjs';
-import { catchError, debounceTime, distinctUntilChanged, map, switchMap, takeUntil } from 'rxjs/operators';
-import { LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
+import { Observable, Subject, forkJoin, of, firstValueFrom, isObservable } from 'rxjs';
+import { catchError, debounceTime, distinctUntilChanged, finalize, map, shareReplay, switchMap, takeUntil, tap } from 'rxjs/operators';
+import { ArtistPreview, LogEntryDetail, LogService, Show, ShowLocation, Ticket, MerchItem } from '../services/log-service';
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
+import { countryName, searchCountries } from '../services/country-name';
+import { StarRatingComponent } from '../star-rating-component/star-rating-component';
 import { OverlayService } from '../services/overlay-service';
 import { UploadService } from '../services/upload-service';
 
@@ -14,12 +16,12 @@ type ArtistRole = 'headlining' | 'supporting';
 type LogTab = 'show' | 'festival';
 
 interface ArtistDropdownOption extends DropdownOption {
-  id?: number;
+  artist: ArtistPreview;
 }
 
 @Component({
   selector: 'app-log-component',
-  imports: [FormsModule, DropdownComponent, SpinnerMiniComponent],
+  imports: [FormsModule, DropdownComponent, SpinnerMiniComponent, StarRatingComponent],
   styleUrl: './log-component.css',
   templateUrl: './log-component.html',
 })
@@ -28,6 +30,8 @@ export class LogComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
   private readonly artistSearch$ = new Subject<{ type: ArtistRole; query: string }>();
   private readonly artistDetailsCache = new Map<number, any>();
+  private readonly pickedArtists = new Map<string, ArtistPreview>();
+  private readonly artistLookups = new Map<string, Observable<number | null>>();
   private readonly cdr = inject(ChangeDetectorRef);
 
   constructor(
@@ -75,7 +79,7 @@ export class LogComponent implements OnInit, OnDestroy {
 
   review: string | null = null;
   favoriteMoment: string | null = null;
-  rating: number | string | null = null;
+  rating: number | null = null;
 
   ticket: Ticket = {
     cost: null,
@@ -98,71 +102,6 @@ export class LogComponent implements OnInit, OnDestroy {
   uploadingPhotos = false;
   uploadingSnapshot = false;
 
-  readonly countries: DropdownOption[] = [
-    { title: 'Germany (DE)' },
-    { title: 'United Kingdom (GB)' },
-    { title: 'United States (US)' },
-    { title: 'Canada (CA)' },
-    { title: 'Mexico (MX)' },
-    { title: 'Brazil (BR)' },
-    { title: 'Argentina (AR)' },
-    { title: 'Chile (CL)' },
-    { title: 'Colombia (CO)' },
-    { title: 'Peru (PE)' },
-    { title: 'France (FR)' },
-    { title: 'Netherlands (NL)' },
-    { title: 'Belgium (BE)' },
-    { title: 'Luxembourg (LU)' },
-    { title: 'Austria (AT)' },
-    { title: 'Switzerland (CH)' },
-    { title: 'Spain (ES)' },
-    { title: 'Portugal (PT)' },
-    { title: 'Italy (IT)' },
-    { title: 'Ireland (IE)' },
-    { title: 'Sweden (SE)' },
-    { title: 'Norway (NO)' },
-    { title: 'Denmark (DK)' },
-    { title: 'Finland (FI)' },
-    { title: 'Iceland (IS)' },
-    { title: 'Poland (PL)' },
-    { title: 'Czechia (CZ)' },
-    { title: 'Slovakia (SK)' },
-    { title: 'Hungary (HU)' },
-    { title: 'Romania (RO)' },
-    { title: 'Bulgaria (BG)' },
-    { title: 'Greece (GR)' },
-    { title: 'Croatia (HR)' },
-    { title: 'Slovenia (SI)' },
-    { title: 'Serbia (RS)' },
-    { title: 'Estonia (EE)' },
-    { title: 'Latvia (LV)' },
-    { title: 'Lithuania (LT)' },
-    { title: 'Ukraine (UA)' },
-    { title: 'Turkey (TR)' },
-    { title: 'Israel (IL)' },
-    { title: 'United Arab Emirates (AE)' },
-    { title: 'Saudi Arabia (SA)' },
-    { title: 'India (IN)' },
-    { title: 'Japan (JP)' },
-    { title: 'South Korea (KR)' },
-    { title: 'China (CN)' },
-    { title: 'Taiwan (TW)' },
-    { title: 'Hong Kong (HK)' },
-    { title: 'Singapore (SG)' },
-    { title: 'Thailand (TH)' },
-    { title: 'Vietnam (VN)' },
-    { title: 'Indonesia (ID)' },
-    { title: 'Malaysia (MY)' },
-    { title: 'Philippines (PH)' },
-    { title: 'Australia (AU)' },
-    { title: 'New Zealand (NZ)' },
-    { title: 'South Africa (ZA)' },
-    { title: 'Morocco (MA)' },
-    { title: 'Egypt (EG)' },
-    { title: 'Nigeria (NG)' },
-    { title: 'Kenya (KE)' },
-  ];
-
   get maxHeadliningArtists(): number {
     return this.activeTab === 'festival' ? 50 : 5;
   }
@@ -179,33 +118,20 @@ export class LogComponent implements OnInit, OnDestroy {
         switchMap(({ type, query }) => {
           const cfg = this.getArtistConfig(type);
           const q = query.trim();
-          if (!q) {
+          if (q.length < 2) {
             cfg.setSuggestions([]);
             this.cdr.detectChanges();
             return of(null);
           }
 
           return this.logs.searchArtist(q).pipe(
-            map((res) => {
-              const list = Array.isArray(res)
-                ? res
-                : Array.isArray(res?.results)
-                  ? res.results
-                  : Array.isArray(res?.artists)
-                    ? res.artists
-                    : [];
-              const options: ArtistDropdownOption[] = list
-                .filter((item: any) => item && typeof item.name === 'string')
-                .map((item: any) => ({
-                  id: typeof item.id === 'number' ? item.id : undefined,
-                  title: String(item.name),
-                  description:
-                    typeof item.genre === 'string'
-                      ? item.genre
-                      : Array.isArray(item.genres)
-                        ? item.genres.join(', ')
-                        : item.country ?? '',
-                }));
+            map((artists) => {
+              const options: ArtistDropdownOption[] = artists.map((artist) => ({
+                artist,
+                title: artist.name,
+                description: [artist.disambiguation, artist.country].filter(Boolean).join(' ★ ') || undefined,
+                imageUrl: artist.image ?? undefined,
+              }));
               return { type, options };
             }),
             catchError(() => of({ type, options: [] as ArtistDropdownOption[] }))
@@ -293,51 +219,46 @@ export class LogComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  private prefetchArtistFromBackend(name: string, knownId?: number): void {
-    const cleanName = name.trim();
-    if (!cleanName) return;
-
-    const loadById$ = (id: number) => {
-      if (this.artistDetailsCache.has(id)) {
-        return of(this.artistDetailsCache.get(id));
-      }
-      return this.logs.getArtist(id).pipe(
-        map((detail) => {
-          this.artistDetailsCache.set(id, detail);
-          return detail;
-        }),
-        catchError(() => of(null))
-      );
-    };
-
-    if (typeof knownId === 'number') {
-      loadById$(knownId).subscribe();
-      return;
-    }
-
+  private prefetchArtist(id: number): void {
+    if (this.artistDetailsCache.has(id)) return;
     this.logs
-      .searchArtist(cleanName)
-      .pipe(
-        switchMap((results) => {
-          const list = Array.isArray(results)
-            ? results
-            : Array.isArray(results?.results)
-              ? results.results
-              : Array.isArray(results?.artists)
-                ? results.artists
-                : [];
-          const match = list.find((r: any) => r?.name?.toLowerCase() === cleanName.toLowerCase()) ?? list[0];
-          const resolvedId = typeof match?.id === 'number' ? match.id : null;
-          if (resolvedId !== null) {
-            this.headliningArtistMap.set(cleanName, resolvedId);
-            this.supportingArtistMap.set(cleanName, resolvedId);
-            return loadById$(resolvedId);
-          }
-          return of(null);
-        }),
-        catchError(() => of(null))
-      )
-      .subscribe();
+      .getArtist(id)
+      .pipe(catchError(() => of(null)))
+      .subscribe((detail) => {
+        if (detail) this.artistDetailsCache.set(id, detail);
+      });
+  }
+
+  private matchArtist(list: ArtistPreview[], name: string): ArtistPreview | undefined {
+    const plain = (s: string) => s.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+    const wanted = plain(name);
+    return list.find((a) => plain(a.name) === wanted) ?? list.find((a) => plain(a.name).includes(wanted));
+  }
+
+  private findArtistId(name: string, knownIds: Map<string, number>): Observable<number | null> {
+    const known = knownIds.get(name);
+    if (known !== undefined) return of(known);
+
+    const running = this.artistLookups.get(name);
+    if (running) return running;
+
+    const picked = this.pickedArtists.get(name);
+    const artist$ = picked
+      ? of(picked)
+      : this.logs
+        .searchArtist(name)
+        .pipe(map((list) => this.matchArtist(list, name)));
+
+    const lookup = artist$.pipe(
+      switchMap((artist) => (artist ? this.logs.resolveArtist(artist) : of(null))),
+      tap((id) => {
+        if (id !== null) knownIds.set(name, id);
+      }),
+      finalize(() => this.artistLookups.delete(name)),
+      shareReplay(1)
+    );
+    this.artistLookups.set(name, lookup);
+    return lookup;
   }
 
   onPhotosSelected(event: Event): void {
@@ -433,17 +354,11 @@ export class LogComponent implements OnInit, OnDestroy {
           city: entry.city ?? '',
           venue: entry.venue ?? null,
         };
-        const matchedCountry = this.countries.find((c) => c.title.endsWith(`(${code})`));
-        this.countryInput = matchedCountry ? matchedCountry.title : code;
+        this.countryInput = code ? `${countryName(code)} (${code})` : '';
 
         this.review = entry.notes ?? null;
         this.favoriteMoment = entry.favorite_moment ?? null;
-        if (entry.rating != null) {
-          const r = Number(entry.rating);
-          this.rating = r > 0 && r <= 5 && !Number.isInteger(r) ? Math.round(r * 2) : r;
-        } else {
-          this.rating = null;
-        }
+        this.rating = entry.rating ?? null;
 
         this.ticket = {
           cost: entry.price ?? null,
@@ -525,7 +440,7 @@ export class LogComponent implements OnInit, OnDestroy {
       const calls = rawItems.map((item) => {
         if (item.name && item.name.trim()) {
           if (item.id !== null) {
-            this.prefetchArtistFromBackend(item.name.trim(), item.id);
+            this.prefetchArtist(item.id);
           }
           return of({ name: item.name.trim(), id: item.id });
         }
@@ -610,36 +525,54 @@ export class LogComponent implements OnInit, OnDestroy {
     this.artistSearch$.next({ type, query });
   }
 
-  onArtistSelect(type: ArtistRole, option: ArtistDropdownOption): void {
+  onArtistSelect(type: ArtistRole, option: DropdownOption): void {
     const cfg = this.getArtistConfig(type);
-    cfg.setInput(option.title);
-    if (typeof option.id === 'number') {
-      cfg.map.set(option.title, option.id);
+    const { artist } = option as ArtistDropdownOption;
+    cfg.setInput(artist.name);
+    if (!cfg.list.includes(artist.name)) {
+      this.pickedArtists.set(artist.name, artist);
     }
-    cfg.setSuggestions([]);
-    this.addArtist(type, option.id);
+    this.addArtist(type);
   }
 
-  addArtist(type: ArtistRole, knownId?: number): void {
+  addArtist(type: ArtistRole): void {
     const cfg = this.getArtistConfig(type);
-    const value = cfg.getInput().trim();
-    if (!value || cfg.list.length >= cfg.max) return;
-    if (!cfg.list.includes(value)) {
-      cfg.list.push(value);
+    const name = cfg.getInput().trim();
+    if (!name) {
+      this.toast.showToast('error', 'Enter an artist first');
+      return;
     }
-    const idToUse = typeof knownId === 'number' ? knownId : cfg.map.get(value);
-    if (typeof idToUse === 'number') {
-      cfg.map.set(value, idToUse);
-    }
-    this.prefetchArtistFromBackend(value, idToUse);
+    if (cfg.list.length >= cfg.max) return;
     cfg.setInput('');
     cfg.setSuggestions([]);
+    this.artistSearch$.next({ type, query: '' });
+    if (cfg.list.includes(name)) return;
+    cfg.list.push(name);
+
+    this.findArtistId(name, cfg.map).subscribe({
+      next: (id) => {
+        if (id === null) this.rejectArtist(type, name, `Could not find ${name}, try picking from the suggestions`);
+        else this.prefetchArtist(id);
+      },
+      error: (err) => {
+        if (err?.status === 404) this.rejectArtist(type, name, `${name} is not on MusicBrainz, so we can't add them`);
+      },
+    });
+  }
+
+  private rejectArtist(type: ArtistRole, name: string, message: string): void {
+    const index = this.getArtistConfig(type).list.indexOf(name);
+    if (index !== -1) this.removeArtist(type, index);
+    this.toast.showToast('error', message);
+    this.cdr.detectChanges();
   }
 
   removeArtist(type: ArtistRole, index: number): void {
     const cfg = this.getArtistConfig(type);
     const [removed] = cfg.list.splice(index, 1);
-    if (removed) cfg.map.delete(removed);
+    if (!removed) return;
+    cfg.map.delete(removed);
+    this.pickedArtists.delete(removed);
   }
 
   onCountryChange(query: string): void {
@@ -655,7 +588,7 @@ export class LogComponent implements OnInit, OnDestroy {
       this.location.country = q.toUpperCase();
     }
 
-    this.countrySuggestions = this.countries.filter((c) => c.title.toLowerCase().includes(q));
+    this.countrySuggestions = searchCountries(q);
   }
 
   onCountrySelect(option: DropdownOption): void {
@@ -666,7 +599,11 @@ export class LogComponent implements OnInit, OnDestroy {
 
   addMerchItem(): void {
     const item = this.merchItemDraft.trim();
-    if (!item || this.merchItems.length >= 10) return;
+    if (!item) {
+      this.toast.showToast('error', 'Enter an item first');
+      return;
+    }
+    if (this.merchItems.length >= 10) return;
     this.merchItems.push({ item, price: this.merchPriceDraft ?? 0 });
     this.merchItemDraft = '';
     this.merchPriceDraft = null;
@@ -695,31 +632,7 @@ export class LogComponent implements OnInit, OnDestroy {
       return of([] as number[]);
     }
 
-    const lookups = names.map((name) => {
-      const cached = knownIds.get(name);
-      if (typeof cached === 'number') {
-        return of(cached);
-      }
-      return this.logs.searchArtist(name).pipe(
-        map((results) => {
-          const list = Array.isArray(results)
-            ? results
-            : Array.isArray(results?.results)
-              ? results.results
-              : Array.isArray(results?.artists)
-                ? results.artists
-                : [];
-          const match = list.find((r: any) => r?.name?.toLowerCase() === name.toLowerCase()) ?? list[0];
-          const id = typeof match?.id === 'number' ? match.id : null;
-          if (typeof id === 'number') {
-            knownIds.set(name, id);
-            this.prefetchArtistFromBackend(name, id);
-          }
-          return id;
-        }),
-        catchError(() => of(null))
-      );
-    });
+    const lookups = names.map((name) => this.findArtistId(name, knownIds).pipe(catchError(() => of(null))));
 
     return forkJoin(lookups).pipe(map((ids) => ids.filter((id): id is number => typeof id === 'number')));
   }
@@ -755,24 +668,6 @@ export class LogComponent implements OnInit, OnDestroy {
     if (pendingMerch && merch.length < 10) {
       merch.push({ item: pendingMerch, price: this.merchPriceDraft ?? 0 });
     }
-
-    const rawRatingNum =
-      this.rating !== null && String(this.rating).trim() !== ''
-        ? Number(String(this.rating).replace(',', '.'))
-        : NaN;
-
-    const ratingAsInt =
-      !Number.isNaN(rawRatingNum) && rawRatingNum > 0
-        ? Math.min(
-          10,
-          Math.max(
-            1,
-            Math.round(
-              rawRatingNum <= 5 && !Number.isInteger(rawRatingNum) ? rawRatingNum * 2 : rawRatingNum
-            )
-          )
-        )
-        : undefined;
 
     const countryCode =
       this.location.country.trim() ||
@@ -815,16 +710,12 @@ export class LogComponent implements OnInit, OnDestroy {
     })
       .pipe(
         switchMap(({ headliners, supports }) => {
-          if (headlinerNames.length > 0 && headliners.length === 0) {
-            throw new Error(
-              isFestival
-                ? 'Could not match artist(s). Try selecting from suggestions'
-                : 'Could not match headlining artist(s). Try selecting from suggestions'
-            );
-          }
-
-          if (this.isEditMode && supports.length < supportNames.length) {
-            throw new Error('Could not match all supporting artists. Try selecting from suggestions');
+          const missing = [
+            ...headlinerNames.filter((name) => !this.headliningArtistMap.has(name)),
+            ...supportNames.filter((name) => !this.supportingArtistMap.has(name)),
+          ];
+          if (missing.length > 0) {
+            throw new Error(`Could not find ${missing.join(', ')}. Try again in a moment or remove them`);
           }
 
           const optional = <K extends keyof Show>(key: K, value: Show[K] | null | undefined | ''): Partial<Show> => {
@@ -848,7 +739,7 @@ export class LogComponent implements OnInit, OnDestroy {
             country: countryCode,
             city,
             ...optional('venue', this.location.venue?.trim()),
-            ...optional('rating', ratingAsInt),
+            ...optional('rating', this.rating),
             ...optional('notes', this.review?.trim()),
             ...optional('favorite_moment', this.favoriteMoment?.trim()),
             ...optional('price', this.ticket.cost),
