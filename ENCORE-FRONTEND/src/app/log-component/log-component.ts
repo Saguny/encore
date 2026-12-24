@@ -7,7 +7,7 @@ import { ArtistPreview, LogEntryDetail, LogService, Show, ShowLocation, Ticket, 
 import { DropdownComponent, DropdownOption } from '../dropdown-component/dropdown-component';
 import { ToastService } from '../services/toast-service';
 import { SpinnerMiniComponent } from '../spinner-mini-component/spinner-mini-component';
-import { countryName, searchCountries } from '../services/country-name';
+import { CountryOption, countryName, findCountry, searchCountries } from '../services/country-name';
 import { StarRatingComponent } from '../star-rating-component/star-rating-component';
 import { OverlayService } from '../services/overlay-service';
 import { UploadService } from '../services/upload-service';
@@ -577,23 +577,13 @@ export class LogComponent implements OnInit, OnDestroy {
 
   onCountryChange(query: string): void {
     this.countryInput = query;
-    const q = query.trim().toLowerCase();
-    if (!q) {
-      this.location.country = '';
-      this.countrySuggestions = [];
-      return;
-    }
-
-    if (/^[a-z]{2}$/i.test(q)) {
-      this.location.country = q.toUpperCase();
-    }
-
-    this.countrySuggestions = searchCountries(q);
+    this.location.country = findCountry(query) ?? '';
+    this.countrySuggestions = searchCountries(query);
   }
 
   onCountrySelect(option: DropdownOption): void {
     this.countryInput = option.title;
-    this.location.country = option.title.match(/\(([A-Za-z]{2})\)$/)?.[1]?.toUpperCase() ?? '';
+    this.location.country = (option as CountryOption).code;
     this.countrySuggestions = [];
   }
 
@@ -669,11 +659,7 @@ export class LogComponent implements OnInit, OnDestroy {
       merch.push({ item: pendingMerch, price: this.merchPriceDraft ?? 0 });
     }
 
-    const countryCode =
-      this.location.country.trim() ||
-      this.countryInput.trim().match(/\(([A-Za-z]{2})\)$/)?.[1]?.toUpperCase() ||
-      this.countryInput.trim().toUpperCase();
-
+    const countryCode = this.location.country;
     const city = this.location.city.trim();
     const dateStart = this.startDate || this.getTodayLocalDate();
     const trimmedName = this.showName.trim();
@@ -686,8 +672,8 @@ export class LogComponent implements OnInit, OnDestroy {
       this.toast.showToast('error', 'Add at least one headlining artist');
       return;
     }
-    if (!/^[A-Za-z]{2}$/.test(countryCode)) {
-      this.toast.showToast('error', 'Select a valid country (2-letter code)');
+    if (!countryCode) {
+      this.toast.showToast('error', 'Select a country from the list');
       return;
     }
     if (!city) {

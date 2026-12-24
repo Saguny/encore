@@ -23,11 +23,27 @@ const CODES =
   'SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
   'UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
 
-const PLACES: Record<string, string> = {
-  'Easter Island': 'CL',
+const ALIASES: Record<string, string[]> = {
+  AE: ['UAE', 'Dubai', 'Abu Dhabi'],
+  BA: ['Bosnia'],
+  CD: ['DR Congo'],
+  CI: ['Ivory Coast'],
+  CL: ['Easter Island', 'Rapa Nui'],
+  CV: ['Cabo Verde'],
+  CZ: ['Czech Republic'],
+  ES: ['Canary Islands', 'Balearic Islands'],
+  GB: ['UK', 'Great Britain', 'England', 'Scotland', 'Wales', 'Northern Ireland'],
+  MK: ['Macedonia'],
+  NL: ['Holland'],
+  PT: ['Azores', 'Madeira'],
+  SZ: ['Swaziland'],
+  TL: ['East Timor'],
+  TR: ['Türkiye'],
+  US: ['USA', 'America', 'Hawaii', 'Alaska'],
 };
 
 export interface CountryOption {
+  code: string;
   title: string;
   description?: string;
 }
@@ -53,19 +69,35 @@ export function countryNameInText(code: string | null | undefined): string {
   return WITH_THE.has((code ?? '').trim().toUpperCase()) ? `the ${name}` : name;
 }
 
-export const COUNTRIES: CountryOption[] = [
-  ...CODES.split(' ').map((code) => ({ title: `${countryName(code)} (${code})` })),
-  ...Object.entries(PLACES).map(([place, code]) => ({
-    title: `${place} (${code})`,
-    description: `Part of ${countryName(code)}`,
-  })),
-].sort((a, b) => a.title.localeCompare(b.title, 'en'));
+const COUNTRIES = CODES.split(' ')
+  .map((code) => {
+    const name = countryName(code);
+    return { code, name, title: `${name} (${code})`, aliases: ALIASES[code] ?? [] };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+export function findCountry(text: string): string | null {
+  const q = plain(text.trim());
+  if (!q) return null;
+  const match =
+    COUNTRIES.find((c) => plain(c.code) === q) ??
+    COUNTRIES.find((c) => [c.name, c.title, ...c.aliases].some((term) => plain(term) === q));
+  return match?.code ?? null;
+}
 
 export function searchCountries(query: string): CountryOption[] {
   const q = plain(query.trim());
-  const rank = (title: string) => {
-    const name = plain(title);
-    return name.endsWith(`(${q})`) ? 0 : name.startsWith(q) ? 1 : 2;
-  };
-  return COUNTRIES.filter((c) => plain(c.title).includes(q)).sort((a, b) => rank(a.title) - rank(b.title));
+  if (!q) return [];
+  const exact = findCountry(query);
+
+  return COUNTRIES.flatMap((c) => {
+    const name = plain(c.name);
+    const alias = c.aliases.find((a) => plain(a).startsWith(q));
+    const rank = c.code === exact ? 0 : name.startsWith(q) ? 1 : alias ? 2 : name.includes(q) ? 3 : null;
+    if (rank === null) return [];
+    const description = alias && !name.includes(q) ? alias : undefined;
+    return [{ rank, option: { code: c.code, title: c.title, description } }];
+  })
+    .sort((a, b) => a.rank - b.rank)
+    .map((hit) => hit.option);
 }
